@@ -44,4 +44,19 @@ describe('BrandPreferenceRepository', () => {
     const result = await repo.delete(1, 'inexistente');
     expect(result).toBe(false);
   });
+
+  it('sin la migración (columna inexistente) usa la consulta anterior en upsert y listado', async () => {
+    const missing = Object.assign(new Error('column does not exist'), { code: '42703' });
+    const row = { marca: 'repsol', es_socio: true, descuento_cent_litro: 0, saldo_pct: 0 };
+    const pg = { query: vi.fn().mockRejectedValueOnce(missing).mockResolvedValueOnce({ rows: [row] }).mockRejectedValueOnce(missing).mockResolvedValueOnce({ rows: [row] }) };
+    const repo = new BrandPreferenceRepository(pg);
+    expect(await repo.upsert(1, 'repsol', true, { saldoPct: 2 })).toEqual(row);
+    expect(await repo.listByUser(1)).toEqual([row]);
+    expect(pg.query).toHaveBeenCalledTimes(4);
+  });
+
+  it('otros errores de base de datos se propagan', async () => {
+    const pg = { query: vi.fn().mockRejectedValue(Object.assign(new Error('boom'), { code: '08006' })) };
+    await expect(new BrandPreferenceRepository(pg).listByUser(1)).rejects.toThrow('boom');
+  });
 });
