@@ -620,7 +620,7 @@ RAW_EXPORT_GCS_BUCKET=            # opcional, para pipeline ML
 # ── Recomendacion ─────────────────────────────────────────────
 ROUTING_BACKEND=ors               # ors | osrm
 ORS_API_KEY=                      # necesario si ROUTING_BACKEND=ors
-OSRM_BASE_URL=http://router.project-osrm.org
+OSRM_BASE_URL=https://router.project-osrm.org
 ALLOW_STRAIGHT_LINE_FALLBACK=false
 GASOLINERAS_API_URL=http://gateway:8080/api/gasolineras/?limit=20000
 

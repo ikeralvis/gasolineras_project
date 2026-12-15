@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     ROUTING_HTTP_RETRIES: int = 2
     ROUTING_RETRY_BACKOFF_S: float = 0.5
 
-    OSRM_BASE_URL: str = "http://router.project-osrm.org"
+    OSRM_BASE_URL: str = "https://router.project-osrm.org"
 
     # ORS (OpenRouteService) – gratis hasta 2000 req/día: https://openrouteservice.org/
     # GET /v2/directions/{profile}?api_key=KEY&start=lon,lat&end=lon,lat

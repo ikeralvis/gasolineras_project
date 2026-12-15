@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { sanitizeName, validateEmail, validateStrongPassword } from '../utils/validators.js';
 
@@ -88,7 +89,7 @@ export class AuthService {
         await this.userRepository.setGoogleId(user.id, google_id);
       }
     } else {
-      const randomPasswordHash = await bcrypt.hash(Math.random().toString(36), SALT_ROUNDS);
+      const randomPasswordHash = await bcrypt.hash(randomBytes(32).toString('hex'), SALT_ROUNDS);
       user = await this.userRepository.createGoogleUser({
         nombre: sanitizeName(name),
         email: normalizedEmail,
