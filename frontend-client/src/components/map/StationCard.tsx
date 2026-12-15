@@ -35,7 +35,11 @@ export default function StationCard({
       onClick={() => onSelect(data.id)}
       aria-pressed={selected}
       className={`tg-press flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 ${
-        selected ? "bg-(--color-primary-soft) ring-(--color-primary)" : "bg-white/80 ring-slate-200/80"
+        selected
+          ? "bg-(--color-primary-soft) ring-(--color-primary)"
+          : data.member === "none"
+            ? "bg-white/80 ring-slate-200/80"
+            : "bg-amber-50/90 ring-2 ring-amber-300"
       }`}
     >
       <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100">
@@ -73,7 +77,7 @@ export default function StationCard({
       </span>
 
       <span className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-xl font-extrabold leading-none tabular-nums text-slate-900">
+        <span className="tg-num text-xl font-extrabold leading-none text-slate-900">
           {formatPrice(data.price)}
           <span className="ml-0.5 text-[10px] font-semibold text-slate-500">€/L</span>
         </span>
