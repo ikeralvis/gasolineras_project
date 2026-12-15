@@ -16,9 +16,8 @@ export async function verifyJwt(request, reply) {
 /**
  * Hook para restringir acceso a administradores. Debe usarse tras verifyJwt.
  *
- * El permiso no sale del token: se lee de la base de datos en cada petición (así un admin
- * degradado pierde el acceso al instante) y además el correo tiene que estar en ADMIN_EMAILS,
- * que vive fuera de la base de datos. Hacen falta las dos cosas.
+ * El permiso no sale del token: se lee de la columna users.is_admin en cada petición, así que
+ * un admin degradado pierde el acceso al instante y un token manipulado no sirve de nada.
  */
 export async function adminOnlyHook(request, reply) {
   reply.header('Cache-Control', 'no-store');
@@ -30,10 +29,8 @@ export async function adminOnlyHook(request, reply) {
 
   if (!userId) return deny('sin_usuario');
 
-  const allowed = request.server.settings?.adminEmails ?? [];
   const current = await request.server.services.userService.getAdminState(userId);
   if (current?.is_admin !== true) return deny('no_admin');
-  if (!allowed.includes(String(current.email).toLowerCase())) return deny('fuera_de_lista');
 
   request.log.info({ audit: 'admin_access', userId, path: request.url });
 }
