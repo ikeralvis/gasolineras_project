@@ -187,8 +187,7 @@ describe.skipIf(!hasDB)('User profile integration', () => {
   });
 
   it('GET /api/usuarios → 403 con un token que dice is_admin pero la base de datos no', async () => {
-    // Aunque el correo esté en ADMIN_EMAILS, el permiso lo da la base de datos, no el token.
-    app.settings.adminEmails.push(email.toLowerCase());
+    // El permiso lo da la base de datos, no el token.
     const forged = app.jwt.sign({ id: userId, email: email.toLowerCase(), is_admin: true, nombre: 'Falso' });
     const res = await app.inject({
       method: 'GET',
@@ -198,8 +197,7 @@ describe.skipIf(!hasDB)('User profile integration', () => {
     expect(res.statusCode).toBe(403);
   });
 
-  it('admin real (base de datos + lista de correos) → 200, y 403 en cuanto se le quita el permiso', async () => {
-    app.settings.adminEmails.push(email.toLowerCase());
+  it('admin real (is_admin en la base de datos) → 200, y 403 en cuanto se le quita el permiso', async () => {
     await app.pg.query('UPDATE users SET is_admin = true WHERE id = $1', [userId]);
     const adminToken = app.jwt.sign({ id: userId, email: email.toLowerCase(), is_admin: true, nombre: 'Admin Tester' });
     const headers = { authorization: `Bearer ${adminToken}` };

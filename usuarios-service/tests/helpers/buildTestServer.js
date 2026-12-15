@@ -84,7 +84,6 @@ export async function buildTestServer() {
     nodeEnv: 'test',
     useInternalApiSecret: true,
     internalApiSecret,
-    adminEmails: [],
   };
 
   await fastify.register(errorHandler);
