@@ -33,16 +33,15 @@ export default function Admin() {
 
   useEffect(() => {
     const controller = new AbortController();
-    (async () => {
-      try {
-        const response = await apiFetch("/api/usuarios/admin/overview", { signal: controller.signal, cache: "no-store" });
-        if (response.status === 401 || response.status === 403) return setState({ status: "denied" });
-        if (!response.ok) return setState({ status: "error" });
-        setState({ status: "ok", data: (await response.json()) as Overview });
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") setState({ status: "error" });
-      }
-    })();
+    const load = async () => {
+      const response = await apiFetch("/api/usuarios/admin/overview", { signal: controller.signal, cache: "no-store" });
+      if (response.status === 401 || response.status === 403) return setState({ status: "denied" });
+      if (!response.ok) return setState({ status: "error" });
+      setState({ status: "ok", data: (await response.json()) as Overview });
+    };
+    load().catch((error: unknown) => {
+      if ((error as Error).name !== "AbortError") setState({ status: "error" });
+    });
     return () => controller.abort();
   }, []);
 
