@@ -78,7 +78,7 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
     <section
       ref={sheetRef}
       aria-label={label}
-      className="tg-glass pointer-events-auto absolute inset-x-0 bottom-0 flex h-[calc(100%-9.75rem-env(safe-area-inset-top,0px))] flex-col rounded-t-3xl [transform:translateY(var(--sheet-y))] md:inset-x-auto md:bottom-4 md:left-4 md:top-4 md:h-auto md:w-[26rem] md:rounded-3xl md:[transform:none]"
+      className="tg-sheet pointer-events-auto absolute inset-x-0 bottom-0 flex h-[calc(100%-6.5rem-env(safe-area-inset-top,0px))] flex-col rounded-t-3xl [transform:translateY(var(--sheet-y))] md:inset-x-auto md:bottom-4 md:left-4 md:top-4 md:h-auto md:w-[26rem] md:rounded-3xl md:[transform:none]"
       style={{
         ["--sheet-y" as string]: `${offsetY}px`,
         transition: dragging ? "none" : "transform 380ms var(--tg-ease)",

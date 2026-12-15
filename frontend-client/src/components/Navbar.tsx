@@ -19,7 +19,7 @@ import logo from '../assets/logo.webp';
 type DesktopItem = {
   to: string;
   label: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   private?: boolean;
 };
 
@@ -33,7 +33,7 @@ const NAV_ITEMS: DesktopItem[] = [
 type MobileItem = {
   to: string;
   label: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 };
 
 // Barra inferior: el mapa es la pantalla principal y va primero.
@@ -168,44 +168,48 @@ export default function Navbar() {
       )}
 
       {showBottomNav && (
-        <nav className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[900] px-3 md:hidden" aria-label="Navegacion movil principal">
-          <div className="mx-auto max-w-md rounded-2xl border border-(--color-border) bg-white/80 p-1.5 shadow-[0_12px_34px_rgba(18,26,58,0.18)] backdrop-blur-2xl">
-            <ul
-              className="grid gap-1"
-              style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}
-            >
-              {mobileItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  item.to === '/'
-                    ? location.pathname === '/'
-                    : location.pathname.startsWith(item.to);
+        // Barra acoplada al borde: comparte material con la hoja del mapa para que parezcan una sola pieza.
+        <nav
+          className="tg-dock fixed inset-x-0 bottom-0 z-[900] pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+          aria-label="Navegacion movil principal"
+        >
+          <ul
+            className="mx-auto grid max-w-md"
+            style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}
+          >
+            {mobileItems.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.to === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.to);
 
-                return (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      className="relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium"
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="mobile-nav-active"
-                          className="absolute inset-0 rounded-xl bg-(--color-primary)"
-                          transition={{ type: 'spring', duration: 0.35, bounce: 0.22 }}
-                        />
-                      )}
-                      <span className="relative z-10">
-                        <Icon className={`h-4.25 w-4.25 ${isActive ? 'text-white' : 'text-(--color-text-muted)'}`} />
-                      </span>
-                      <span className={`relative z-10 leading-none ${isActive ? 'text-white' : 'text-(--color-text-muted)'}`}>
-                        {t(item.label)}
-                      </span>
-                    </NavLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+              return (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="tg-press relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] tracking-[0.01em]"
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="mobile-nav-active"
+                        className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-(--color-primary)"
+                        transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
+                      />
+                    )}
+                    <Icon
+                      className={`h-[22px] w-[22px] transition-colors duration-150 ${isActive ? 'text-(--color-primary)' : 'text-slate-500'}`}
+                      strokeWidth={isActive ? 2.4 : 1.9}
+                    />
+                    <span className={`leading-none ${isActive ? 'font-extrabold text-(--color-primary)' : 'font-semibold text-slate-500'}`}>
+                      {t(item.label)}
+                    </span>
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
       )}
     </>

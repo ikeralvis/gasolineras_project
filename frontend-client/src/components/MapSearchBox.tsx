@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { LuSearch, LuX, LuMapPin, LuLoaderCircle } from "react-icons/lu";
 import { searchLocations, type GeocodingLocation } from "../api/geocoding";
@@ -6,11 +7,16 @@ import { searchLocations, type GeocodingLocation } from "../api/geocoding";
 interface MapSearchBoxProps {
   onSelect: (location: GeocodingLocation) => void;
   className?: string;
+  /** Contenido a la derecha dentro de la caja (p. ej. el botón de filtros). */
+  trailing?: ReactNode;
+  placeholder?: string;
+  /** `floating`: sobre el mapa, caja de cristal alta y sin borde. */
+  variant?: "default" | "floating";
 }
 
 const DEBOUNCE_MS = 350;
 
-export default function MapSearchBox({ onSelect, className = "" }: Readonly<MapSearchBoxProps>) {
+export default function MapSearchBox({ onSelect, className = "", trailing, variant = "default", placeholder }: Readonly<MapSearchBoxProps>) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodingLocation[]>([]);
@@ -98,7 +104,13 @@ export default function MapSearchBox({ onSelect, className = "" }: Readonly<MapS
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
-      <div className="flex items-center bg-white rounded-xl shadow-lg border border-gray-200 px-3 h-11">
+      <div
+        className={
+          variant === "floating"
+            ? "tg-glass flex h-13 items-center rounded-2xl pl-4 pr-2"
+            : "flex items-center bg-white rounded-xl shadow-lg border border-gray-200 px-3 h-11"
+        }
+      >
         <LuSearch className="text-gray-400 shrink-0" size={17} />
         <input
           type="text"
@@ -107,12 +119,12 @@ export default function MapSearchBox({ onSelect, className = "" }: Readonly<MapS
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onFocus={() => { if (results.length > 0) setOpen(true); }}
           onKeyDown={handleKeyDown}
-          placeholder={t("map.searchPlaceholder")}
+          placeholder={placeholder ?? t("map.searchPlaceholder")}
           aria-label={t("map.searchPlaceholder")}
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="map-search-suggestions"
-          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-sm text-gray-800 placeholder:text-gray-400"
+          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-[15px] font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-400"
         />
         {loading && <LuLoaderCircle className="animate-spin text-gray-400 shrink-0" size={16} />}
         {!loading && query && (
@@ -125,6 +137,7 @@ export default function MapSearchBox({ onSelect, className = "" }: Readonly<MapS
             <LuX size={15} />
           </button>
         )}
+        {trailing && <span className="ml-1.5 flex shrink-0 items-center border-l border-slate-200 pl-2">{trailing}</span>}
       </div>
 
       {open && query.trim().length >= 3 && !loading && (
