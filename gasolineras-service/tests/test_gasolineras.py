@@ -294,3 +294,38 @@ class TestHistorial:
             response = client.get("/gasolineras/99999/historial")
 
         assert response.status_code == 404
+
+
+class TestSnapshotStatusFreshness:
+    """El snapshot informa de su antigüedad para que front y alertas detecten datos viejos."""
+
+    @staticmethod
+    def _status(hours_ago):
+        from datetime import datetime, timedelta, timezone
+        from app.services.gasolinera_service import GasolineraService
+
+        last_sync = None if hours_ago is None else datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+        service = GasolineraService.__new__(GasolineraService)
+        service.sync_service = MagicMock()
+        service.sync_service.memory_mode = False
+        service.sync_service.get_snapshot_state.return_value = {
+            "total": 11546,
+            "last_sync_at": last_sync,
+            "snapshot_date_local": None if last_sync is None else last_sync.date(),
+            "today_local": date.today(),
+            "is_current": hours_ago is not None and hours_ago < 12,
+        }
+        return service.snapshot_status()
+
+    def test_reciente_no_esta_caducado(self):
+        status = self._status(5)
+        assert status["is_stale"] is False
+        assert 4.9 <= status["age_hours"] <= 5.1
+
+    def test_mas_de_30_horas_esta_caducado(self):
+        assert self._status(31)["is_stale"] is True
+
+    def test_sin_sync_esta_caducado(self):
+        status = self._status(None)
+        assert status["is_stale"] is True
+        assert status["age_hours"] is None

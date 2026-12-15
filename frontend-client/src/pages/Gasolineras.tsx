@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
+import DataFreshness from '../components/DataFreshness';
 import GasolinerasTable from "../components/GasolinerasTable";
 import FavoritoButton from "../components/FavoritoButton";
 import { getGasolinerasCerca } from "../api/gasolineras";
@@ -357,6 +358,7 @@ export default function Gasolineras() {
                     <p className="text-sm md:text-base text-gray-500">
                         {t('gasStations.subtitle')}
                     </p>
+                    <DataFreshness className="mt-1" />
                 </div>
                 <Link
                     to="/favoritos"

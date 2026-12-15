@@ -48,7 +48,7 @@ class Settings:
             usuarios_service_url=(os.getenv("USUARIOS_SERVICE_URL") or "http://usuarios:3001").strip(),
             gobierno_api_url=(
                 os.getenv("GOBIERNO_API_URL")
-                or "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+                or "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
             ).strip(),
             api_timeout_seconds=int(os.getenv("API_TIMEOUT", "30")),
             auto_sync_on_read=_as_bool(os.getenv("AUTO_SYNC_ON_READ", "false"), default=False),

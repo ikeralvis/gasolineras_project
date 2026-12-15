@@ -434,5 +434,9 @@
     "perLiter": "€/L",
     "runDate": "Predicción generada el",
     "noData": "No hay predicciones disponibles aún. El servicio genera predicciones diariamente."
+  },
+  "dataFreshness": {
+    "updated": "Precios actualizados el {{date}}",
+    "stale": "Datos desactualizados: últimos precios del {{date}}"
   }
 }
