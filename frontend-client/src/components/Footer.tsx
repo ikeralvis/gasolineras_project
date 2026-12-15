@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function Footer() {
   return (
     <footer className="border-t border-gray-200 bg-white/80 mt-10">
@@ -19,7 +21,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 text-xs text-gray-500 md:flex-row md:items-center md:justify-between">
-          <span>© {new Date().getFullYear()} TankGo. Todos los derechos reservados.</span>
+          <span>© {CURRENT_YEAR} TankGo. Todos los derechos reservados.</span>
           <span>Contacto: iker.a@opendeusto.es</span>
         </div>
       </div>

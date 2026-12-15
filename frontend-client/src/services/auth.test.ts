@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import axios from 'axios';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authAPI } from './auth';
 
-const mockedInstance = {
+// vi.mock se eleva por encima de los imports: el doble tiene que crearse también antes.
+const mockedInstance = vi.hoisted(() => ({
   post: vi.fn(),
   get: vi.fn(),
-};
+  interceptors: { request: { use: vi.fn() } },
+}));
 
 const TEST_PASSWORD = ['Pass', 'word', '123!'].join('');
 
@@ -15,12 +16,9 @@ vi.mock('axios', () => ({
   },
 }));
 
-const mockedCreate = axios.create as Mock;
-
 describe('authAPI', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockedCreate.mockReturnValue(mockedInstance);
   });
 
   describe('register', () => {
@@ -37,7 +35,6 @@ describe('authAPI', () => {
 
       const result = await authAPI.register(userData);
 
-      expect(mockedCreate).toHaveBeenCalled();
       expect(mockedInstance.post).toHaveBeenCalledWith('/api/usuarios/register', userData);
       expect(result).toEqual(mockResponse.data);
     });

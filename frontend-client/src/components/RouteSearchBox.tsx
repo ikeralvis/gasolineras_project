@@ -43,11 +43,13 @@ export default function RouteSearchBox({
 
   const searchLocations = useCallback(async (query: string, isOrigin: boolean) => {
     if (query.length < 3) {
-      isOrigin ? setOriginSuggestions([]) : setDestSuggestions([]);
+      if (isOrigin) setOriginSuggestions([]);
+      else setDestSuggestions([]);
       return;
     }
 
-    isOrigin ? setLoadingOrigin(true) : setLoadingDest(true);
+    if (isOrigin) setLoadingOrigin(true);
+    else setLoadingDest(true);
 
     try {
       const response = await fetch(
@@ -63,11 +65,13 @@ export default function RouteSearchBox({
         type: "nominatim",
       }));
 
-      isOrigin ? setOriginSuggestions(suggestions) : setDestSuggestions(suggestions);
+      if (isOrigin) setOriginSuggestions(suggestions);
+      else setDestSuggestions(suggestions);
     } catch (error) {
       console.error("Error searching locations:", error);
     } finally {
-      isOrigin ? setLoadingOrigin(false) : setLoadingDest(false);
+      if (isOrigin) setLoadingOrigin(false);
+      else setLoadingDest(false);
     }
   }, []);
 
@@ -176,9 +180,8 @@ export default function RouteSearchBox({
       if (e.key === "Enter") {
         const suggestions = isOrigin ? originSuggestions : destSuggestions;
         if (suggestions.length > 0) {
-          isOrigin
-            ? handleOriginSelect(suggestions[0])
-            : handleDestinationSelect(suggestions[0]);
+          if (isOrigin) handleOriginSelect(suggestions[0]);
+          else handleDestinationSelect(suggestions[0]);
         }
       }
     },
