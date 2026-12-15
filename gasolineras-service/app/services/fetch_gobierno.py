@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # URL de la API del gobierno
 API_URL = os.getenv(
     "GOBIERNO_API_URL",
-    "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+    "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 )
 
 # Timeout para las peticiones

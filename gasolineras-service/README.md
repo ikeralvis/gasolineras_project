@@ -27,7 +27,7 @@ Microservicio Python construido con **FastAPI** que permite:
 
 Los datos provienen de la fuente oficial:
 ```
-https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/
+https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/
 ```
 
 ---
@@ -457,7 +457,7 @@ MONGO_PASS=                     # Contraseña (opcional)
 MONGO_DB=gasolineras_db         # Nombre de la base de datos
 
 # API del Gobierno
-GOBIERNO_API_URL=https://sedeaplicaciones.minetur.gob.es/...
+GOBIERNO_API_URL=https://energia.serviciosmin.gob.es/...
 API_TIMEOUT=30                  # Timeout en segundos
 
 # CORS

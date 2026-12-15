@@ -3,6 +3,7 @@ Gestión de conexión a PostgreSQL (Neon / local)
 """
 import os
 import logging
+import threading
 from contextlib import contextmanager
 from typing import Any
 
@@ -31,6 +32,7 @@ def is_db_configured() -> bool:
     return _HAS_PSYCOPG2 and bool(DATABASE_URL)
 
 _pool: Any | None = None
+_pool_lock = threading.RLock()
 
 
 def _with_default_query_params(dsn: str, required: dict[str, str]) -> str:
@@ -79,9 +81,22 @@ def get_pool():
     if not is_db_configured():
         raise RuntimeError("PostgreSQL no configurado (DATABASE_URL/psycopg2)")
 
-    if _pool is None or _pool.closed:
-        _pool = _build_pool()
-    return _pool
+    with _pool_lock:
+        if _pool is None or _pool.closed:
+            _pool = _build_pool()
+        return _pool
+
+
+def _reset_pool(bad_pool) -> None:
+    """Descarta un pool solo si sigue siendo el activo (otro hilo pudo ya sustituirlo)."""
+    global _pool
+    with _pool_lock:
+        if _pool is bad_pool:
+            _pool = None
+    try:
+        bad_pool.closeall()
+    except Exception:  # pragma: no cover - cierre best effort
+        pass
 
 
 def _ping_connection(conn) -> None:
@@ -90,34 +105,35 @@ def _ping_connection(conn) -> None:
 
 
 def _acquire_connection():
-    """Obtiene una conexión viva del pool y recrea el pool si quedó inválido."""
+    """
+    Devuelve (pool, conexión viva). La conexión debe devolverse al MISMO pool del que salió:
+    si otro hilo sustituye el pool entre medias, psycopg2 rechaza la devolución
+    ("trying to put unkeyed connection") y el servicio caía a modo memoria.
+
+    Neon cierra conexiones inactivas: se descartan las muertas una a una, sin cerrar
+    las que otras peticiones tienen en uso, y solo se recrea el pool si siguen fallando.
+    """
+    pool = get_pool()
+    for _ in range(3):
+        conn = pool.getconn()
+        try:
+            if conn.closed:
+                raise psycopg2.OperationalError("conexión cerrada")
+            _ping_connection(conn)
+            return pool, conn
+        except psycopg2.Error as exc:
+            logger.warning("♻️ Conexión PostgreSQL muerta, se descarta: %s", exc)
+            try:
+                pool.putconn(conn, close=True)
+            except Exception:  # pragma: no cover
+                pass
+
+    logger.warning("♻️ Reiniciando pool PostgreSQL tras varias conexiones muertas")
+    _reset_pool(pool)
     pool = get_pool()
     conn = pool.getconn()
-
-    # Neon puede cerrar conexiones inactivas; descartamos y pedimos una nueva.
-    if conn.closed:
-        pool.putconn(conn, close=True)
-        conn = pool.getconn()
-
-    # Si aún llega cerrada, recreamos el pool completo y reintentamos una vez.
-    if conn.closed:
-        logger.warning("♻️ Reiniciando pool PostgreSQL tras conexión cerrada")
-        pool.closeall()
-        global _pool
-        _pool = None
-        conn = get_pool().getconn()
-
-    # Pre-ping: descarta conexiones muertas aunque conn.closed sea False.
-    try:
-        _ping_connection(conn)
-    except psycopg2.OperationalError as exc:
-        logger.warning("♻️ Conexión PostgreSQL muerta, recreando pool: %s", exc)
-        pool.closeall()
-        _pool = None
-        conn = get_pool().getconn()
-        _ping_connection(conn)
-
-    return conn
+    _ping_connection(conn)
+    return pool, conn
 
 
 @contextmanager
@@ -125,9 +141,9 @@ def get_db_conn():
     """
     Context manager que entrega una conexión del pool.
     Hace commit automático al salir; rollback si hay excepción.
-    Siempre devuelve la conexión al pool al finalizar.
+    Siempre devuelve la conexión al pool del que salió.
     """
-    conn = _acquire_connection()
+    pool, conn = _acquire_connection()
     try:
         yield conn
         conn.commit()
@@ -137,10 +153,14 @@ def get_db_conn():
         raise
     finally:
         # Nunca devolvemos conexiones cerradas al pool para evitar reutilización rota.
-        if conn.closed:
-            get_pool().putconn(conn, close=True)
-        else:
-            get_pool().putconn(conn)
+        try:
+            pool.putconn(conn, close=bool(conn.closed))
+        except Exception as exc:
+            logger.warning("No se pudo devolver la conexión al pool: %s", exc)
+            try:
+                conn.close()
+            except Exception:  # pragma: no cover
+                pass
 
 
 def get_cursor(conn):

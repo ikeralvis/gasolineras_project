@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     GASOLINERAS_API_URL: str = "http://gateway:8080/api/gasolineras/?limit=20000"
     # Fallback directo al Ministerio cuando gateway/gasolineras-service no estén disponibles.
     GOBIERNO_API_URL: str = (
-        "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/"
+        "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/"
         "PreciosCarburantes/EstacionesTerrestres/"
     )
 

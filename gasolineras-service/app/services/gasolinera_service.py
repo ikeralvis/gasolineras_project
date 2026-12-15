@@ -25,6 +25,8 @@ from app.services.constants import (
 from app.services.memory_store import MemoryStore
 from app.services.sync_service import SyncService
 
+SNAPSHOT_STALE_HOURS = 30
+
 
 class GasolineraService:
     _TEXT_FILTER_RE = re.compile(r"^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñÇç'\-\.\s]+$")
@@ -344,9 +346,17 @@ class GasolineraService:
 
     def snapshot_status(self) -> dict:
         state = self.sync_service.get_snapshot_state()
+        last_sync_at = state["last_sync_at"]
+        age_hours = None
+        if last_sync_at is not None:
+            age_hours = round((datetime.now(timezone.utc) - last_sync_at).total_seconds() / 3600, 1)
         return {
             "total": state["total"],
             "is_current": state["is_current"],
+            # Antigüedad real del último sync. Se considera caducado pasadas SNAPSHOT_STALE_HOURS,
+            # margen sobre el sync diario para no avisar entre las 00:00 y la carga de la mañana.
+            "age_hours": age_hours,
+            "is_stale": age_hours is None or age_hours > SNAPSHOT_STALE_HOURS,
             "today_local": state["today_local"].isoformat(),
             "snapshot_date_local": state["snapshot_date_local"].isoformat() if state["snapshot_date_local"] else None,
             "last_sync_at": state["last_sync_at"].isoformat() if state["last_sync_at"] else None,

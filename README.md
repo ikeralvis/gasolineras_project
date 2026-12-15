@@ -610,7 +610,7 @@ GATEWAY_URL=http://localhost:8080
 ALLOWED_ORIGINS=http://localhost:80,http://localhost:5173
 
 # ── Gasolineras ───────────────────────────────────────────────
-GOBIERNO_API_URL=https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
+GOBIERNO_API_URL=https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
 AUTO_ENSURE_FRESH_ON_STARTUP=true
 AUTO_SYNC_ON_READ=false
 AUTO_SYNC_COOLDOWN_MINUTES=30

@@ -14,6 +14,7 @@ import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useIsCoarsePointer } from "../hooks/useIsCoarsePointer";
 import { getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
+import DataFreshness from '../components/DataFreshness';
 
 const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 const TILE_URL =
@@ -733,6 +734,10 @@ export default function MapaGasolineras() {
           </div>
         </div>
       )}
+
+      <div className="absolute bottom-2 left-2 z-500 max-w-[60%] pointer-events-none">
+        <DataFreshness className="bg-white/90 rounded px-2 py-0.5 shadow-sm" />
+      </div>
 
       {/* Drawer de detalle */}
       <GasolineraDrawer
