@@ -50,7 +50,7 @@ function AppContent() {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       {!isAuthPage && <Navbar />}
       <main id="main-content" className={`flex-1${isAuthPage || isMapPage ? "" : " pb-24 md:pb-0"}`}>
         <Routes>

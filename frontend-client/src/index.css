@@ -30,6 +30,7 @@ body {
 	background: #fafafa;
 	color: #111;
 	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 input, button, textarea {

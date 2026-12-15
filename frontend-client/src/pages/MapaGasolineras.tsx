@@ -373,7 +373,7 @@ export default function MapaGasolineras() {
   );
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden md:h-[calc(100dvh-4rem)]">
+    <div className="relative h-dvh w-full overflow-hidden md:h-[calc(100dvh-65px)]">
       <MapContainer
         center={savedLocation ?? DEFAULT_CENTER}
         zoom={savedLocation ? START_ZOOM : 6}
