@@ -1,29 +1,29 @@
 # FastAPI - Framework web
-fastapi==0.115.12
+fastapi==0.168.1
 
 # Uvicorn - Servidor ASGI
-uvicorn[standard]==0.34.0
+uvicorn[standard]==0.57.0
 
 # PostgreSQL - Driver oficial (compatible con Neon)
-psycopg2-binary==2.9.9
+psycopg2-binary==2.9.13
 
 # Pydantic - Validación de datos
-pydantic==2.10.5
-pydantic-settings==2.7.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
 
 # HTTPX - Cliente HTTP moderno con mejor manejo de SSL y reconexiones
-httpx==0.27.2
+httpx==0.29.0
 
 # APScheduler - Tareas programadas (opcional)
-apscheduler==3.10.4
+apscheduler==3.11.3
 
 # Python-dotenv - Variables de entorno
-python-dotenv==1.2.2
+python-dotenv==1.2.4
 
 # Exportación Parquet a GCS (pipeline ML)
-pyarrow==24.0.0
-google-cloud-storage==2.16.0
+pyarrow==26.0.1
+google-cloud-storage==3.18.1
 
 # Testing
-pytest==9.0.3
-pytest-cov==6.1.1
+pytest==9.2.0
+pytest-cov==7.1.0
