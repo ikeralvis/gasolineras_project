@@ -29,7 +29,13 @@
     "login": "Iniciar Sesión",
     "register": "Registrarse",
     "logout": "Cerrar Sesión",
-    "profile": "Mi Perfil"
+    "profile": "Mi Perfil",
+    "listShort": "Lista",
+    "evShort": "EV",
+    "routesShort": "Ruta",
+    "youShort": "Yo",
+    "favoritesShort": "Favoritas",
+    "loginShort": "Entrar"
   },
   "home": {
     "title": "TankGo",
@@ -438,5 +444,35 @@
   "dataFreshness": {
     "updated": "Precios actualizados el {{date}}",
     "stale": "Datos desactualizados: últimos precios del {{date}}"
+  },
+  "explore": {
+    "member": "Socio",
+    "yourBrand": "Tu marca",
+    "cheapestHere": "La más barata aquí",
+    "tier": {
+      "cheap": "Barata",
+      "mid": "Normal",
+      "high": "Cara"
+    },
+    "fuelType": "Combustible",
+    "brands": "Marcas",
+    "allBrands": "Todas",
+    "myBrands": "Mis marcas",
+    "back": "Volver a la lista",
+    "station": "Gasolinera",
+    "detailError": "No se pudo cargar la gasolinera",
+    "stationsHere_one": "{{count}} gasolinera aquí",
+    "stationsHere_other": "{{count}} gasolineras aquí",
+    "zoomedOut": "Acércate para ver precios",
+    "cheapestIs": "{{fuel}} desde {{price}} €/L",
+    "changeSort": "Cambiar orden",
+    "sortPrice": "Precio",
+    "sortDistance": "Cerca",
+    "locateMe": "Centrar en mi ubicación",
+    "sheetLabel": "Gasolineras de la zona",
+    "noStations": "No hay gasolineras con estos filtros en esta zona.",
+    "clearFilters": "Quitar filtros",
+    "zoomHint": "Amplía el mapa o busca un sitio para ver el precio de cada gasolinera.",
+    "nearMe": "Cerca de mí"
   }
 }

@@ -29,7 +29,13 @@
     "login": "Login",
     "register": "Register",
     "logout": "Logout",
-    "profile": "My Profile"
+    "profile": "My Profile",
+    "listShort": "List",
+    "evShort": "EV",
+    "routesShort": "Route",
+    "youShort": "Me",
+    "favoritesShort": "Saved",
+    "loginShort": "Sign in"
   },
   "home": {
     "title": "TankGo",
@@ -438,5 +444,35 @@
   "dataFreshness": {
     "updated": "Prices updated {{date}}",
     "stale": "Outdated data: latest prices from {{date}}"
+  },
+  "explore": {
+    "member": "Member",
+    "yourBrand": "Your brand",
+    "cheapestHere": "Cheapest here",
+    "tier": {
+      "cheap": "Cheap",
+      "mid": "Average",
+      "high": "Pricey"
+    },
+    "fuelType": "Fuel",
+    "brands": "Brands",
+    "allBrands": "All",
+    "myBrands": "My brands",
+    "back": "Back to list",
+    "station": "Station",
+    "detailError": "Could not load the station",
+    "stationsHere_one": "{{count}} station here",
+    "stationsHere_other": "{{count}} stations here",
+    "zoomedOut": "Zoom in to see prices",
+    "cheapestIs": "{{fuel}} from {{price}} €/L",
+    "changeSort": "Change order",
+    "sortPrice": "Price",
+    "sortDistance": "Nearest",
+    "locateMe": "Center on my location",
+    "sheetLabel": "Stations in this area",
+    "noStations": "No stations match these filters here.",
+    "clearFilters": "Clear filters",
+    "zoomHint": "Zoom the map or search a place to see each station's price.",
+    "nearMe": "Near me"
   }
 }

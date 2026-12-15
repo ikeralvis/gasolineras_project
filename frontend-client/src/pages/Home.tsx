@@ -251,7 +251,7 @@ export default function Home() {
               </p>
             </div>
             <Link
-              to={isAuthenticated ? '/mapa' : '/register'}
+              to={isAuthenticated ? '/' : '/register'}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-(--color-primary) px-5 text-sm font-semibold text-white transition hover:bg-(--color-primary-strong) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary)"
             >
               {isAuthenticated ? 'Ir al mapa' : 'Crear cuenta gratis'}

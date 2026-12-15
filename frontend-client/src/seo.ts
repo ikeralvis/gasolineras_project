@@ -15,9 +15,9 @@ const ROUTE_SEO: Array<{ test: (path: string) => boolean; config: SeoConfig }> =
   {
     test: (path) => path === "/",
     config: {
-      title: "TankGo - Gasolineras baratas cerca de ti",
+      title: "TankGo - Mapa de gasolineras baratas cerca de ti",
       description:
-        "Compara precios de gasolina y diesel en toda Espana. Ahorra en cada repostaje con TankGo.",
+        "Mapa de precios de gasolina y diesel en toda Espana. Encuentra la gasolinera mas barata cerca de ti.",
       canonicalPath: "/",
     },
   },
@@ -31,12 +31,20 @@ const ROUTE_SEO: Array<{ test: (path: string) => boolean; config: SeoConfig }> =
     },
   },
   {
-    test: (path) => path === "/mapa",
+    test: (path) => path === "/mapa-legacy",
     config: {
       title: "Mapa de gasolineras | TankGo",
       description:
         "Explora en el mapa las gasolineras mas cercanas y compara precios en tiempo real.",
-      canonicalPath: "/mapa",
+      canonicalPath: "/",
+    },
+  },
+  {
+    test: (path) => path === "/info",
+    config: {
+      title: "TankGo - Encuentra el mejor precio",
+      description: DEFAULT_DESCRIPTION,
+      canonicalPath: "/info",
     },
   },
   {
