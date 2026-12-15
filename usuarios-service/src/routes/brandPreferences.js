@@ -15,7 +15,11 @@ export async function brandPreferencesRoutes(fastify) {
       },
       body: {
         type: 'object',
-        properties: { es_socio: { type: 'boolean', default: false } },
+        properties: {
+          es_socio: { type: 'boolean', default: false },
+          descuento_cent_litro: { type: 'number', minimum: 0, maximum: 30 },
+          saldo_pct: { type: 'number', minimum: 0, maximum: 30 },
+        },
         additionalProperties: false,
       },
     },
@@ -24,7 +28,8 @@ export async function brandPreferencesRoutes(fastify) {
     const result = await brandPreferenceService.setBrandPreference(
       request.user.id,
       request.params.marca,
-      request.body?.es_socio
+      request.body?.es_socio,
+      { descuentoCentLitro: request.body?.descuento_cent_litro, saldoPct: request.body?.saldo_pct }
     );
     if (!result.ok) return reply.code(result.statusCode).send({ error: result.error });
     return reply.code(result.statusCode).send(result.data);

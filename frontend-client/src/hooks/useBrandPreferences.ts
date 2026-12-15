@@ -1,10 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { hasBenefit, type MemberBenefit } from '../lib/pricing';
 import { fetchBrandPreferences, setBrandPreference, removeBrandPreference } from '../api/brandPreferences';
 
 export interface BrandPref {
   marca: string;
   esSocio: boolean;
+  /** Céntimos por litro que descuenta la marca al socio. */
+  descuentoCentLitro: number;
+  /** Porcentaje que la marca devuelve en saldo. */
+  saldoPct: number;
 }
 
 let sharedBrands: BrandPref[] | null = null;
@@ -36,7 +41,7 @@ export function useBrandPreferences() {
     setError(null);
     try {
       const rows = await fetchBrandPreferences();
-      setSharedBrands(rows.map(r => ({ marca: r.marca, esSocio: r.es_socio })));
+      setSharedBrands(rows.map(r => ({ marca: r.marca, esSocio: r.es_socio, descuentoCentLitro: Number(r.descuento_cent_litro ?? 0), saldoPct: Number(r.saldo_pct ?? 0) })));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al cargar marcas favoritas';
       setError(message);
@@ -68,15 +73,28 @@ export function useBrandPreferences() {
     return marcas.find(m => m.marca === marca)?.esSocio ?? false;
   }, [marcas]);
 
-  const guardarMarca = async (marca: string, esSocio: boolean) => {
+  const getBeneficio = useCallback((marca: string): MemberBenefit | null => {
+    const pref = marcas.find(m => m.marca === marca);
+    if (!pref?.esSocio) return null;
+    const benefit = { descuentoCentLitro: pref.descuentoCentLitro, saldoPct: pref.saldoPct };
+    return hasBenefit(benefit) ? benefit : null;
+  }, [marcas]);
+
+  const guardarMarca = async (marca: string, esSocio: boolean, benefit?: { descuentoCentLitro?: number; saldoPct?: number }) => {
     if (!isAuthenticated) {
       throw new Error('Debes iniciar sesión para guardar marcas favoritas');
     }
     setError(null);
     try {
-      await setBrandPreference(marca, esSocio);
+      const previous = marcas.find(m => m.marca === marca);
+      const saved = await setBrandPreference(marca, esSocio, benefit);
       const next = marcas.filter(m => m.marca !== marca);
-      next.push({ marca, esSocio });
+      next.push({
+        marca,
+        esSocio,
+        descuentoCentLitro: Number(saved.descuento_cent_litro ?? benefit?.descuentoCentLitro ?? previous?.descuentoCentLitro ?? 0),
+        saldoPct: Number(saved.saldo_pct ?? benefit?.saldoPct ?? previous?.saldoPct ?? 0),
+      });
       setSharedBrands(next);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al guardar la marca favorita';
@@ -114,6 +132,7 @@ export function useBrandPreferences() {
     error,
     esMarcaFavorita,
     getSocio,
+    getBeneficio,
     guardarMarca,
     quitarMarca,
     toggleMarca,

@@ -38,6 +38,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const onboardingMode = searchParams.get('onboarding') === '1';
   const { marcas: marcasFavoritas, esMarcaFavorita, getSocio, toggleMarca, guardarMarca } = useBrandPreferences();
+  const prefOf = (marca: string) => marcasFavoritas.find(m => m.marca === marca);
   const [marcaGuardando, setMarcaGuardando] = useState<string | null>(null);
 
   useEffect(() => {
@@ -166,6 +167,17 @@ export default function Profile() {
       await guardarMarca(marcaId, esSocio);
     } catch (err) {
       console.error('Error al actualizar socio de marca:', err);
+    } finally {
+      setMarcaGuardando(null);
+    }
+  };
+
+  const handleSaveBenefit = async (marcaId: string, benefit: { descuentoCentLitro?: number; saldoPct?: number }) => {
+    setMarcaGuardando(marcaId);
+    try {
+      await guardarMarca(marcaId, true, benefit);
+    } catch (err) {
+      console.error('Error al guardar el descuento de socio:', err);
     } finally {
       setMarcaGuardando(null);
     }
@@ -411,6 +423,23 @@ export default function Profile() {
                       </span>
                     </label>
                   )}
+
+                  {isFav && isSocio && (
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <BenefitField
+                        label={t('profile.discountCents', { defaultValue: 'Descuento (cént/L)' })}
+                        value={prefOf(brand.id)?.descuentoCentLitro ?? 0}
+                        disabled={isSaving}
+                        onCommit={(v) => handleSaveBenefit(brand.id, { descuentoCentLitro: v })}
+                      />
+                      <BenefitField
+                        label={t('profile.cashbackPct', { defaultValue: 'Saldo (%)' })}
+                        value={prefOf(brand.id)?.saldoPct ?? 0}
+                        disabled={isSaving}
+                        onCommit={(v) => handleSaveBenefit(brand.id, { saldoPct: v })}
+                      />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -482,5 +511,36 @@ export default function Profile() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Campo numérico que guarda al salir del campo, con límites de 0 a 30. */
+function BenefitField({ label, value, disabled, onCommit }: Readonly<{ label: string; value: number; disabled: boolean; onCommit: (value: number) => void }>) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(value).replace('.', ',');
+
+  const commit = () => {
+    if (draft === null) return;
+    const parsed = Number.parseFloat(draft.replace(',', '.'));
+    setDraft(null);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.min(30, Math.max(0, Math.round(parsed * 10) / 10));
+    if (clamped !== value) onCommit(clamped);
+  };
+
+  return (
+    <label className="block">
+      <span className="block text-[10px] font-medium text-gray-500">{label}</span>
+      <input
+        type="text"
+        inputMode="decimal"
+        value={shown}
+        disabled={disabled}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        className="mt-0.5 h-9 w-full rounded-lg border border-gray-200 bg-white px-2 text-sm font-semibold tabular-nums text-gray-900"
+      />
+    </label>
   );
 }
