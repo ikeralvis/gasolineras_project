@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Home,
   LogIn,
   LogOut,
   Map,
@@ -25,9 +24,8 @@ type DesktopItem = {
 };
 
 const NAV_ITEMS: DesktopItem[] = [
-  { to: '/', label: 'Inicio', icon: Home },
+  { to: '/', label: 'Mapa', icon: Map },
   { to: '/gasolineras', label: 'Gasolineras', icon: Fuel },
-  { to: '/mapa', label: 'Mapa', icon: Map },
   { to: '/recarga', label: 'Recarga', icon: Zap },
   { to: '/rutas', label: 'Rutas', icon: Route, private: true },
 ];
@@ -38,25 +36,25 @@ type MobileItem = {
   icon: ComponentType<{ className?: string }>;
 };
 
+// Barra inferior: el mapa es la pantalla principal y va primero.
 const MOBILE_GUEST: MobileItem[] = [
-  { to: '/', label: 'Inicio', icon: Home },
-  { to: '/gasolineras', label: 'Gas', icon: Fuel },
-  { to: '/mapa', label: 'Mapa', icon: Map },
-  { to: '/recarga', label: 'EV', icon: Zap },
-  { to: '/login', label: 'Login', icon: LogIn },
+  { to: '/', label: 'nav.map', icon: Map },
+  { to: '/gasolineras', label: 'nav.listShort', icon: Fuel },
+  { to: '/recarga', label: 'nav.evShort', icon: Zap },
+  { to: '/login', label: 'nav.loginShort', icon: LogIn },
 ];
 
 const MOBILE_AUTH: MobileItem[] = [
-  { to: '/gasolineras', label: 'Gas', icon: Fuel },
-  { to: '/mapa', label: 'Mapa', icon: Map },
-  { to: '/recarga', label: 'EV', icon: Zap },
-  { to: '/rutas', label: 'Rutas', icon: Route },
-  { to: '/profile', label: 'Perfil', icon: User },
+  { to: '/', label: 'nav.map', icon: Map },
+  { to: '/gasolineras', label: 'nav.listShort', icon: Fuel },
+  { to: '/recarga', label: 'nav.evShort', icon: Zap },
+  { to: '/rutas', label: 'nav.routesShort', icon: Route },
+  { to: '/profile', label: 'nav.youShort', icon: User },
 ];
 
 function getTranslatedNavLabel(path: string, t: (key: string) => string) {
   const labelsByPath: Record<string, string> = {
-    '/': 'nav.home',
+    '/': 'nav.map',
     '/gasolineras': 'nav.gasStations',
     '/mapa': 'nav.map',
     '/recarga': 'nav.evCharging',
@@ -170,7 +168,7 @@ export default function Navbar() {
       )}
 
       {showBottomNav && (
-        <nav className="fixed inset-x-0 bottom-3 z-50 px-3 md:hidden" aria-label="Navegacion movil principal">
+        <nav className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[900] px-3 md:hidden" aria-label="Navegacion movil principal">
           <div className="mx-auto max-w-md rounded-2xl border border-(--color-border) bg-white/80 p-1.5 shadow-[0_12px_34px_rgba(18,26,58,0.18)] backdrop-blur-2xl">
             <ul
               className="grid gap-1"
@@ -200,7 +198,7 @@ export default function Navbar() {
                         <Icon className={`h-4.25 w-4.25 ${isActive ? 'text-white' : 'text-(--color-text-muted)'}`} />
                       </span>
                       <span className={`relative z-10 leading-none ${isActive ? 'text-white' : 'text-(--color-text-muted)'}`}>
-                        {item.label}
+                        {t(item.label)}
                       </span>
                     </NavLink>
                   </li>

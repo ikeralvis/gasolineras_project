@@ -28,7 +28,13 @@
     "login": "Hasi saioa",
     "register": "Erregistratu",
     "logout": "Saioa itxi",
-    "profile": "Nire profila"
+    "profile": "Nire profila",
+    "listShort": "Zerrenda",
+    "evShort": "EV",
+    "routesShort": "Bidea",
+    "youShort": "Ni",
+    "favoritesShort": "Gogokoak",
+    "loginShort": "Sartu"
   },
   "home": {
     "title": "TankGo",
@@ -437,5 +443,35 @@
   "dataFreshness": {
     "updated": "Prezioak eguneratuta: {{date}}",
     "stale": "Datuak zaharkituta: azken prezioak {{date}}"
+  },
+  "explore": {
+    "member": "Bazkidea",
+    "yourBrand": "Zure marka",
+    "cheapestHere": "Hemengo merkeena",
+    "tier": {
+      "cheap": "Merkea",
+      "mid": "Normala",
+      "high": "Garestia"
+    },
+    "fuelType": "Erregaia",
+    "brands": "Markak",
+    "allBrands": "Guztiak",
+    "myBrands": "Nire markak",
+    "back": "Itzuli zerrendara",
+    "station": "Gasolindegia",
+    "detailError": "Ezin izan da gasolindegia kargatu",
+    "stationsHere_one": "Gasolindegi {{count}} hemen",
+    "stationsHere_other": "{{count}} gasolindegi hemen",
+    "zoomedOut": "Gerturatu prezioak ikusteko",
+    "cheapestIs": "{{fuel}}: {{price}} €/L-tik",
+    "changeSort": "Aldatu ordena",
+    "sortPrice": "Prezioa",
+    "sortDistance": "Gertuena",
+    "locateMe": "Zentratu nire kokapenean",
+    "sheetLabel": "Inguruko gasolindegiak",
+    "noStations": "Ez dago gasolindegirik iragazki hauekin hemen.",
+    "clearFilters": "Kendu iragazkiak",
+    "zoomHint": "Handitu mapa edo bilatu leku bat gasolindegi bakoitzaren prezioa ikusteko.",
+    "nearMe": "Nire inguruan"
   }
 }

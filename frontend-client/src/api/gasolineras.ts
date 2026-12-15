@@ -35,7 +35,7 @@ export interface GasStationMarker {
 
 export type GasMarker = GasClusterMarker | GasStationMarker;
 
-function normalizeStationKeys(raw: any) {
+export function normalizeStationKeys(raw: any) {
   const rotulo = raw?.["Rótulo"] ?? raw?.Rotulo ?? "";
   const direccion = raw?.["Dirección"] ?? raw?.Direccion ?? "";
 

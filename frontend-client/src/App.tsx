@@ -40,7 +40,7 @@ function AppContent() {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/register";
-  const isMapPage = location.pathname === "/mapa" || location.pathname === "/recarga";
+  const isMapPage = location.pathname === "/" || location.pathname === "/recarga";
 
   useEffect(() => {
     applyPageMeta(location.pathname);
@@ -51,13 +51,14 @@ function AppContent() {
       {!isAuthPage && <Navbar />}
       <main id="main-content" className={`flex-1${isAuthPage || isMapPage ? "" : " pb-24 md:pb-0"}`}>
         <Routes>
-          <Route path="/" element={isAuthenticated ? <Navigate to="/gasolineras" replace /> : <Home />} />
-          <Route path="/login" element={isAuthenticated ? <Navigate to="/gasolineras" replace /> : <Login />} />
-          <Route path="/register" element={isAuthenticated ? <Navigate to="/gasolineras" replace /> : <Register />} />
+          <Route path="/" element={<MapaGasolineras />} />
+          <Route path="/info" element={<Home />} />
+          <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/register" element={isAuthenticated ? <Navigate to="/" replace /> : <Register />} />
 
           <Route path="/gasolineras" element={<Gasolineras />} />
           <Route path="/gasolinera/:id" element={<GasolineraDetalle />} />
-          <Route path="/mapa" element={<MapaGasolineras />} />
+          <Route path="/mapa" element={<Navigate to="/" replace />} />
           <Route path="/recarga" element={<MapaRecarga />} />
           <Route path="/rutas" element={<RequireAuth><Rutas /></RequireAuth>} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
@@ -68,7 +69,7 @@ function AppContent() {
           <Route path="/accessibility" element={<Accessibility />} />
           <Route path="/faq" element={<Faq />} />
 
-          <Route path="*" element={<Navigate to={isAuthenticated ? "/gasolineras" : "/"} replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       {!isAuthPage && !isMapPage && <Footer />}
