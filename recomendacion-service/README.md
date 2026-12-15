@@ -137,7 +137,7 @@ También puede consumir directamente la API del Ministerio español (fallback au
 |---|---|---|
 | `ROUTING_BACKEND` | `ors` | `osrm` o `ors` |
 | `ORS_BASE_URL` | `https://api.openrouteservice.org` | URL base de ORS |
-| `OSRM_BASE_URL` | `http://router.project-osrm.org` | URL de tu OSRM (demo o self-hosted) |
+| `OSRM_BASE_URL` | `https://router.project-osrm.org` | URL de tu OSRM (demo o self-hosted) |
 | `ORS_API_KEY` | *(vacío)* | API key de OpenRouteService (si usas `ors`) |
 | `GASOLINERAS_API_URL` | `http://gasolineras:8000/gasolineras/?limit=2000` | Endpoint de gasolineras |
 | `ROUTE_CANDIDATES_SOURCE` | `auto` | `api`, `postgis` o `auto` para candidatas de ruta |

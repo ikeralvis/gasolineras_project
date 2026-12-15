@@ -6,5 +6,7 @@ RUN npm ci --omit=dev --ignore-scripts
 
 COPY src ./src
 
+USER node
+
 EXPOSE 8090
 CMD ["npm", "run", "start"]

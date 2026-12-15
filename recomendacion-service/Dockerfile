@@ -17,7 +17,10 @@ COPY requirements.txt .
 RUN pip install --upgrade --only-binary=:all: pip setuptools wheel
 RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 
-COPY . .
+COPY app ./app
+
+RUN useradd --system --create-home --uid 10001 app
+USER app
 
 EXPOSE 8001
 

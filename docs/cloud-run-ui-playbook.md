@@ -165,7 +165,7 @@ Obligatorias:
 Opcionales:
 - `ROUTING_BACKEND=ors`
 - `ORS_API_KEY=<secret>`
-- `OSRM_BASE_URL=http://router.project-osrm.org`
+- `OSRM_BASE_URL=https://router.project-osrm.org`
 
 ### voice-assistant-service
 Obligatorias:

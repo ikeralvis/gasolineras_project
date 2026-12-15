@@ -9,6 +9,9 @@ RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 # Copiar código de la aplicación
 COPY ./app ./app
 
+RUN useradd --system --create-home --uid 10001 app
+USER app
+
 # Exponer puerto del servicio
 EXPOSE 8080
 

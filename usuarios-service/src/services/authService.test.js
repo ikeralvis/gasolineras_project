@@ -121,6 +121,20 @@ describe('AuthService', () => {
     expect(result.data.token).toBe('jwt-token');
   });
 
+  it('loginOrCreateGoogle genera la contraseña aleatoria con un generador criptográfico', async () => {
+    const hashSpy = vi.spyOn(bcrypt, 'hash');
+    const { service } = buildService({
+      userRepository: {
+        findByEmail: vi.fn().mockResolvedValue(null),
+        createGoogleUser: vi.fn().mockResolvedValue({ id: 3, nombre: 'Bot', email: 'bot@test.com', is_admin: false }),
+      },
+    });
+    await service.loginOrCreateGoogle({ google_id: 'g789', email: 'bot@test.com', name: 'Bot' });
+    // 32 bytes aleatorios en hexadecimal; Math.random daba algo como "0.4fzyo82mvyr"
+    expect(hashSpy.mock.calls[0][0]).toMatch(/^[0-9a-f]{64}$/);
+    hashSpy.mockRestore();
+  });
+
   it('loginOrCreateGoogle no llama setGoogleId si el usuario ya tiene google_id', async () => {
     const user = { id: 1, nombre: 'Ana', email: 'ana@test.com', is_admin: false, google_id: 'existing-id' };
     const { service, userRepository } = buildService({

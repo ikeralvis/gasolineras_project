@@ -6,4 +6,6 @@ RUN npm ci --omit=dev --ignore-scripts
 
 COPY src ./src
 
+USER node
+
 CMD ["npm", "run", "start"]
