@@ -105,29 +105,40 @@ export default function Gasolineras() {
     };
 
     const cargarTodasLasGasolineras = async () => {
-        const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
-        const res = await fetch(`${apiBase}/api/gasolineras`);
-        const data = await res.json();
-        const gasolinerasData = Array.isArray(data.gasolineras)
-            ? data.gasolineras.map((g: any) => normalizeGasolinera(g))
-            : [];
-        setGasolineras(gasolinerasData);
-        setFiltered(gasolinerasData);
-        setBaseRadioKm(null);
-        setModoOrden("price");
-        setLoading(false);
-        sessionStorage.setItem(GASOLINERAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: gasolinerasData, sortMode: "price" }));
+        try {
+            const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+            const res = await fetch(`${apiBase}/api/gasolineras`);
+            const data = await res.json();
+            const gasolinerasData = Array.isArray(data.gasolineras)
+                ? data.gasolineras.map((g: any) => normalizeGasolinera(g))
+                : [];
+            setGasolineras(gasolinerasData);
+            setFiltered(gasolinerasData);
+            setBaseRadioKm(null);
+            setModoOrden("price");
+            sessionStorage.setItem(GASOLINERAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: gasolinerasData, sortMode: "price" }));
+        } catch (error) {
+            // Sin esto una caída de la API dejaba el spinner puesto para siempre.
+            console.error('No se pudo cargar el listado de gasolineras', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const cargarGasolinerasCerca = async (lat: number, lon: number, km: number) => {
-        const cerca = await getGasolinerasCerca(lat, lon, km);
-        const cercaNormalizadas = cerca.map((g) => normalizeGasolinera(g));
-        setGasolineras(cercaNormalizadas);
-        setFiltered(cercaNormalizadas);
-        setBaseRadioKm(km);
-        setModoOrden("proximity");
-        setLoading(false);
-        sessionStorage.setItem(GASOLINERAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: cercaNormalizadas, sortMode: "proximity" }));
+        try {
+            const cerca = await getGasolinerasCerca(lat, lon, km);
+            const cercaNormalizadas = cerca.map((g) => normalizeGasolinera(g));
+            setGasolineras(cercaNormalizadas);
+            setFiltered(cercaNormalizadas);
+            setBaseRadioKm(km);
+            setModoOrden("proximity");
+            sessionStorage.setItem(GASOLINERAS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: cercaNormalizadas, sortMode: "proximity" }));
+        } catch (error) {
+            console.error('No se pudieron cargar las gasolineras cercanas', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const solicitarUbicacion = (onSuccess?: (lat: number, lon: number) => void) => {
@@ -198,7 +209,7 @@ export default function Gasolineras() {
                 setLoading(false);
             }
         }
-        cargarDatos();
+        void cargarDatos();
     // ctxLocation intentionally excluded: we only want the snapshot at mount time
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -254,7 +265,7 @@ export default function Gasolineras() {
         if (!usarCercania || !userLocation) return;
         if (baseRadioKm !== null && radioKm > baseRadioKm) {
             setLoading(true);
-            cargarGasolinerasCerca(userLocation.lat, userLocation.lon, radioKm);
+            void cargarGasolinerasCerca(userLocation.lat, userLocation.lon, radioKm);
         }
     }, [usarCercania, userLocation, radioKm, baseRadioKm]);
 
@@ -265,7 +276,7 @@ export default function Gasolineras() {
         autoCercaniaTriggeredRef.current = true;
         setUsarCercania(true);
         setLoading(true);
-        cargarGasolinerasCerca(userLocation.lat, userLocation.lon, radioKm);
+        void cargarGasolinerasCerca(userLocation.lat, userLocation.lon, radioKm);
     }, [userLocation, usarCercania, radioKm]);
 
     const ordenarPorPrecio = () => {
@@ -277,7 +288,7 @@ export default function Gasolineras() {
         if (!userLocation) {
             solicitarUbicacion((lat, lon) => {
                 setUsarCercania(true);
-                cargarGasolinerasCerca(lat, lon, radioKm);
+                void cargarGasolinerasCerca(lat, lon, radioKm);
             });
             return;
         }
@@ -292,7 +303,7 @@ export default function Gasolineras() {
         setRadioKm(50);
         if (baseRadioKm !== null) {
             setLoading(true);
-            cargarTodasLasGasolineras();
+            void cargarTodasLasGasolineras();
         }
     };
 
@@ -590,12 +601,12 @@ export default function Gasolineras() {
                                                         solicitarUbicacion((lat, lon) => {
                                                             setUsarCercania(true);
                                                             setModoOrden("proximity");
-                                                            cargarGasolinerasCerca(lat, lon, radioKm);
+                                                            void cargarGasolinerasCerca(lat, lon, radioKm);
                                                         });
                                                     }
                                                 } else if (baseRadioKm !== null) {
                                                     setLoading(true);
-                                                    cargarTodasLasGasolineras();
+                                                    void cargarTodasLasGasolineras();
                                                 }
                                             }}
                                             className="w-4 h-4 text-[#000C74] rounded border-gray-300 focus:ring-[#000C74]"
@@ -645,7 +656,7 @@ export default function Gasolineras() {
                                         onClick={() => solicitarUbicacion((lat, lon) => {
                                             setUsarCercania(true);
                                             setModoOrden("proximity");
-                                            cargarGasolinerasCerca(lat, lon, radioKm);
+                                            void cargarGasolinerasCerca(lat, lon, radioKm);
                                         })}
                                         className="text-xs font-semibold text-[#000C74] border border-[#D7DBFF] px-3 py-1.5 rounded-lg hover:bg-[#EEF0FF] transition"
                                     >

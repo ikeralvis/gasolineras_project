@@ -316,7 +316,7 @@ export default function GasStation3D({ className = '' }: GasStation3DProps) {
       };
     };
 
-    init();
+    init().catch((error) => console.error('No se pudo iniciar la escena 3D', error));
 
     return () => {
       if (animationFrameRef.current) {

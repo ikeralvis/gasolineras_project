@@ -19,9 +19,13 @@ export default function DataFreshness({ className = '' }: { className?: string }
 
   useEffect(() => {
     let active = true;
-    getSnapshotStatus().then((s) => {
-      if (active) setStatus(s);
-    });
+    getSnapshotStatus()
+      .then((s) => {
+        if (active) setStatus(s);
+      })
+      .catch(() => {
+        if (active) setStatus(null);
+      });
     return () => {
       active = false;
     };

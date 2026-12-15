@@ -111,7 +111,7 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
       setLoading(false);
     };
 
-    cargarHistorial();
+    void cargarHistorial();
   }, [ideess, dias]);
 
   if (loading) {

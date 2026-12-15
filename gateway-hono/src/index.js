@@ -1097,13 +1097,13 @@ server.on("upgrade", (req, socket, head) => {
 if (GASOLINERAS_AUTO_ENSURE_FRESH_ENABLED) {
   if (GASOLINERAS_STARTUP_ENSURE_FRESH) {
     setTimeout(() => {
-      ensureGasolinerasFresh("startup");
+      ensureGasolinerasFresh("startup").catch((error) => console.error("[ensure-fresh] startup", error?.message));
     }, 4000);
   }
 
   const intervalMs = Math.max(5, GASOLINERAS_AUTO_ENSURE_INTERVAL_MINUTES) * 60 * 1000;
   setInterval(() => {
-    ensureGasolinerasFresh("interval");
+    ensureGasolinerasFresh("interval").catch((error) => console.error("[ensure-fresh] interval", error?.message));
   }, intervalMs);
 }
 

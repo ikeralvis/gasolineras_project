@@ -867,7 +867,7 @@ export default function VoiceAssistantWidget() {
                   <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendPrompt(); } }}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void sendPrompt(); } }}
                     placeholder={t("voice.inputPlaceholder")}
                     className="flex-1 rounded-xl border border-[#D0D8FF] bg-[#F9FAFE] px-3.5 py-2.5 text-base outline-none focus:border-[#4F6FD4] focus:bg-white disabled:opacity-50 transition"
                     maxLength={420}
