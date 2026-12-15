@@ -2,16 +2,23 @@ import { getAuthToken } from './tokenStore';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
+/**
+ * apiFetch solo habla con la API propia: la URL final se resuelve contra el origen de la API
+ * y se rechaza si acaba en otro (URL absoluta ajena, //host, esquemas raros).
+ */
 function buildApiUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) {
-    return path;
+  const apiOrigin = new URL(API_BASE_URL || window.location.origin, window.location.origin).origin;
+  const candidate = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const resolved = new URL(candidate, window.location.origin);
+  if (resolved.origin !== apiOrigin) {
+    throw new Error("apiFetch solo admite URLs de la API propia");
   }
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `${API_BASE_URL}${normalized}`;
+  return resolved.href;
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
+  const target = buildApiUrl(path);
 
   // Inyectar Bearer token si existe – evita el problema de ITP de Safari en iOS
   // (Safari bloquea cookies cross-origin; los headers Authorization no tienen esa restricción)
@@ -25,7 +32,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     headers.set("Content-Type", "application/json");
   }
 
-  return fetch(buildApiUrl(path), {
+  return fetch(target, {
     ...init,
     headers,
     credentials: "include",

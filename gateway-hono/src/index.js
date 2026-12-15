@@ -8,6 +8,7 @@ import { registerHealthRoute } from "./modules/health.js";
 import { registerUsuariosRoutes } from "./modules/proxyUsuarios.js";
 import { fetchWithCloudRunAuth, getCloudRunIdTokenForUrl } from "./modules/cloudRunAuthFetch.js";
 import { WebSocketServer, WebSocket } from "ws";
+import { isSafeProxyPath, sanitizeForLog } from "./modules/requestSafety.js";
 
 // ========================================
 // 🔧 CONFIGURACIÓN
@@ -367,6 +368,15 @@ app.use("*", async (c, next) => {
   c.res.headers.set('Strict-Transport-Security', 'max-age=31536000');
 });
 
+// Las rutas /api/* se reenvían a servicios internos concatenándolas a su URL: se descartan
+// las que intenten salir del prefijo (.., barras dobles, codificaciones de lo anterior).
+app.use("*", async (c, next) => {
+  if (!isSafeProxyPath(new URL(c.req.url).pathname)) {
+    return c.json({ error: "Ruta no válida" }, 400);
+  }
+  await next();
+});
+
 app.get("/", (c) => {
   const requestUrl = new URL(c.req.url);
   const baseUrl = GATEWAY_PUBLIC_URL || requestUrl.origin;
@@ -491,7 +501,7 @@ app.post("/api/auth/google/verify", async (c) => {
       return c.json({ error: "Token no válido para esta aplicación" }, 401);
     }
 
-    console.log(`✅ Usuario de Google verificado: ${googleUser.email}`);
+    console.log(`✅ Usuario de Google verificado: ${sanitizeForLog(googleUser.email)}`);
 
     // Llamar al usuarios-service para crear/obtener usuario y generar JWT
     // 🔐 Usando secret interno para proteger endpoint
@@ -510,12 +520,12 @@ app.post("/api/auth/google/verify", async (c) => {
 
     if (!internalResponse.ok) {
       const errorData = await internalResponse.json();
-      console.error("Error del usuarios-service:", errorData);
+      console.error("Error del usuarios-service:", sanitizeForLog(JSON.stringify(errorData)));
       return c.json({ error: "Error al procesar usuario" }, 500);
     }
 
     const { token } = await internalResponse.json();
-    console.log(`✅ JWT generado para ${googleUser.email}`);
+    console.log(`✅ JWT generado para ${sanitizeForLog(googleUser.email)}`);
 
     // 🍪 Establecer token en cookie httpOnly (más seguro que localStorage)
     setCookie(c, 'authToken', token, {
