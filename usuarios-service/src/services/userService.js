@@ -115,4 +115,13 @@ export class UserService {
     const users = await this.userRepository.listUsers();
     return { ok: true, statusCode: 200, data: users };
   }
+
+  async getAdminState(userId) {
+    return this.userRepository.findAdminState(userId);
+  }
+
+  async adminOverview() {
+    const data = await this.userRepository.adminOverview();
+    return { ok: true, statusCode: 200, data };
+  }
 }

@@ -34,6 +34,13 @@ export const settings = {
     .map((v) => v.trim())
     .filter(Boolean),
 
+  // Lista de correos que pueden entrar al panel de administración. Con la lista vacía nadie
+  // es administrador aunque la base de datos diga lo contrario: el permiso necesita las dos cosas.
+  adminEmails: (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean),
+
   useInternalApiSecret: asBool(process.env.USE_INTERNAL_API_SECRET, false),
   internalApiSecret: (process.env.INTERNAL_API_SECRET || '').trim(),
 

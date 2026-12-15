@@ -85,7 +85,14 @@ export class AuthService {
     let user = await this.userRepository.findByEmail(normalizedEmail);
 
     if (user) {
+      if (user.google_id && user.google_id !== google_id) {
+        return { ok: false, statusCode: 403, error: 'Esta cuenta está vinculada a otra identidad de Google.' };
+      }
       if (!user.google_id) {
+        // Una cuenta de administración no se vincula sola a Google: entra con su contraseña.
+        if (user.is_admin) {
+          return { ok: false, statusCode: 403, error: 'Las cuentas de administración no se vinculan con Google.' };
+        }
         await this.userRepository.setGoogleId(user.id, google_id);
       }
     } else {

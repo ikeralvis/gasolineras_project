@@ -107,6 +107,26 @@ describe('AuthService', () => {
     expect(result.data.token).toBe('jwt-token');
   });
 
+  it('loginOrCreateGoogle no vincula Google a una cuenta de administración', async () => {
+    const { service, userRepository, jwt } = buildService({
+      userRepository: { findByEmail: vi.fn().mockResolvedValue({ id: 1, email: 'admin@test.com', is_admin: true, google_id: null }) },
+    });
+    const result = await service.loginOrCreateGoogle({ google_id: 'g1', email: 'admin@test.com', name: 'Admin' });
+    expect(result.ok).toBe(false);
+    expect(result.statusCode).toBe(403);
+    expect(userRepository.setGoogleId).not.toHaveBeenCalled();
+    expect(jwt.sign).not.toHaveBeenCalled();
+  });
+
+  it('loginOrCreateGoogle rechaza una identidad de Google distinta a la ya vinculada', async () => {
+    const { service, jwt } = buildService({
+      userRepository: { findByEmail: vi.fn().mockResolvedValue({ id: 2, email: 'ana@test.com', is_admin: false, google_id: 'original' }) },
+    });
+    const result = await service.loginOrCreateGoogle({ google_id: 'otra', email: 'ana@test.com', name: 'Ana' });
+    expect(result.statusCode).toBe(403);
+    expect(jwt.sign).not.toHaveBeenCalled();
+  });
+
   it('loginOrCreateGoogle crea usuario nuevo cuando no existe y devuelve token', async () => {
     const newUser = { id: 2, nombre: 'Bot', email: 'bot@test.com', is_admin: false };
     const { service, userRepository } = buildService({
@@ -143,7 +163,7 @@ describe('AuthService', () => {
         setGoogleId: vi.fn(),
       },
     });
-    const result = await service.loginOrCreateGoogle({ google_id: 'new-id', email: 'ana@test.com', name: 'Ana' });
+    const result = await service.loginOrCreateGoogle({ google_id: 'existing-id', email: 'ana@test.com', name: 'Ana' });
     expect(userRepository.setGoogleId).not.toHaveBeenCalled();
     expect(result.ok).toBe(true);
   });

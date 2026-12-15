@@ -23,6 +23,7 @@ function buildServices(overrides = {}) {
       updateMe: vi.fn().mockResolvedValue({ ok: true, statusCode: 200, data: { id: 1, nombre: 'Actualizado' } }),
       deleteMe: vi.fn().mockResolvedValue({ ok: true, statusCode: 200, data: { message: 'Cuenta eliminada' } }),
       listUsers: vi.fn().mockResolvedValue({ ok: true, statusCode: 200, data: [{ id: 1 }] }),
+      adminOverview: vi.fn().mockResolvedValue({ ok: true, statusCode: 200, data: { totals: { users_total: 3 }, signups: [], brands: [], recent: [] } }),
       ...overrides.userService,
     },
   };
@@ -236,5 +237,19 @@ describe('authRoutes — POST /google/internal', () => {
       payload: { google_id: 'g123', email: 'google@test.com', name: 'Google User' },
     });
     expect(res.statusCode).toBe(500);
+  });
+});
+
+describe('authRoutes — panel de administración', () => {
+  let app;
+  afterEach(async () => { await app?.close(); });
+
+  it('GET /admin/overview devuelve el resumen y pasa por el hook de admin', async () => {
+    const { adminOnlyHook } = await import('../hooks/authHooks.js');
+    app = await buildApp();
+    const res = await app.inject({ method: 'GET', url: '/api/usuarios/admin/overview' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().totals.users_total).toBe(3);
+    expect(adminOnlyHook).toHaveBeenCalled();
   });
 });

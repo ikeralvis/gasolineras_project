@@ -141,6 +141,20 @@ export async function authRoutes(fastify) {
     return reply.code(result.statusCode).send(result.data);
   });
 
+  // Panel de administración (solo lectura). Límite propio por IP además del hook de admin.
+  fastify.get('/admin/overview', {
+    schema: {
+      tags: ['Admin'],
+      summary: 'Resumen para el panel de administración',
+      security: [{ BearerAuth: [] }],
+    },
+    config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+    onRequest: [verifyJwt, adminOnlyHook],
+  }, async (request, reply) => {
+    const result = await userService.adminOverview();
+    return reply.code(result.statusCode).send(result.data);
+  });
+
   fastify.post('/google/internal', {
     schema: {
       tags: ['Auth'],

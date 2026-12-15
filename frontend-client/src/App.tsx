@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import type { ReactElement } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -21,6 +21,9 @@ import Accessibility from "./pages/Accessibility";
 import Faq from "./pages/Faq";
 import VoiceAssistantWidget from "./components/VoiceAssistantWidget";
 import Footer from "./components/Footer";
+
+// El panel de administración va en su propio paquete: el resto de usuarios no lo descarga.
+const Admin = lazy(() => import("./pages/Admin"));
 
 function RequireAuth({ children }: Readonly<{ children: ReactElement }>) {
   const { isAuthenticated, loading } = useAuth();
@@ -62,6 +65,7 @@ function AppContent() {
           <Route path="/recarga" element={<MapaRecarga />} />
           <Route path="/rutas" element={<RequireAuth><Rutas /></RequireAuth>} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+          <Route path="/admin" element={<RequireAuth><Suspense fallback={<div className="min-h-screen" />}><Admin /></Suspense></RequireAuth>} />
           <Route path="/favoritos" element={<RequireAuth><Favoritos /></RequireAuth>} />
 
           <Route path="/legal" element={<Legal />} />

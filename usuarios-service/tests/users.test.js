@@ -186,20 +186,42 @@ describe.skipIf(!hasDB)('User profile integration', () => {
     expect(res.statusCode).toBe(403);
   });
 
-  it('GET /api/usuarios → 200 para usuario admin', async () => {
-    const adminToken = app.jwt.sign({
-      id: userId,
-      email: email.toLowerCase(),
-      is_admin: true,
-      nombre: 'Admin Tester',
-    });
+  it('GET /api/usuarios → 403 con un token que dice is_admin pero la base de datos no', async () => {
+    // Aunque el correo esté en ADMIN_EMAILS, el permiso lo da la base de datos, no el token.
+    app.settings.adminEmails.push(email.toLowerCase());
+    const forged = app.jwt.sign({ id: userId, email: email.toLowerCase(), is_admin: true, nombre: 'Falso' });
     const res = await app.inject({
       method: 'GET',
       url: '/api/usuarios',
-      headers: { authorization: `Bearer ${adminToken}` },
+      headers: { authorization: `Bearer ${forged}` },
     });
-    expect(res.statusCode).toBe(200);
-    expect(Array.isArray(res.json())).toBe(true);
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('admin real (base de datos + lista de correos) → 200, y 403 en cuanto se le quita el permiso', async () => {
+    app.settings.adminEmails.push(email.toLowerCase());
+    await app.pg.query('UPDATE users SET is_admin = true WHERE id = $1', [userId]);
+    const adminToken = app.jwt.sign({ id: userId, email: email.toLowerCase(), is_admin: true, nombre: 'Admin Tester' });
+    const headers = { authorization: `Bearer ${adminToken}` };
+
+    const list = await app.inject({ method: 'GET', url: '/api/usuarios', headers });
+    expect(list.statusCode).toBe(200);
+    expect(Array.isArray(list.json())).toBe(true);
+
+    const overview = await app.inject({ method: 'GET', url: '/api/usuarios/admin/overview', headers });
+    expect(overview.statusCode).toBe(200);
+    expect(overview.headers['cache-control']).toBe('no-store');
+    expect(overview.json().totals.users_total).toBeGreaterThan(0);
+    expect(overview.json().signups).toHaveLength(14);
+
+    await app.pg.query('UPDATE users SET is_admin = false WHERE id = $1', [userId]);
+    const after = await app.inject({ method: 'GET', url: '/api/usuarios/admin/overview', headers });
+    expect(after.statusCode).toBe(403);
+  });
+
+  it('GET /api/usuarios/admin/overview → 401 sin sesión', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/usuarios/admin/overview' });
+    expect(res.statusCode).toBe(401);
   });
 
   // ── Probes (health.js) ─────────────────────────────────────────────────────
