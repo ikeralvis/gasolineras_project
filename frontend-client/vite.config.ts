@@ -25,8 +25,8 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        background_color: '#ffffff',
-        theme_color: '#000C74',
+        background_color: '#29296b',
+        theme_color: '#29296b',
         categories: ['utilities', 'navigation', 'lifestyle'],
         lang: 'es-ES',
         dir: 'ltr',
@@ -35,13 +35,19 @@ export default defineConfig({
             src: 'pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any'
           },
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any'
+          },
+          {
+            src: 'pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ],
         shortcuts: [

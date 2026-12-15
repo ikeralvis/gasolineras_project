@@ -472,7 +472,10 @@
     "noStations": "Ez dago gasolindegirik iragazki hauekin hemen.",
     "clearFilters": "Kendu iragazkiak",
     "zoomHint": "Handitu mapa edo bilatu leku bat gasolindegi bakoitzaren prezioa ikusteko.",
-    "nearMe": "Nire inguruan"
+    "nearMe": "Nire inguruan",
+    "filters": "Iragazkiak",
+    "done": "Eginda",
+    "searchPlaceholder": "Bilatu lekua edo helbidea"
   },
   "admin": {
     "back": "Itzuli profilera",
