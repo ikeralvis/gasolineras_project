@@ -354,11 +354,17 @@ app.use(
   })
 );
 
-// Headers adicionales para permitir popups de Google OAuth
+// Headers adicionales para permitir popups de Google OAuth y endurecer las respuestas
 app.use("*", async (c, next) => {
   await next();
   // Permitir popups de Google Sign-In
   c.res.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  // La API solo devuelve JSON (y la documentación en /docs): nada de esto necesita
+  // incrustarse en otro sitio ni adivinar el tipo de contenido.
+  c.res.headers.set('X-Content-Type-Options', 'nosniff');
+  c.res.headers.set('X-Frame-Options', 'DENY');
+  c.res.headers.set('Referrer-Policy', 'no-referrer');
+  c.res.headers.set('Strict-Transport-Security', 'max-age=31536000');
 });
 
 app.get("/", (c) => {
