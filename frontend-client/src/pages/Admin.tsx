@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { LuArrowLeft, LuShieldCheck } from "react-icons/lu";
 import { apiFetch } from "../api/http";
 import { getBrandById } from "../data/brands";
+import { getPredictionStatus, getSnapshotStatus, type PredictionStatus, type SnapshotStatus } from "../api/gasolineras";
 
 interface Overview {
   totals: {
@@ -86,6 +87,8 @@ function Dashboard({ data }: Readonly<{ data: Overview }>) {
 
   return (
     <div className="mt-6 space-y-6">
+      <DataStatus />
+
       <section aria-label={t("admin.kpi.title")} className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {kpis.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
@@ -144,6 +147,71 @@ function Dashboard({ data }: Readonly<{ data: Overview }>) {
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
+
+type Loaded<T> = { done: false } | { done: true; value: T | null };
+
+function DataStatus() {
+  const { t, i18n } = useTranslation();
+  const [snapshot, setSnapshot] = useState<Loaded<SnapshotStatus>>({ done: false });
+  const [prediction, setPrediction] = useState<Loaded<PredictionStatus>>({ done: false });
+
+  useEffect(() => {
+    getSnapshotStatus().then((value) => setSnapshot({ done: true, value }));
+    getPredictionStatus().then((value) => setPrediction({ done: true, value }));
+  }, []);
+
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
+  const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeZone: "Europe/Madrid" });
+  const snap = snapshot.done ? snapshot.value : null;
+  const pred = prediction.done ? prediction.value : null;
+
+  return (
+    <section aria-label={t("admin.data.title")} className="grid gap-3 md:grid-cols-2">
+      <StatusCard
+        title={t("admin.data.sync")}
+        loading={!snapshot.done}
+        ok={snap ? !snap.is_stale : null}
+        lines={snap ? [
+          snap.last_sync_at ? t("admin.data.lastSync", { date: when.format(new Date(snap.last_sync_at)) }) : t("admin.data.never"),
+          snap.age_hours === null ? "" : t("admin.data.ageHours", { count: Math.round(snap.age_hours) }),
+          t("admin.data.stations", { count: snap.total }),
+        ] : []}
+      />
+      <StatusCard
+        title={t("admin.data.prediction")}
+        loading={!prediction.done}
+        ok={pred ? !pred.is_stale : null}
+        lines={pred ? [
+          pred.run_date ? t("admin.data.lastRun", { date: day.format(new Date(`${pred.run_date}T12:00:00`)) }) : t("admin.data.never"),
+          pred.age_days === null ? "" : t("admin.data.ageDays", { count: pred.age_days }),
+          t("admin.data.coverage", { stations: pred.stations, rows: pred.rows }),
+        ] : []}
+      />
+    </section>
+  );
+}
+
+function StatusCard({ title, loading, ok, lines }: Readonly<{ title: string; loading: boolean; ok: boolean | null; lines: string[] }>) {
+  const { t } = useTranslation();
+  const label = ok === null ? t("admin.data.unknown") : ok ? t("admin.data.ok") : t("admin.data.stale");
+  const tone = ok === null ? "bg-slate-100 text-slate-700" : ok ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
+  return (
+    <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold text-slate-900">{title}</h2>
+        {!loading && <span role="status" className={`rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{label}</span>}
+      </div>
+      {loading ? (
+        <div className="mt-3 h-16 animate-pulse rounded-xl bg-slate-100" />
+      ) : (
+        <ul className="mt-3 space-y-1 text-sm text-slate-600">
+          {lines.filter(Boolean).map((line) => <li key={line}>{line}</li>)}
+          {lines.length === 0 && <li>{t("admin.data.unavailable")}</li>}
+        </ul>
+      )}
     </div>
   );
 }

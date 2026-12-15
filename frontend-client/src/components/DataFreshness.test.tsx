@@ -16,13 +16,13 @@ describe('DataFreshness', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('muestra la fecha de captura en hora de Madrid', async () => {
-    vi.mocked(getSnapshotStatus).mockResolvedValue({ last_sync_at: '2026-12-15T10:21:00Z', age_hours: 2, is_stale: false });
+    vi.mocked(getSnapshotStatus).mockResolvedValue({ last_sync_at: '2026-12-15T10:21:00Z', age_hours: 2, total: 11000, is_stale: false });
     render(<DataFreshness />);
     expect(await screen.findByText(/dataFreshness\.updated\|15 dic.*11:21/)).toBeTruthy();
   });
 
   it('avisa cuando los datos están caducados', async () => {
-    vi.mocked(getSnapshotStatus).mockResolvedValue({ last_sync_at: '2026-12-02T23:29:00Z', age_hours: 300, is_stale: true });
+    vi.mocked(getSnapshotStatus).mockResolvedValue({ last_sync_at: '2026-12-02T23:29:00Z', age_hours: 300, total: 11000, is_stale: true });
     render(<DataFreshness />);
     expect(await screen.findByRole('status')).toBeTruthy();
     expect(screen.getByText(/dataFreshness\.stale/)).toBeTruthy();
