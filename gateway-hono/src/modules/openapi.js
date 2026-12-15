@@ -485,7 +485,7 @@ export function setupOpenApiModule(app, {
     console.log(`🗓️ Proxima recarga OpenAPI en ${Math.round(safeDelayMs / 1000)}s (${reason})`);
 
     openapiRefreshTimer = setTimeout(() => {
-      refreshAggregatedSpecs(`timer:${reason}`);
+      refreshAggregatedSpecs(`timer:${reason}`).catch((error) => console.error("[openapi] recarga programada fallida", error?.message));
     }, safeDelayMs);
   }
 

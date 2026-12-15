@@ -38,4 +38,16 @@ describe('DataFreshness', () => {
   it('formatea en Europe/Madrid aunque el navegador esté en otra zona', () => {
     expect(formatCaptureDate('2026-07-01T22:30:00Z', 'es')).toMatch(/2 jul.*00:30/);
   });
+
+  it('no deja una promesa sin capturar si la petición falla', async () => {
+    const proc = (globalThis as unknown as { process: { on: (e: string, f: () => void) => void; off: (e: string, f: () => void) => void } }).process;
+    const sinCapturar = vi.fn();
+    proc.on('unhandledRejection', sinCapturar);
+    vi.mocked(getSnapshotStatus).mockRejectedValue(new Error('red caída'));
+    const { container } = render(<DataFreshness />);
+    await new Promise((r) => setTimeout(r, 20));
+    proc.off('unhandledRejection', sinCapturar);
+    expect(sinCapturar).not.toHaveBeenCalled();
+    expect(container.textContent).toBe('');
+  });
 });

@@ -80,10 +80,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Cargar perfil del usuario al iniciar usando cookie de sesión
   useEffect(() => {
     async function loadUser() {
-      await refreshUser();
-      setLoading(false);
+      try {
+        await refreshUser();
+      } finally {
+        setLoading(false);
+      }
     }
-    loadUser();
+    void loadUser().catch(() => undefined);
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {
