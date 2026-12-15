@@ -2,17 +2,18 @@ import { getAuthToken } from './tokenStore';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
-/** apiFetch solo habla con la API propia: una URL absoluta de otro origen se rechaza. */
+/**
+ * apiFetch solo habla con la API propia: la URL final se resuelve contra el origen de la API
+ * y se rechaza si acaba en otro (URL absoluta ajena, //host, esquemas raros).
+ */
 function buildApiUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) {
-    const apiOrigin = new URL(API_BASE_URL || window.location.origin, window.location.origin).origin;
-    if (new URL(path).origin !== apiOrigin) {
-      throw new Error("apiFetch solo admite URLs de la API propia");
-    }
-    return path;
+  const apiOrigin = new URL(API_BASE_URL || window.location.origin, window.location.origin).origin;
+  const candidate = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const resolved = new URL(candidate, window.location.origin);
+  if (resolved.origin !== apiOrigin) {
+    throw new Error("apiFetch solo admite URLs de la API propia");
   }
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `${API_BASE_URL}${normalized}`;
+  return resolved.href;
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
