@@ -7,28 +7,28 @@ console.log('🧪 Verificando configuración del frontend...\n');
 try {
   require('react');
   console.log('✅ React está disponible');
-} catch (e) {
+} catch {
   console.log('❌ React no está disponible');
 }
 
 try {
   require('react-dom');
   console.log('✅ React DOM está disponible');
-} catch (e) {
+} catch {
   console.log('❌ React DOM no está disponible');
 }
 
 try {
   require('axios');
   console.log('✅ Axios está disponible');
-} catch (e) {
+} catch {
   console.log('❌ Axios no está disponible');
 }
 
 try {
   require('react-router-dom');
   console.log('✅ React Router está disponible');
-} catch (e) {
+} catch {
   console.log('❌ React Router no está disponible');
 }
 

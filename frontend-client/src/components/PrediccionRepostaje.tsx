@@ -49,8 +49,8 @@ type ChartEntry = Record<string, number | string | undefined>;
 
 interface TooltipProps {
   active?: boolean;
-  payload?: { dataKey: string; value: number; color: string }[];
-  label?: string;
+  payload?: readonly unknown[];
+  label?: string | number;
 }
 
 export default function PrediccionRepostaje({ gasolineras }: Props) {
@@ -142,7 +142,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
     return chartData.find(d => d.fullDate === best.date) ?? null;
   }, [best, chartData]);
 
-  const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
+  const renderTooltip = ({ active, payload, label }: TooltipProps) => {
     if (!active || !payload?.length) return null;
     const dayEntry = chartData.find(d => d.date === label);
     if (!dayEntry) return null;
@@ -302,7 +302,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
               tickLine={false}
               width={40}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={renderTooltip} />
 
             {chartStations.map((g, i) => (
               <Line

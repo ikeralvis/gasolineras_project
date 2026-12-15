@@ -1,4 +1,4 @@
-name: TypeScript — Type Check
+name: Frontend — tipos, lint y tests
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
     paths:
       - 'frontend-client/src/**'
       - 'frontend-client/tsconfig*.json'
+      - 'frontend-client/.oxlintrc.json'
+      - 'frontend-client/vite.config.*'
       - 'frontend-client/package.json'
       - 'frontend-client/pnpm-lock.yaml'
       - '.github/workflows/typecheck.yml'
@@ -14,6 +16,8 @@ on:
     paths:
       - 'frontend-client/src/**'
       - 'frontend-client/tsconfig*.json'
+      - 'frontend-client/.oxlintrc.json'
+      - 'frontend-client/vite.config.*'
       - 'frontend-client/package.json'
       - 'frontend-client/pnpm-lock.yaml'
       - '.github/workflows/typecheck.yml'
@@ -50,3 +54,9 @@ jobs:
 
       - name: TypeScript type check
         run: pnpm type-check
+
+      - name: Lint (oxlint)
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test:run
