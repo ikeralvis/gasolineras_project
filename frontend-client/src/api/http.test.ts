@@ -19,12 +19,9 @@ describe('apiFetch', () => {
     expect(init.credentials).toBe('include');
   });
 
-  it('no filtra el token ni las cookies a otro origen', async () => {
+  it('rechaza URLs de otro origen sin llegar a hacer la petición', async () => {
     const { apiFetch } = await import('./http');
-    await apiFetch('https://tercero.example.com/recolecta');
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://tercero.example.com/recolecta');
-    expect(new Headers(init.headers).get('Authorization')).toBeNull();
-    expect(init.credentials).toBe('omit');
+    await expect(apiFetch('https://tercero.example.com/recolecta')).rejects.toThrow();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
