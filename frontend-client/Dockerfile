@@ -1,8 +1,8 @@
 FROM node:25-slim AS build
 WORKDIR /app
 
-# Instalar pnpm v9 (debe coincidir con lockfileVersion: '9.0')
-RUN npm install -g pnpm@9
+# pnpm fijado: debe coincidir con "packageManager" de package.json y con lockfileVersion 9.0
+RUN npm install -g pnpm@9.15.9
 
 # Build args para variables de entorno de Vite
 ARG VITE_API_BASE_URL
