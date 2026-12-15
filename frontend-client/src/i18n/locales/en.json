@@ -473,6 +473,9 @@
     "noStations": "No stations match these filters here.",
     "clearFilters": "Clear filters",
     "zoomHint": "Zoom the map or search a place to see each station's price.",
-    "nearMe": "Near me"
+    "nearMe": "Near me",
+    "filters": "Filters",
+    "done": "Done",
+    "searchPlaceholder": "Search a place or address"
   }
 }

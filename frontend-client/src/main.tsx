@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import App from './App';
+import '@fontsource-variable/manrope';
 import './index.css';
 
 // Inicializar i18n (debe importarse antes de renderizar)

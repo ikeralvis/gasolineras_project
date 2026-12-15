@@ -3,18 +3,20 @@ import L from "leaflet";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { LuArrowDownUp, LuLocateFixed, LuLoaderCircle, LuSearchX } from "react-icons/lu";
+import { LuArrowDownUp, LuLocateFixed, LuLoaderCircle, LuSearchX, LuX } from "react-icons/lu";
 import { fetchGasMarkers, type GasMarker } from "../api/gasolineras";
 import type { GeocodingLocation } from "../api/geocoding";
 import MapSearchBox from "../components/MapSearchBox";
 import DataFreshness from "../components/DataFreshness";
 import BottomSheet from "../components/map/BottomSheet";
-import FilterBar, { type BrandFilter } from "../components/map/FilterBar";
+import FilterPanel, { type BrandFilter } from "../components/map/FilterPanel";
 import StationCard, { type StationCardData } from "../components/map/StationCard";
 import StationDetail, { StationDetailHeader } from "../components/map/StationDetail";
 import { clusterIcon, searchPinIcon, stationPinIcon, userLocationIcon } from "../components/map/mapIcons";
 import type { SheetSnap } from "../components/map/sheetSnap";
-import { getBrandByRotulo } from "../data/brands";
+import { BRANDS, getBrandByRotulo } from "../data/brands";
+
+const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import {
   DEFAULT_FUEL, FUELS, brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
@@ -428,24 +430,39 @@ export default function MapaGasolineras() {
         })}
       </MapContainer>
 
-      {/* Búsqueda y filtros flotantes */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex flex-col gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:left-[27rem]">
-        <div className="pointer-events-auto max-w-xl">
-          <MapSearchBox onSelect={handleSearchSelect} className="[&>div:first-child]:!h-12 [&>div:first-child]:!rounded-2xl [&>div:first-child]:!border-white/70" />
-        </div>
-        <div className="max-w-xl">
-          <FilterBar
-            fuel={fuel}
-            onFuelChange={setFuel}
-            brand={brand}
-            onBrandChange={setBrand}
-            hasMyBrands={marcas.length > 0}
+      {/* Búsqueda con el botón de filtros dentro; solo aparece una etiqueta si hay marca filtrada */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] flex flex-col items-start gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:left-[27rem]">
+        <div className="pointer-events-auto w-full max-w-xl">
+          <MapSearchBox
+            variant="floating"
+            placeholder={t("explore.searchPlaceholder")}
+            onSelect={handleSearchSelect}
+            trailing={
+              <FilterPanel
+                fuel={fuel}
+                onFuelChange={setFuel}
+                brand={brand}
+                onBrandChange={setBrand}
+                hasMyBrands={marcas.length > 0}
+              />
+            }
           />
         </div>
+        {brand !== "all" && (
+          <button
+            type="button"
+            onClick={() => setBrand("all")}
+            className="tg-press tg-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-2 text-xs font-bold text-slate-800"
+            aria-label={t("explore.clearFilters")}
+          >
+            {brand === "mine" ? t("explore.myBrands") : (getBrandById(brand)?.label ?? brand)}
+            <LuX className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Acciones del mapa */}
-      <div className="absolute right-3 top-[8.75rem] z-[700] flex flex-col gap-2 md:top-[9.5rem]">
+      <div className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)] z-[600] flex flex-col gap-2 md:top-[5.5rem]">
         <button
           type="button"
           onClick={handleLocate}

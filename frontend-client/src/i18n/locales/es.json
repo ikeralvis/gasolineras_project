@@ -473,6 +473,9 @@
     "noStations": "No hay gasolineras con estos filtros en esta zona.",
     "clearFilters": "Quitar filtros",
     "zoomHint": "Amplía el mapa o busca un sitio para ver el precio de cada gasolinera.",
-    "nearMe": "Cerca de mí"
+    "nearMe": "Cerca de mí",
+    "filters": "Filtros",
+    "done": "Listo",
+    "searchPlaceholder": "Buscar lugar o dirección"
   }
 }
