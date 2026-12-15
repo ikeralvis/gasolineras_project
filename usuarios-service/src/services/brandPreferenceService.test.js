@@ -36,7 +36,7 @@ describe('BrandPreferenceService', () => {
       },
     });
     const result = await service.setBrandPreference(1, '  repsol  ', true);
-    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', true);
+    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', true, { descuentoCentLitro: null, saldoPct: null });
     expect(result.ok).toBe(true);
     expect(result.statusCode).toBe(200);
     expect(result.data.marca).toBe('repsol');
@@ -49,7 +49,7 @@ describe('BrandPreferenceService', () => {
       },
     });
     await service.setBrandPreference(1, 'repsol', undefined);
-    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', false);
+    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', false, { descuentoCentLitro: null, saldoPct: null });
   });
 
   it('listBrandPreferences devuelve las marcas del usuario', async () => {
@@ -78,5 +78,29 @@ describe('BrandPreferenceService', () => {
     const result = await service.deleteBrandPreference(1, 'repsol');
     expect(result.ok).toBe(false);
     expect(result.statusCode).toBe(404);
+  });
+
+  it('pasa descuento y saldo al repositorio redondeados a un decimal', async () => {
+    const { service, brandPreferenceRepository } = buildService({
+      brandPreferenceRepository: { upsert: vi.fn().mockResolvedValue({ marca: 'repsol' }) },
+    });
+    const result = await service.setBrandPreference(1, 'repsol', true, { descuentoCentLitro: 5.04, saldoPct: 2 });
+    expect(result.ok).toBe(true);
+    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', true, { descuentoCentLitro: 5, saldoPct: 2 });
+  });
+
+  it('sin descuento ni saldo los deja en null para conservar lo guardado', async () => {
+    const { service, brandPreferenceRepository } = buildService({
+      brandPreferenceRepository: { upsert: vi.fn().mockResolvedValue({ marca: 'repsol' }) },
+    });
+    await service.setBrandPreference(1, 'repsol', true);
+    expect(brandPreferenceRepository.upsert).toHaveBeenCalledWith(1, 'repsol', true, { descuentoCentLitro: null, saldoPct: null });
+  });
+
+  it.each([[-1], [31], ['abc'], [Number.POSITIVE_INFINITY]])('rechaza un descuento fuera de rango (%s)', async (bad) => {
+    const { service, brandPreferenceRepository } = buildService();
+    const result = await service.setBrandPreference(1, 'repsol', true, { saldoPct: bad });
+    expect(result.statusCode).toBe(400);
+    expect(brandPreferenceRepository.upsert).not.toHaveBeenCalled();
   });
 });

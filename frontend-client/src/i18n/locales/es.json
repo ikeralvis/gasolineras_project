@@ -196,7 +196,9 @@
     "favoriteBrands": "Marcas favoritas",
     "favoriteBrandsDescription": "Se destacarán en los listados y en el mapa",
     "isMember": "Soy socio / tengo descuento",
-    "noBrandSelected": "Toca una marca para destacarla en tus búsquedas."
+    "noBrandSelected": "Toca una marca para destacarla en tus búsquedas.",
+    "discountCents": "Descuento (cént/L)",
+    "cashbackPct": "Saldo (%)"
   },
   "auth": {
     "welcomeBack": "¡Bienvenido de nuevo!",

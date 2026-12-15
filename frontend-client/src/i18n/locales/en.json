@@ -196,7 +196,9 @@
     "favoriteBrands": "Favorite brands",
     "favoriteBrandsDescription": "They'll be highlighted in listings and on the map",
     "isMember": "I'm a member / have a discount",
-    "noBrandSelected": "Tap a brand to highlight it in your searches."
+    "noBrandSelected": "Tap a brand to highlight it in your searches.",
+    "discountCents": "Discount (cents/L)",
+    "cashbackPct": "Credit back (%)"
   },
   "auth": {
     "welcomeBack": "Welcome back!",

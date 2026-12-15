@@ -195,7 +195,9 @@
     "favoriteBrands": "Marka gogokoenak",
     "favoriteBrandsDescription": "Zerrendetan eta mapan nabarmenduko dira",
     "isMember": "Bazkidea naiz / deskontua dut",
-    "noBrandSelected": "Ukitu marka bat zure bilaketetan nabarmentzeko."
+    "noBrandSelected": "Ukitu marka bat zure bilaketetan nabarmentzeko.",
+    "discountCents": "Deskontua (zent/L)",
+    "cashbackPct": "Saldoa (%)"
   },
   "auth": {
     "welcomeBack": "Ongi etorri berriro!",
