@@ -1,20 +1,20 @@
 # ===========================
 # STAGE 1: Builder
 # ===========================
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
 # Copiar archivos de dependencias
-COPY package.json ./
+COPY package.json package-lock.json ./
 
 # Instalar SOLO dependencias de producción
-RUN npm install --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # ===========================
 # STAGE 2: Runner
 # ===========================
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
