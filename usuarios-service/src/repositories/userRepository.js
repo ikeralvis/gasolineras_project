@@ -91,6 +91,45 @@ export class UserRepository {
     return result.rowCount > 0;
   }
 
+  /** Estado actual del permiso de admin, leído de la base de datos y no del token. */
+  async findAdminState(userId) {
+    const result = await this.pg.query('SELECT id, email, is_admin FROM users WHERE id = $1;', [userId]);
+    return result.rows[0] || null;
+  }
+
+  async adminOverview() {
+    const [totals, signups, brands, recent] = await Promise.all([
+      this.pg.query(`
+        SELECT
+          (SELECT count(*) FROM users)::int AS users_total,
+          (SELECT count(*) FROM users WHERE created_at > now() - interval '7 days')::int AS users_7d,
+          (SELECT count(*) FROM users WHERE created_at > now() - interval '30 days')::int AS users_30d,
+          (SELECT count(*) FROM users WHERE google_id IS NOT NULL)::int AS users_google,
+          (SELECT count(*) FROM users WHERE is_admin)::int AS admins,
+          (SELECT count(*) FROM user_favorites)::int AS favorites,
+          (SELECT count(*) FROM user_brand_preferences)::int AS brand_prefs,
+          (SELECT count(*) FROM user_brand_preferences WHERE es_socio)::int AS partners;
+      `),
+      this.pg.query(`
+        SELECT to_char(d::date, 'YYYY-MM-DD') AS day, count(u.id)::int AS count
+        FROM generate_series(current_date - 13, current_date, interval '1 day') AS d
+        LEFT JOIN users u ON u.created_at::date = d::date
+        GROUP BY d ORDER BY d;
+      `),
+      this.pg.query(`
+        SELECT marca, count(*)::int AS users, count(*) FILTER (WHERE es_socio)::int AS partners
+        FROM user_brand_preferences GROUP BY marca ORDER BY users DESC LIMIT 10;
+      `),
+      this.pg.query('SELECT id, nombre, email, is_admin, created_at FROM users ORDER BY id DESC LIMIT 10;'),
+    ]);
+    return {
+      totals: totals.rows[0],
+      signups: signups.rows,
+      brands: brands.rows,
+      recent: recent.rows,
+    };
+  }
+
   async listUsers() {
     const result = await this.pg.query('SELECT id, nombre, email, is_admin FROM users ORDER BY id ASC;');
     return result.rows;

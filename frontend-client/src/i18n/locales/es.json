@@ -474,5 +474,27 @@
     "clearFilters": "Quitar filtros",
     "zoomHint": "Amplía el mapa o busca un sitio para ver el precio de cada gasolinera.",
     "nearMe": "Cerca de mí"
+  },
+  "admin": {
+    "back": "Volver al perfil",
+    "title": "Administración",
+    "subtitle": "Solo lectura. El acceso se comprueba en el servidor en cada consulta.",
+    "denied": "No tienes acceso a esta sección.",
+    "error": "No se pudo cargar el panel. Inténtalo de nuevo más tarde.",
+    "signups": "Altas en los últimos 14 días",
+    "brands": "Marcas más guardadas",
+    "recent": "Últimas altas",
+    "empty": "Aún no hay datos.",
+    "partnersShort_one": "{{count}} socio",
+    "partnersShort_other": "{{count}} socios",
+    "kpi": {
+      "title": "Resumen",
+      "users": "Usuarios",
+      "last7": "Altas 7 días",
+      "last30": "Altas 30 días",
+      "google": "Con Google",
+      "favorites": "Favoritas guardadas",
+      "partners": "Marcas de socio"
+    }
   }
 }

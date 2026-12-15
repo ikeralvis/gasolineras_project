@@ -484,8 +484,11 @@ app.post("/api/auth/google/verify", async (c) => {
     console.log("🔐 Verificando ID Token de Google...");
 
     // Verificar el ID token con Google
+    if (typeof credential !== "string" || credential.length > 4096) {
+      return c.json({ error: "Credencial de Google inválida" }, 400);
+    }
     const verifyResponse = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
     );
 
     if (!verifyResponse.ok) {
@@ -499,6 +502,11 @@ app.post("/api/auth/google/verify", async (c) => {
     if (googleUser.aud !== GOOGLE_CLIENT_ID) {
       console.error("Token no válido para esta aplicación");
       return c.json({ error: "Token no válido para esta aplicación" }, 401);
+    }
+
+    // Solo se acepta un correo que Google haya verificado (si no, cualquiera podría reclamar el de otro).
+    if (String(googleUser.email_verified) !== "true" || !googleUser.email) {
+      return c.json({ error: "El correo de Google no está verificado" }, 401);
     }
 
     console.log(`✅ Usuario de Google verificado: ${sanitizeForLog(googleUser.email)}`);

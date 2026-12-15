@@ -474,5 +474,27 @@
     "clearFilters": "Clear filters",
     "zoomHint": "Zoom the map or search a place to see each station's price.",
     "nearMe": "Near me"
+  },
+  "admin": {
+    "back": "Back to profile",
+    "title": "Administration",
+    "subtitle": "Read only. Access is checked on the server on every request.",
+    "denied": "You do not have access to this section.",
+    "error": "The panel could not be loaded. Try again later.",
+    "signups": "Sign-ups in the last 14 days",
+    "brands": "Most saved brands",
+    "recent": "Latest sign-ups",
+    "empty": "No data yet.",
+    "partnersShort_one": "{{count}} member",
+    "partnersShort_other": "{{count}} members",
+    "kpi": {
+      "title": "Summary",
+      "users": "Users",
+      "last7": "Sign-ups 7 days",
+      "last30": "Sign-ups 30 days",
+      "google": "With Google",
+      "favorites": "Saved favourites",
+      "partners": "Member brands"
+    }
   }
 }

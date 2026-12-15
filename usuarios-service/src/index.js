@@ -98,7 +98,8 @@ export async function buildServer() {
 
   await fastify.register(fastifyJwt, {
     secret: settings.jwtSecret,
-    sign: { expiresIn: settings.jwtExpiresIn },
+    sign: { expiresIn: settings.jwtExpiresIn, algorithm: 'HS256' },
+    verify: { algorithms: ['HS256'] },
     cookie: { cookieName: 'authToken', signed: false },
   });
 

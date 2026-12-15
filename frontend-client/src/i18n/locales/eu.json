@@ -473,5 +473,27 @@
     "clearFilters": "Kendu iragazkiak",
     "zoomHint": "Handitu mapa edo bilatu leku bat gasolindegi bakoitzaren prezioa ikusteko.",
     "nearMe": "Nire inguruan"
+  },
+  "admin": {
+    "back": "Itzuli profilera",
+    "title": "Administrazioa",
+    "subtitle": "Irakurtzeko soilik. Sarbidea zerbitzarian egiaztatzen da eskaera bakoitzean.",
+    "denied": "Ez duzu atal honetarako sarbiderik.",
+    "error": "Ezin izan da panela kargatu. Saiatu berriro geroago.",
+    "signups": "Azken 14 egunetako alta kopurua",
+    "brands": "Gehien gordetako markak",
+    "recent": "Azken altak",
+    "empty": "Oraindik ez dago daturik.",
+    "partnersShort_one": "bazkide {{count}}",
+    "partnersShort_other": "{{count}} bazkide",
+    "kpi": {
+      "title": "Laburpena",
+      "users": "Erabiltzaileak",
+      "last7": "Altak 7 egun",
+      "last30": "Altak 30 egun",
+      "google": "Googlerekin",
+      "favorites": "Gordetako gogokoak",
+      "partners": "Bazkide markak"
+    }
   }
 }
