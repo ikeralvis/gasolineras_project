@@ -144,6 +144,7 @@ export async function getHistorialPrecios(ideess: string, dias: number = 30): Pr
 }
 
 export interface SnapshotStatus {
+  total: number;
   last_sync_at: string | null;
   age_hours: number | null;
   is_stale: boolean;
@@ -155,10 +156,29 @@ export async function getSnapshotStatus(): Promise<SnapshotStatus | null> {
     if (!res.ok) return null;
     const data = await res.json();
     return {
+      total: Number(data.total ?? 0),
       last_sync_at: data.last_sync_at ?? null,
       age_hours: data.age_hours ?? null,
       is_stale: Boolean(data.is_stale),
     };
+  } catch {
+    return null;
+  }
+}
+
+export interface PredictionStatus {
+  run_date: string | null;
+  updated_at: string | null;
+  age_days: number | null;
+  is_stale: boolean;
+  rows: number;
+  stations: number;
+}
+
+export async function getPredictionStatus(): Promise<PredictionStatus | null> {
+  try {
+    const res = await apiFetch(`${API_BASE_URL}/api/prediction/status`, { cache: "no-store" });
+    return res.ok ? ((await res.json()) as PredictionStatus) : null;
   } catch {
     return null;
   }
