@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Copiar y instalar dependencias
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt
 
 # Copiar código de la aplicación
 COPY ./app ./app
