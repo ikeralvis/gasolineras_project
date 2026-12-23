@@ -56,7 +56,7 @@ export default function FavoritoButton({
             ${sizeClasses[size]}
             ${isFav
               ? 'text-red-500 hover:text-red-600'
-              : 'text-gray-500 hover:text-red-500'
+              : 'text-fg-muted hover:text-red-500'
             }
             transition-all duration-200
             disabled:opacity-50
@@ -69,7 +69,7 @@ export default function FavoritoButton({
           title={isFav ? 'Quitar de favoritos' : 'Añadir a favoritos'}
         >
           {loading ? (
-            <div className={`animate-spin rounded-full border-2 border-gray-300 border-t-red-500 w-${iconSizes[size]} h-${iconSizes[size]}`} />
+            <div className={`animate-spin rounded-full border-2 border-line-strong border-t-red-500 w-${iconSizes[size]} h-${iconSizes[size]}`} />
           ) : (
             <>
               {isFav ? (
@@ -82,7 +82,7 @@ export default function FavoritoButton({
         </button>
 
         {showLabel && !loading && (
-          <span className="text-sm font-medium text-gray-600">
+          <span className="text-sm font-medium text-fg-muted">
             {isFav ? 'Favorito' : 'Guardar'}
           </span>
         )}

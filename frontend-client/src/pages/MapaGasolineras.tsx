@@ -448,14 +448,14 @@ export default function MapaGasolineras() {
   ) : (
     <div className="flex items-end justify-between gap-3 px-4 pb-2 pt-2">
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[17px] font-extrabold leading-tight text-slate-900">
-          {viewport.loading && <LuLoaderCircle className="h-4 w-4 shrink-0 animate-spin text-slate-400" aria-label={t("map.loadingMap")} />}
+        <h2 className="flex items-center gap-2 text-[17px] font-extrabold leading-tight text-fg">
+          {viewport.loading && <LuLoaderCircle className="h-4 w-4 shrink-0 animate-spin text-fg-muted" aria-label={t("map.loadingMap")} />}
           {stationLevel
             ? t("explore.stationsHere", { count: visibleCount })
             : t("explore.zoomedOut")}
         </h2>
         {stationLevel && cheapestHere ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-fg-muted">
             {t("explore.cheapestIs", { fuel: fuelLabel, price: formatPrice(cheapestHere.price) })}
           </p>
         ) : (
@@ -466,7 +466,7 @@ export default function MapaGasolineras() {
         <button
           type="button"
           onClick={() => setSort((s) => (s === "price" ? "distance" : "price"))}
-          className="tg-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 text-xs font-bold text-slate-700"
+          className="tg-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface-3 px-3 text-xs font-bold text-fg-2"
           aria-label={t("explore.changeSort")}
         >
           <LuArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -557,15 +557,15 @@ export default function MapaGasolineras() {
           <button
             type="button"
             onClick={() => setBrand("all")}
-            className="tg-press tg-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-2 text-xs font-bold text-slate-800"
+            className="tg-press tg-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-2 text-xs font-bold text-fg"
             aria-label={t("explore.clearFilters")}
           >
             {brand === "mine" ? t("explore.myBrands") : (getBrandById(brand)?.label ?? brand)}
-            <LuX className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <LuX className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" />
           </button>
         )}
         {loadError && (
-          <div role="alert" className="tg-glass pointer-events-auto flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs font-semibold text-slate-800">
+          <div role="alert" className="tg-glass pointer-events-auto flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs font-semibold text-fg">
             <span>{t("explore.loadError")}</span>
             <button
               type="button"
@@ -596,7 +596,7 @@ export default function MapaGasolineras() {
         ) : stationLevel ? (
           cards.length === 0 && viewport.loading ? (
             <div className="space-y-2" aria-busy="true">
-              {[0, 1, 2].map((i) => <div key={i} className="h-[4.75rem] animate-pulse rounded-2xl bg-slate-200/70" />)}
+              {[0, 1, 2].map((i) => <div key={i} className="h-[4.75rem] animate-pulse rounded-2xl bg-line/70" />)}
             </div>
           ) : cards.length > 0 ? (
             <ul className="space-y-2 pb-2">
@@ -615,8 +615,8 @@ export default function MapaGasolineras() {
             </ul>
           ) : (
             <div className="grid place-items-center gap-3 py-10 text-center">
-              <LuSearchX className="h-8 w-8 text-slate-400" aria-hidden="true" />
-              <p className="text-sm text-slate-600">{t("explore.noStations")}</p>
+              <LuSearchX className="h-8 w-8 text-fg-muted" aria-hidden="true" />
+              <p className="text-sm text-fg-muted">{t("explore.noStations")}</p>
               <button
                 type="button"
                 onClick={() => (brand === "all" ? setWidenSeq((n) => n + 1) : setBrand("all"))}
@@ -628,7 +628,7 @@ export default function MapaGasolineras() {
           )
         ) : (
           <div className="grid gap-3 py-4 text-center">
-            <p className="text-sm text-slate-600">{t("explore.zoomHint")}</p>
+            <p className="text-sm text-fg-muted">{t("explore.zoomHint")}</p>
             <button
               type="button"
               onClick={handleLocate}

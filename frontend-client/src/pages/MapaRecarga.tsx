@@ -328,7 +328,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
         className={`
           fixed bottom-0 left-0 right-0 md:bottom-auto md:top-0 md:right-0 md:left-auto
           md:h-full md:w-96
-          bg-white shadow-2xl z-1000
+          bg-surface shadow-2xl z-1000
           transition-transform duration-300 ease-in-out
           rounded-t-2xl md:rounded-none
           ${isOpen ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-x-full"}
@@ -336,7 +336,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
         `}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
           <div className="flex items-center gap-2">
             <LuZap
               className="shrink-0"
@@ -351,10 +351,10 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-3 transition"
             aria-label={t("common.close")}
           >
-            <LuX className="w-4 h-4 text-gray-500" />
+            <LuX className="w-4 h-4 text-fg-muted" />
           </button>
         </div>
 
@@ -399,19 +399,19 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
                 const logo = detail.owner?.logo;
                 const initials = operatorName.slice(0, 1).toUpperCase();
                 return (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-                    <p className="text-xs text-gray-500 mb-2">{t("ev.operator")}</p>
+                  <div className="rounded-xl border border-line bg-surface-2 px-3 py-3">
+                    <p className="text-xs text-fg-muted mb-2">{t("ev.operator")}</p>
                     <div className="flex items-center gap-3">
                       {logo ? (
-                        <img src={logo} alt={operatorName} className="h-10 w-10 rounded-xl object-contain bg-white border border-slate-200 p-1" />
+                        <img src={logo} alt={operatorName} className="h-10 w-10 rounded-xl object-contain bg-surface border border-line p-1" />
                       ) : (
                         <div className="h-10 w-10 rounded-xl bg-[#0f2f67] text-white font-bold flex items-center justify-center">
                           {initials}
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-gray-900">{operatorName}</p>
-                        <p className="text-xs text-gray-500">{t("ev.chargingNetwork")}</p>
+                        <p className="truncate text-sm font-semibold text-fg">{operatorName}</p>
+                        <p className="text-xs text-fg-muted">{t("ev.chargingNetwork")}</p>
                       </div>
                     </div>
                   </div>
@@ -421,8 +421,8 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* Address */}
               {(detail.address || detail.city) && (
                 <div className="flex items-start gap-3">
-                  <LuMapPin className="text-gray-500 mt-0.5 shrink-0" size={16} />
-                  <p className="text-gray-700 text-sm">
+                  <LuMapPin className="text-fg-muted mt-0.5 shrink-0" size={16} />
+                  <p className="text-fg-2 text-sm">
                     {[detail.address, detail.city, detail.country]
                       .filter(Boolean)
                       .join(", ")}
@@ -444,8 +444,8 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               )}
 
               {detail.owner?.phone && (
-                <div className="flex items-center gap-2 text-gray-700 text-sm py-2 px-3 bg-gray-50 rounded-lg">
-                  <LuPhone size={16} className="text-gray-500" />
+                <div className="flex items-center gap-2 text-fg-2 text-sm py-2 px-3 bg-surface-2 rounded-lg">
+                  <LuPhone size={16} className="text-fg-muted" />
                   <span>{detail.owner.phone}</span>
                 </div>
               )}
@@ -453,7 +453,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* Opening times */}
               {detail.opening_times?.twentyfourseven && (
                 <div className="flex items-center gap-3">
-                  <LuClock className="text-gray-500 shrink-0" size={16} />
+                  <LuClock className="text-fg-muted shrink-0" size={16} />
                   <span className="text-green-600 text-sm font-medium">24/7</span>
                 </div>
               )}
@@ -461,25 +461,25 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* EVSEs */}
               {detail.evses && detail.evses.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                  <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-2">
                     {t("ev.connectors")} ({detail.evses.length})
                   </h3>
                   <div className="space-y-2">
                     {detail.evses.slice(0, 10).map((evse, i) => {
                       const connector = evse.connectors?.[0];
                       const price = getTariffSummary(connector);
-                      let dotColor = "bg-gray-300";
+                      let dotColor = "bg-line-strong";
                       if (evse.status === "AVAILABLE") dotColor = "bg-green-500";
                       else if (evse.status === "CHARGING") dotColor = "bg-yellow-500";
                       return (
                         <div
                           key={evse.evse_id ?? evse.id ?? i}
-                          className="flex items-center justify-between bg-gray-50 rounded-xl px-3 py-2"
+                          className="flex items-center justify-between bg-surface-2 rounded-xl px-3 py-2"
                         >
                           <div className="flex items-center gap-2">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
                             <div>
-                              <span className="text-base font-semibold text-gray-800">
+                              <span className="text-base font-semibold text-fg">
                                 {connector?.standard ?? "—"}
                               </span>
                               {price && (
@@ -490,7 +490,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
                             </div>
                           </div>
                           {!!connector?.max_electric_power && (
-                            <span className="text-sm text-gray-600 font-semibold">
+                            <span className="text-sm text-fg-muted font-semibold">
                               {(connector.max_electric_power / 1000).toFixed(0)} kW
                             </span>
                           )}
@@ -513,7 +513,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* Payment Methods */}
               {detail.evses?.some((e) => e.payment_methods?.length) && (
                 <div>
-                  <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                  <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-2">
                     {t("ev.paymentMethods")}
                   </h3>
                   <div className="space-y-1">
@@ -524,7 +524,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
                           .filter(Boolean)
                       )
                     ).map((method) => (
-                      <p key={method} className="text-sm text-gray-700">• {method}</p>
+                      <p key={method} className="text-sm text-fg-2">• {method}</p>
                     ))}
                   </div>
                 </div>
@@ -532,7 +532,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
 
               {/* Status Badge */}
               {detail.evses && detail.evses.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center bg-gray-100 rounded-lg py-3 px-3">
+                <div className="flex flex-wrap gap-2 justify-center bg-surface-3 rounded-lg py-3 px-3">
                   {detail.evses.some((e) => e.status === "AVAILABLE") && (
                     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
                     <span className="flex items-center gap-1 text-sm font-medium text-green-700 bg-green-50 px-3 py-1 rounded-full">
@@ -552,7 +552,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
 
               {/* Info Footer */}
               {detail.source_type && (
-                <div className="flex items-center gap-2 text-xs text-gray-500 justify-center pt-2">
+                <div className="flex items-center gap-2 text-xs text-fg-muted justify-center pt-2">
                   <LuInfo size={12} />
                   <span>
                     {typeof detail.source_type === "string" ? detail.source_type : "OCPI"} • {detail.access_restricted ? t("ev.restricted") : t("ev.public")}
@@ -561,7 +561,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               )}
 
               {detail.last_updated && (
-                <p className="text-xs text-gray-500 text-center">
+                <p className="text-xs text-fg-muted text-center">
                   {t("ev.lastUpdated")}: {new Date(detail.last_updated).toLocaleString()}
                 </p>
               )}
@@ -657,7 +657,7 @@ export default function MapaRecarga() {
             </div>
 
             {loading && (
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-surface border-t-transparent" />
             )}
           </div>
         </div>
@@ -733,13 +733,13 @@ export default function MapaRecarga() {
       {/* Boton centrar en mi ubicacion */}
       <button
         onClick={handleLocateMe}
-        className="absolute bottom-6 right-4 z-600 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center border border-gray-200 hover:bg-gray-50 active:scale-95 transition"
+        className="absolute bottom-6 right-4 z-600 w-10 h-10 bg-surface rounded-full shadow-lg flex items-center justify-center border border-line hover:bg-surface-2 active:scale-95 transition"
         aria-label={t("ev.centerOnLocation")}
         title={t("ev.centerOnLocation")}
       >
         {locatingMe
           ? <div className="w-4 h-4 border-2 border-(--color-primary) border-t-transparent rounded-full animate-spin" />
-          : <LuLocateFixed size={18} className={locationGranted ? "text-(--color-primary)" : "text-gray-500"} />
+          : <LuLocateFixed size={18} className={locationGranted ? "text-(--color-primary)" : "text-fg-muted"} />
         }
       </button>
 

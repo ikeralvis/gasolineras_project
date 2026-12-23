@@ -88,7 +88,7 @@ export default function GasolineraDetalle() {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-(--color-primary) border-t-transparent mb-4"></div>
-          <p className="text-gray-600 font-medium">{t('detail.loadingDetails')}</p>
+          <p className="text-fg-muted font-medium">{t('detail.loadingDetails')}</p>
         </div>
       </div>
     );
@@ -164,13 +164,13 @@ export default function GasolineraDetalle() {
   });
 
   return (
-    <div className="min-h-screen bg-white pb-16 sm:pb-12">
+    <div className="min-h-screen bg-surface pb-16 sm:pb-12">
       <div className="max-w-4xl mx-auto px-4 py-5 sm:py-8 space-y-4 sm:space-y-6">
 
         {/* HEADER CON BOTÓN VOLVER */}
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-(--color-primary) transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-(--color-primary) transition-colors font-medium"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -179,7 +179,7 @@ export default function GasolineraDetalle() {
         </button>
 
         {/* CARD PRINCIPAL CON LOGO */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-surface rounded-2xl border border-line shadow-sm p-4 sm:p-6">
           {/* Logo + Nombre + Acciones */}
           <div className="flex items-start gap-3 sm:gap-4">
             {logo ? (
@@ -189,7 +189,7 @@ export default function GasolineraDetalle() {
                 width={64}
                 height={64}
                 decoding="async"
-                className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 rounded-xl bg-white border border-gray-200 p-1.5 shadow-sm"
+                className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 rounded-xl bg-surface border border-line p-1.5 shadow-sm"
               />
             ) : (
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-(--color-primary) flex items-center justify-center text-white font-bold text-xl shrink-0">
@@ -198,19 +198,19 @@ export default function GasolineraDetalle() {
             )}
 
             <div className="flex-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight flex items-center flex-wrap gap-2">
+              <h1 className="text-xl sm:text-2xl font-bold text-fg leading-tight flex items-center flex-wrap gap-2">
                 {gasolinera["Rótulo"]}
                 {isFavBrand && (
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSocioBrand ? 'bg-amber-100 text-amber-700' : 'bg-[#EEF0FF] text-(--color-primary)'}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSocioBrand ? 'bg-amber-100 text-amber-700' : 'bg-tg-b-eef0ff text-(--color-primary)'}`}>
                     {isSocioBrand ? t('table.member', { defaultValue: 'Socio' }) : t('table.yourBrand', { defaultValue: 'Tu marca' })}
                   </span>
                 )}
               </h1>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-fg-muted mt-0.5">
                 {gasolinera.Municipio}, {gasolinera.Provincia}
               </p>
               {gasolinera.Dirección && (
-                <p className="text-xs text-gray-500 mt-0.5 truncate">{gasolinera.Dirección}</p>
+                <p className="text-xs text-fg-muted mt-0.5 truncate">{gasolinera.Dirección}</p>
               )}
             </div>
 
@@ -224,12 +224,12 @@ export default function GasolineraDetalle() {
             {combustiblesPrioritarios.map((combustible) => (
               <div
                 key={combustible.nombre}
-                className="relative rounded-xl border border-blue-100 bg-linear-to-br from-blue-50 to-white p-3"
+                className="relative rounded-xl border border-blue-100 bg-linear-to-br from-blue-50 to-surface p-3"
               >
                 <span className="text-[11px] text-blue-700 font-semibold uppercase tracking-wide block">{combustible.nombre}</span>
                 <div className="mt-1 flex items-baseline gap-1">
-                  <span className="text-2xl font-bold text-gray-900">{combustible.precio}</span>
-                  <span className="text-xs text-gray-500">€/L</span>
+                  <span className="text-2xl font-bold text-fg">{combustible.precio}</span>
+                  <span className="text-xs text-fg-muted">€/L</span>
                 </div>
                 {combustible.precio && esPrecioBajo(combustible.precio, combustible.tipo) && (
                   <span className="absolute top-2 right-2 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
@@ -257,7 +257,7 @@ export default function GasolineraDetalle() {
             <button
               type="button"
               onClick={handleShare}
-              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition text-sm font-medium text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-2"
+              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 border border-line rounded-xl hover:bg-surface-2 transition text-sm font-medium text-fg-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -267,12 +267,12 @@ export default function GasolineraDetalle() {
           </div>
 
           {shareFeedback && (
-            <p className="mt-2 text-xs font-medium text-gray-600">{shareFeedback}</p>
+            <p className="mt-2 text-xs font-medium text-fg-muted">{shareFeedback}</p>
           )}
 
           {/* Combustibles secundarios en bloque compacto */}
           {combustiblesSecundarios.length > 0 && (
-            <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/50 overflow-hidden">
+            <div className="mt-4 rounded-xl border border-line bg-surface-2/50 overflow-hidden">
               <button
                 type="button"
                 onClick={() => setMostrarCombustiblesExtra(prev => !prev)}
@@ -286,7 +286,7 @@ export default function GasolineraDetalle() {
                   {t('detail.moreFuels', { defaultValue: `Ver más combustibles (${combustiblesSecundarios.length})` })}
                 </span>
                 <svg
-                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${mostrarCombustiblesExtra ? 'rotate-180' : ''}`}
+                  className={`w-4 h-4 text-fg-muted transition-transform duration-200 ${mostrarCombustiblesExtra ? 'rotate-180' : ''}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -297,11 +297,11 @@ export default function GasolineraDetalle() {
               {mostrarCombustiblesExtra && (
                 <div className="px-3 pb-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {combustiblesSecundarios.map((combustible) => (
-                    <div key={combustible.nombre} className="rounded-lg border border-gray-100 bg-white p-2.5">
-                      <p className="text-xs text-gray-500">{combustible.nombre}</p>
-                      <p className="text-base font-bold text-gray-900">
+                    <div key={combustible.nombre} className="rounded-lg border border-line bg-surface p-2.5">
+                      <p className="text-xs text-fg-muted">{combustible.nombre}</p>
+                      <p className="text-base font-bold text-fg">
                         {combustible.precio}
-                        <span className="ml-1 text-xs font-normal text-gray-500">€/L</span>
+                        <span className="ml-1 text-xs font-normal text-fg-muted">€/L</span>
                       </p>
                     </div>
                   ))}
@@ -315,8 +315,8 @@ export default function GasolineraDetalle() {
 
         {/* HORARIO */}
         {(gasolinera.Horario || gasolinera.horario_parsed) && (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+          <div className="bg-surface rounded-2xl border border-line shadow-sm p-4 sm:p-6">
+            <h2 className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -331,15 +331,15 @@ export default function GasolineraDetalle() {
         )}
 
         {/* MAPA */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+        <div className="bg-surface rounded-2xl border border-line shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-line flex items-center justify-between">
+            <h2 className="text-xs font-semibold text-fg-muted uppercase tracking-wider flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
               </svg>
               {t('detail.location')}
             </h2>
-            <span className="text-xs text-gray-500 font-mono">
+            <span className="text-xs text-fg-muted font-mono">
               {gasolinera.Latitud.toFixed(5)}, {gasolinera.Longitud.toFixed(5)}
             </span>
           </div>
@@ -356,7 +356,7 @@ export default function GasolineraDetalle() {
               <Popup>
                 <div className="p-2">
                   <p className="font-semibold">{gasolinera["Rótulo"]}</p>
-                  <p className="text-sm text-gray-600">{gasolinera.Municipio}</p>
+                  <p className="text-sm text-fg-muted">{gasolinera.Municipio}</p>
                 </div>
               </Popup>
             </Marker>
@@ -365,27 +365,27 @@ export default function GasolineraDetalle() {
 
         {/* HISTORIAL DE PRECIOS */}
         <ChunkErrorBoundary>
-          <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+          <Suspense fallback={<div className="bg-surface rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
             <HistorialPrecios ideess={gasolinera.IDEESS} />
           </Suspense>
         </ChunkErrorBoundary>
 
         {/* GASOLINERAS CERCANAS */}
         {cercanas.length > 0 && (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+          <div className="bg-surface rounded-2xl border border-line shadow-sm p-4 sm:p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-fg-muted uppercase tracking-wider">
                 {t('detail.nearbyStations', { count: cercanas.length })}
               </h2>
 
               {/* SELECTOR DE ORDEN */}
-              <div className="flex gap-1 bg-gray-100 rounded-lg p-0.5">
+              <div className="flex gap-1 bg-surface-3 rounded-lg p-0.5">
                 <button
                   onClick={() => setOrdenCercanas("distancia")}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
                     ordenCercanas === "distancia"
-                      ? "bg-white text-(--color-primary) shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                      ? "bg-surface text-(--color-primary) shadow-sm"
+                      : "text-fg-muted hover:text-fg-2"
                   }`}
                 >
                   {t('detail.sortByDistance')}
@@ -394,8 +394,8 @@ export default function GasolineraDetalle() {
                   onClick={() => setOrdenCercanas("precio")}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
                     ordenCercanas === "precio"
-                      ? "bg-white text-(--color-primary) shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                      ? "bg-surface text-(--color-primary) shadow-sm"
+                      : "text-fg-muted hover:text-fg-2"
                   }`}
                 >
                   {t('detail.sortByPrice')}
@@ -403,7 +403,7 @@ export default function GasolineraDetalle() {
               </div>
             </div>
 
-            <div className="divide-y divide-gray-50">
+            <div className="divide-y divide-surface-2">
               {cercanasOrdenadas.slice(0, 5).map((g, index) => {
                 const logoC = getBrandLogo(g["Rótulo"]);
                 const distanciaKm = g.distancia ? (g.distancia / 1000).toFixed(1) : null;
@@ -412,32 +412,32 @@ export default function GasolineraDetalle() {
                   <button
                     key={g.IDEESS}
                     onClick={() => navigate(`/gasolinera/${g.IDEESS}`)}
-                    className="w-full flex items-center gap-3 py-3 hover:bg-gray-50/70 transition-colors text-left rounded-xl px-2 -mx-2"
+                    className="w-full flex items-center gap-3 py-3 hover:bg-surface-2/70 transition-colors text-left rounded-xl px-2 -mx-2"
                   >
                     <span className="w-5 h-5 rounded-full bg-(--color-primary)/10 text-(--color-primary) flex items-center justify-center text-[10px] font-bold shrink-0">
                       {index + 1}
                     </span>
                     {logoC ? (
-                      <img src={logoC} alt="" className="w-9 h-9 object-contain shrink-0 rounded-lg bg-white border border-gray-200 p-1 shadow-sm" />
+                      <img src={logoC} alt="" className="w-9 h-9 object-contain shrink-0 rounded-lg bg-surface border border-line p-1 shadow-sm" />
                     ) : (
                       <div className="w-9 h-9 rounded-xl bg-(--color-primary) flex items-center justify-center text-white font-bold text-xs shrink-0">
                         {g["Rótulo"].substring(0, 2).toUpperCase()}
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-gray-900 text-sm truncate">{g["Rótulo"]}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="font-semibold text-fg text-sm truncate">{g["Rótulo"]}</p>
+                      <p className="text-xs text-fg-muted">
                         {g.Municipio}{distanciaKm ? ` · ${distanciaKm} km` : ""}
                       </p>
                     </div>
                     <div className="flex gap-3 shrink-0">
                       <div className="text-right">
-                        <p className="text-[10px] text-gray-500">G95</p>
-                        <p className="text-sm font-bold text-gray-900">{g["Precio Gasolina 95 E5"]}€</p>
+                        <p className="text-[10px] text-fg-muted">G95</p>
+                        <p className="text-sm font-bold text-fg">{g["Precio Gasolina 95 E5"]}€</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] text-gray-500">GOA</p>
-                        <p className="text-sm font-bold text-gray-900">{g["Precio Gasoleo A"]}€</p>
+                        <p className="text-[10px] text-fg-muted">GOA</p>
+                        <p className="text-sm font-bold text-fg">{g["Precio Gasoleo A"]}€</p>
                       </div>
                     </div>
                   </button>

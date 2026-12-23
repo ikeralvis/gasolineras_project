@@ -298,24 +298,24 @@ export default function Gasolineras() {
             return (
                 <div className="text-center py-12">
                     <div className="space-y-3 animate-pulse">
-                        <div className="mx-auto h-4 w-56 rounded-full bg-[#DCE0FF]" />
-                        <div className="mx-auto h-3 w-40 rounded-full bg-[#E8EBFF]" />
+                        <div className="mx-auto h-4 w-56 rounded-full bg-tg-b-dce0ff" />
+                        <div className="mx-auto h-3 w-40 rounded-full bg-tg-b-e8ebff" />
                         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl mx-auto">
-                            {["a", "b", "c", "d"].map(k => <div key={k} className="h-20 rounded-xl border border-[#D9DBF2] bg-white/80" />)}
+                            {["a", "b", "c", "d"].map(k => <div key={k} className="h-20 rounded-xl border border-tg-l-d9dbf2 bg-surface/80" />)}
                         </div>
                     </div>
-                    <p className="text-sm text-gray-500 mt-4">{t('gasStations.loadingStations')}</p>
+                    <p className="text-sm text-fg-muted mt-4">{t('gasStations.loadingStations')}</p>
                 </div>
             );
         }
         if (filtered.length === 0) {
             const widerKm = Math.min(KM_MAX, km * 2);
             return (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-10 text-center">
-                    <p className="text-lg font-semibold text-slate-900">
+                <div className="rounded-2xl border border-dashed border-line-strong bg-surface/70 px-5 py-10 text-center">
+                    <p className="text-lg font-semibold text-fg">
                         {t('gasStations.noStationsWithFuel', { fuel: fuelDef.label })}
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">{t('gasStations.noResultsHint')}</p>
+                    <p className="mt-1 text-sm text-fg-muted">{t('gasStations.noResultsHint')}</p>
                     <div className="mt-5 flex flex-wrap justify-center gap-2">
                         {activeFiltersCount > 0 && (
                             <button
@@ -330,7 +330,7 @@ export default function Gasolineras() {
                             <button
                                 type="button"
                                 onClick={() => setKm(widerKm)}
-                                className="min-h-11 rounded-xl border border-[#C8CAEE] px-4 text-sm font-semibold text-(--color-primary) transition-[background-color,transform] duration-150 ease-(--tg-ease) hover:bg-[#F8F9FF] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                                className="min-h-11 rounded-xl border border-tg-l-c8caee px-4 text-sm font-semibold text-(--color-primary) transition-[background-color,transform] duration-150 ease-(--tg-ease) hover:bg-tg-b-f8f9ff active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
                             >
                                 {t('gasStations.widenSearch', { km: widerKm })}
                             </button>
@@ -348,17 +348,17 @@ export default function Gasolineras() {
             {/* TÍTULO + VER FAVORITAS */}
             <div className="mb-4 md:mb-5 flex items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-[#0f172a] mb-1 tracking-tight">
+                    <h1 className="text-2xl md:text-3xl font-semibold text-tg-t-0f172a mb-1 tracking-tight">
                         {t('gasStations.title')}
                     </h1>
-                    <p className="text-sm md:text-base text-gray-500">
+                    <p className="text-sm md:text-base text-fg-muted">
                         {t('gasStations.subtitle')}
                     </p>
                     <DataFreshness className="mt-1" />
                 </div>
                 <Link
                     to="/favoritos"
-                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-[color,background-color,border-color] duration-150 ease-(--tg-ease) whitespace-nowrap"
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line text-sm font-medium text-fg-2 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-[color,background-color,border-color] duration-150 ease-(--tg-ease) whitespace-nowrap"
                 >
                     <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
@@ -369,13 +369,13 @@ export default function Gasolineras() {
             </div>
 
             {/* BARRA DE CONTROL */}
-            <div className="bg-white shadow-sm border border-gray-200 rounded-xl p-3 mb-5">
+            <div className="bg-surface shadow-sm border border-line rounded-xl p-3 mb-5">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-900">
+                        <span className="text-sm font-semibold text-fg">
                             {filtered.length} {t('gasStations.foundStations')}
                         </span>
-                        <span className="text-xs font-semibold text-(--color-primary) bg-[#EEF0FF] px-2.5 py-1 rounded-full">
+                        <span className="text-xs font-semibold text-(--color-primary) bg-tg-b-eef0ff px-2.5 py-1 rounded-full">
                             {fuelDef.label}
                         </span>
                     </div>
@@ -384,7 +384,7 @@ export default function Gasolineras() {
                         <button
                             type="button"
                             onClick={() => setFiltrosAbiertos(true)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-fg-2 hover:bg-surface-2 transition"
                         >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -405,7 +405,7 @@ export default function Gasolineras() {
                                 className={`px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
                                     effectiveSort === "price"
                                         ? "bg-gray-900 text-white shadow-sm"
-                                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                        : "bg-surface-3 text-fg-2 hover:bg-line"
                                 }`}
                             >
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -421,7 +421,7 @@ export default function Gasolineras() {
                                 className={`px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
                                     effectiveSort === "distance"
                                         ? "bg-(--color-primary) text-white shadow-sm"
-                                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                        : "bg-surface-3 text-fg-2 hover:bg-line"
                                 }`}
                                 title={locStatus === "ready" ? t('gasStations.sortByProximity') : t('gasStations.sortByProximityDisabled')}
                             >
@@ -438,7 +438,7 @@ export default function Gasolineras() {
             {/* DESTACADAS: gasolineras de tus marcas favoritas dentro de los resultados actuales */}
             {!loading && destacadas.length > 0 && (
                 <div className="mb-5">
-                    <p className="text-sm font-semibold text-gray-900 mb-2.5 flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-fg mb-2.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 text-(--color-primary)" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 00-.363 1.118l1.287 3.957c.3.922-.755 1.688-1.538 1.118l-3.367-2.445a1 1 0 00-1.176 0l-3.367 2.445c-.783.57-1.838-.196-1.538-1.118l1.287-3.957a1 1 0 00-.363-1.118L2.063 9.385c-.784-.57-.38-1.81.588-1.81h4.162a1 1 0 00.951-.69l1.285-3.958z" />
                         </svg>
@@ -471,15 +471,15 @@ export default function Gasolineras() {
                     />
 
                     {/* Panel – bottom sheet en móvil, modal centrado en desktop */}
-                    <div className="fixed bottom-0 left-0 right-0 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[600px] bg-white rounded-t-2xl md:rounded-2xl shadow-2xl z-50 flex flex-col max-h-[88dvh] md:max-h-[82vh] overflow-hidden">
+                    <div className="fixed bottom-0 left-0 right-0 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[600px] bg-surface rounded-t-2xl md:rounded-2xl shadow-2xl z-50 flex flex-col max-h-[88dvh] md:max-h-[82vh] overflow-hidden">
 
                         {/* Header */}
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-line shrink-0">
                             <div className="flex items-center gap-2">
-                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-fg-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                                 </svg>
-                                <h3 className="font-semibold text-gray-900">{t('common.filter')}</h3>
+                                <h3 className="font-semibold text-fg">{t('common.filter')}</h3>
                                 {activeFiltersCount > 0 && (
                                     <span className="px-2 py-0.5 bg-(--color-primary) text-white text-xs font-semibold rounded-full">
                                         {activeFiltersCount}
@@ -491,7 +491,7 @@ export default function Gasolineras() {
                                     <button
                                         type="button"
                                         onClick={limpiarFiltros}
-                                        className="text-sm text-gray-500 hover:text-gray-800 font-medium transition"
+                                        className="text-sm text-fg-muted hover:text-fg font-medium transition"
                                     >
                                         {t('gasStations.clearFilters')}
                                     </button>
@@ -499,10 +499,10 @@ export default function Gasolineras() {
                                 <button
                                     type="button"
                                     onClick={() => setFiltrosAbiertos(false)}
-                                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition"
+                                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-3 transition"
                                     aria-label={t('common.close')}
                                 >
-                                    <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 text-fg-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
@@ -514,7 +514,7 @@ export default function Gasolineras() {
 
                             {/* COMBUSTIBLE */}
                             <div>
-                                <label htmlFor="combustible-select" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                                <label htmlFor="combustible-select" className="block text-sm font-semibold text-fg-2 mb-2 flex items-center gap-2">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                                     </svg>
@@ -524,7 +524,7 @@ export default function Gasolineras() {
                                     id="combustible-select"
                                     value={fuel}
                                     onChange={(e) => updateParams({ fuel: e.target.value })}
-                                    className="w-full border border-gray-300 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-3 outline-none transition bg-white font-medium text-gray-900"
+                                    className="w-full border border-line-strong focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-3 outline-none transition bg-surface font-medium text-fg"
                                 >
                                     <option value="g95">{t('fuel.gasoline95')}</option>
                                     <option value="g98">{t('fuel.gasoline98')}</option>
@@ -534,10 +534,10 @@ export default function Gasolineras() {
                             </div>
 
                             {/* CERCANIA */}
-                            <div className="rounded-xl border border-[#E5E7F9] bg-[#FCFCFF] p-4">
+                            <div className="rounded-xl border border-tg-l-e5e7f9 bg-tg-b-fcfcff p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                                    <p className="text-sm font-semibold text-gray-700">{t('gasStations.nearbyFilter')}</p>
-                                    <label className="flex items-center gap-2 text-sm text-gray-600 font-medium">
+                                    <p className="text-sm font-semibold text-fg-2">{t('gasStations.nearbyFilter')}</p>
+                                    <label className="flex items-center gap-2 text-sm text-fg-muted font-medium">
                                         <input
                                             type="checkbox"
                                             checked={nearby}
@@ -548,7 +548,7 @@ export default function Gasolineras() {
                                                     setUsarCercania(false);
                                                 }
                                             }}
-                                            className="w-4 h-4 text-(--color-primary) rounded border-gray-300 focus:ring-(--color-primary)"
+                                            className="w-4 h-4 text-(--color-primary) rounded border-line-strong focus:ring-(--color-primary)"
                                         />
                                         {t('gasStations.useNearby')}
                                     </label>
@@ -556,7 +556,7 @@ export default function Gasolineras() {
 
                                 <div className={`grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-3 ${!nearby ? "opacity-50" : ""}`}>
                                     <div>
-                                        <label htmlFor="radio-range" className="block text-xs font-semibold text-gray-500 mb-1">
+                                        <label htmlFor="radio-range" className="block text-xs font-semibold text-fg-muted mb-1">
                                             {t('gasStations.radiusKm')}
                                         </label>
                                         <input
@@ -572,7 +572,7 @@ export default function Gasolineras() {
                                         />
                                     </div>
                                     <div>
-                                        <label htmlFor="radio-input" className="block text-xs font-semibold text-gray-500 mb-1">
+                                        <label htmlFor="radio-input" className="block text-xs font-semibold text-fg-muted mb-1">
                                             km
                                         </label>
                                         <input
@@ -584,7 +584,7 @@ export default function Gasolineras() {
                                             value={km}
                                             onChange={(e) => setKm(Number(e.target.value))}
                                             disabled={!nearby}
-                                            className="w-full border border-[#C8CAEE] focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-3 py-2 outline-none transition"
+                                            className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-3 py-2 outline-none transition"
                                         />
                                     </div>
                                 </div>
@@ -593,11 +593,11 @@ export default function Gasolineras() {
                                     <button
                                         type="button"
                                         onClick={() => pedirUbicacion(() => setUsarCercania(true))}
-                                        className="text-xs font-semibold text-(--color-primary) border border-[#D7DBFF] px-3 py-1.5 rounded-lg hover:bg-[#EEF0FF] transition"
+                                        className="text-xs font-semibold text-(--color-primary) border border-tg-l-d7dbff px-3 py-1.5 rounded-lg hover:bg-tg-b-eef0ff transition"
                                     >
                                         {t('gasStations.useLocation')}
                                     </button>
-                                    <span className="text-xs text-gray-500">
+                                    <span className="text-xs text-fg-muted">
                                         {locStatus === "ready" ? t('gasStations.locationReady') : t('gasStations.locationMissing')}
                                     </span>
                                 </div>
@@ -606,7 +606,7 @@ export default function Gasolineras() {
                             {/* PROVINCIA + MUNICIPIO */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="relative">
-                                    <label htmlFor="provincia" className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label htmlFor="provincia" className="block text-sm font-medium text-fg-2 mb-2">
                                         {t('filter.province')}
                                     </label>
                                     <input
@@ -617,13 +617,13 @@ export default function Gasolineras() {
                                         onChange={(e) => { updateParams({ provincia: e.target.value.trim() || null }); setShowProvinciaDropdown(true); }}
                                         onFocus={() => setShowProvinciaDropdown(true)}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="w-full border border-[#C8CAEE] focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
+                                        className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
                                         autoComplete="off"
                                     />
                                     {showProvinciaDropdown && provincia && (
-                                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                                        <div className="absolute z-10 w-full mt-1 bg-surface border border-line rounded-xl shadow-lg max-h-48 overflow-y-auto">
                                             {provinciasUnicas.filter(p => p.toLowerCase().includes(provincia.toLowerCase())).slice(0, 8).map(prov => (
-                                                <button key={prov} type="button" onClick={() => { updateParams({ provincia: prov }); setShowProvinciaDropdown(false); }} className="w-full text-left px-4 py-2.5 hover:bg-[#F8F9FF] transition-colors text-sm">
+                                                <button key={prov} type="button" onClick={() => { updateParams({ provincia: prov }); setShowProvinciaDropdown(false); }} className="w-full text-left px-4 py-2.5 hover:bg-tg-b-f8f9ff transition-colors text-sm">
                                                     {prov}
                                                 </button>
                                             ))}
@@ -632,7 +632,7 @@ export default function Gasolineras() {
                                 </div>
 
                                 <div className="relative">
-                                    <label htmlFor="municipio" className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label htmlFor="municipio" className="block text-sm font-medium text-fg-2 mb-2">
                                         {t('filter.municipality')}
                                     </label>
                                     <input
@@ -643,13 +643,13 @@ export default function Gasolineras() {
                                         onChange={(e) => { updateParams({ municipio: e.target.value.trim() || null }); setShowMunicipioDropdown(true); }}
                                         onFocus={() => setShowMunicipioDropdown(true)}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="w-full border border-[#C8CAEE] focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
+                                        className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
                                         autoComplete="off"
                                     />
                                     {showMunicipioDropdown && municipio && (
-                                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                                        <div className="absolute z-10 w-full mt-1 bg-surface border border-line rounded-xl shadow-lg max-h-48 overflow-y-auto">
                                             {municipiosUnicas.filter(m => m.toLowerCase().includes(municipio.toLowerCase())).slice(0, 8).map(muni => (
-                                                <button key={muni} type="button" onClick={() => { updateParams({ municipio: muni }); setShowMunicipioDropdown(false); }} className="w-full text-left px-4 py-2.5 hover:bg-[#F8F9FF] transition-colors text-sm">
+                                                <button key={muni} type="button" onClick={() => { updateParams({ municipio: muni }); setShowMunicipioDropdown(false); }} className="w-full text-left px-4 py-2.5 hover:bg-tg-b-f8f9ff transition-colors text-sm">
                                                     {muni}
                                                 </button>
                                             ))}
@@ -661,7 +661,7 @@ export default function Gasolineras() {
                             {/* NOMBRE + PRECIO MÁX */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label htmlFor="nombre" className="block text-sm font-medium text-fg-2 mb-2">
                                         {t('filter.brandName')}
                                     </label>
                                     <input
@@ -670,11 +670,11 @@ export default function Gasolineras() {
                                         placeholder={t('gasStations.brandPlaceholder')}
                                         value={nombre}
                                         onChange={(e) => setNombre(e.target.value)}
-                                        className="w-full border border-[#C8CAEE] focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
+                                        className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="precioMax" className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label htmlFor="precioMax" className="block text-sm font-medium text-fg-2 mb-2">
                                         {t('gasStations.maxPrice')}
                                     </label>
                                     <input
@@ -684,14 +684,14 @@ export default function Gasolineras() {
                                         placeholder={t('gasStations.maxPricePlaceholder')}
                                         value={precioMax}
                                         onChange={(e) => setPrecioMax(e.target.value)}
-                                        className="w-full border border-[#C8CAEE] focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
+                                        className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
                                     />
                                 </div>
                             </div>
 
                             {/* MARCAS */}
                             <div>
-                                <p className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                <p className="text-sm font-semibold text-fg-2 mb-3 flex items-center gap-2">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>
@@ -709,7 +709,7 @@ export default function Gasolineras() {
                                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-(--tg-ease) ${
                                                     selected
                                                         ? 'bg-(--color-primary) text-white shadow-sm'
-                                                        : 'bg-white border border-gray-300 text-gray-700 hover:border-(--color-primary) hover:text-(--color-primary)'
+                                                        : 'bg-surface border border-line-strong text-fg-2 hover:border-(--color-primary) hover:text-(--color-primary)'
                                                 }`}
                                             >
                                                 <span
@@ -729,14 +729,14 @@ export default function Gasolineras() {
                                     type="checkbox"
                                     checked={soloConPrecio}
                                     onChange={(e) => setSoloConPrecio(e.target.checked)}
-                                    className="w-4 h-4 text-(--color-primary) rounded border-gray-300 focus:ring-(--color-primary)"
+                                    className="w-4 h-4 text-(--color-primary) rounded border-line-strong focus:ring-(--color-primary)"
                                 />
-                                <span className="text-sm text-gray-700">{t('gasStations.onlyWithPrice')}</span>
+                                <span className="text-sm text-fg-2">{t('gasStations.onlyWithPrice')}</span>
                             </label>
                         </div>
 
                         {/* Footer – CTA */}
-                        <div className="px-5 py-4 border-t border-gray-100 shrink-0">
+                        <div className="px-5 py-4 border-t border-line shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setFiltrosAbiertos(false)}

@@ -41,7 +41,7 @@ export default function LanguageSelector() {
     <div className="relative" ref={menuRef}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-[#E4E7FF] transition text-[#3A3D55] font-medium"
+          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-tg-b-e4e7ff transition text-tg-t-3a3d55 font-medium"
           aria-label="Cambiar idioma"
         >
           <img src={currentLang.flag} alt={currentLang.code} className="w-5 h-5 rounded-sm object-cover" />
@@ -57,13 +57,13 @@ export default function LanguageSelector() {
         </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden z-50">
+        <div className="absolute right-0 mt-2 w-40 bg-surface rounded-xl shadow-lg border border-line overflow-hidden z-50">
           {languages.map((lang) => (
             <button
               key={lang.code}
               onClick={() => changeLanguage(lang.code)}
-              className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition text-left ${
-                normalized === lang.code ? 'bg-[#E4E7FF] text-(--color-primary)' : 'text-gray-700'
+              className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-2 transition text-left ${
+                normalized === lang.code ? 'bg-tg-b-e4e7ff text-(--color-primary)' : 'text-fg-2'
               }`}
             >
               <img src={lang.flag} alt={lang.code} className="w-6 h-4 object-cover rounded-sm" />

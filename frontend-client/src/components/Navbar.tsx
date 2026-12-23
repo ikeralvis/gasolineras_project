@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { useFavorites } from '../hooks/useFavorites';
 import LanguageSelector from './LanguageSelector';
+import ThemeSelector from './ThemeSelector';
 import logo from '../assets/logo.webp';
 
 type DesktopItem = {
@@ -83,7 +84,7 @@ export default function Navbar() {
   return (
     <>
       {showDesktopTop && (
-        <header className="sticky top-0 z-50 hidden border-b border-(--color-border) bg-white/70 backdrop-blur-xl md:block">
+        <header className="sticky top-0 z-50 hidden border-b border-(--color-border) bg-surface/70 backdrop-blur-xl md:block">
           <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-6">
             <Link to="/" className="flex items-center gap-3">
               <img
@@ -98,7 +99,7 @@ export default function Navbar() {
               />
             </Link>
 
-            <div className="flex items-center gap-1 rounded-full bg-white/75 p-1 ring-1 ring-(--color-border)">
+            <div className="flex items-center gap-1 rounded-full bg-surface/75 p-1 ring-1 ring-(--color-border)">
               {NAV_ITEMS.filter((item) => (item.private ? isAuthenticated : true)).map((item) => {
                 const Icon = item.icon;
                 const translated = getTranslatedNavLabel(item.to, t);
@@ -111,7 +112,7 @@ export default function Navbar() {
                       `inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition ${
                         isActive
                           ? 'bg-(--color-primary) text-white'
-                          : 'text-(--color-text-muted) hover:bg-white hover:text-(--color-primary)'
+                          : 'text-(--color-text-muted) hover:bg-surface hover:text-(--color-primary)'
                       }`
                     }
                   >
@@ -128,12 +129,13 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-3">
+              <ThemeSelector />
               <LanguageSelector />
               {isAuthenticated ? (
                 <div className="flex items-center gap-2">
                   <Link
                     to="/profile"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-(--color-primary) ring-1 ring-(--color-border) transition hover:bg-slate-50"
+                    className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-2 text-sm font-medium text-(--color-primary) ring-1 ring-(--color-border) transition hover:bg-surface-2"
                   >
                     <User className="h-4 w-4" />
                     {user?.nombre || t('nav.userFallback')}
@@ -150,7 +152,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <Link
                     to="/login"
-                    className="rounded-full px-3 py-2 text-sm font-medium text-(--color-primary) transition hover:bg-white"
+                    className="rounded-full px-3 py-2 text-sm font-medium text-(--color-primary) transition hover:bg-surface"
                   >
                     {t('nav.login')}
                   </Link>
@@ -199,10 +201,10 @@ export default function Navbar() {
                       />
                     )}
                     <Icon
-                      className={`h-[22px] w-[22px] transition-colors duration-150 ${isActive ? 'text-(--color-primary)' : 'text-slate-500'}`}
+                      className={`h-[22px] w-[22px] transition-colors duration-150 ${isActive ? 'text-(--color-primary)' : 'text-fg-muted'}`}
                       strokeWidth={isActive ? 2.4 : 1.9}
                     />
-                    <span className={`leading-none ${isActive ? 'font-extrabold text-(--color-primary)' : 'font-semibold text-slate-500'}`}>
+                    <span className={`leading-none ${isActive ? 'font-extrabold text-(--color-primary)' : 'font-semibold text-fg-muted'}`}>
                       {t(item.label)}
                     </span>
                   </NavLink>

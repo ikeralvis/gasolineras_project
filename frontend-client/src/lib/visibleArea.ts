@@ -31,7 +31,7 @@ export function visibleRect(
     return { left: clamp(sheet?.right ?? 0, 0, width), top: 0, right: width, bottom: height };
   }
   const top = clamp(sheet?.top ?? height - PEEK_PX, 0, height);
-  return { left: 0, top, right: width, bottom: height };
+  return { left: 0, top: 0, right: width, bottom: top };
 }
 
 /** Un punto geográfico está dentro de los límites (la latitud y la longitud son monótonas en el mapa). */

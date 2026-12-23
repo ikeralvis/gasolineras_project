@@ -33,14 +33,14 @@ export default function PriceComparison({ ideess, fuel, radioKm = 5 }: Readonly<
   }
 
   return (
-    <section aria-label={t("comparison.title")} className="rounded-2xl bg-white/80 p-3 ring-1 ring-slate-200">
-      <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("comparison.title")}</h3>
-      <p className="text-sm font-bold text-slate-900">
+    <section aria-label={t("comparison.title")} className="rounded-2xl bg-surface/80 p-3 ring-1 ring-line">
+      <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-fg-muted">{t("comparison.title")}</h3>
+      <p className="text-sm font-bold text-fg">
         {puesto === null
           ? t("comparison.tooFew", { km })
           : t("comparison.rank", { position: puesto, total: muestra, km })}
       </p>
-      {diffText && <p className="mt-0.5 text-sm text-slate-600">{diffText}</p>}
+      {diffText && <p className="mt-0.5 text-sm text-fg-muted">{diffText}</p>}
     </section>
   );
 }

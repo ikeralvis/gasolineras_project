@@ -3,11 +3,11 @@ import { PEEK_PX, isInsideBounds, visibleRect } from "./visibleArea";
 
 describe("visibleRect", () => {
   it("en móvil recorta por encima del borde superior de la hoja", () => {
-    expect(visibleRect(400, 800, { top: 500, right: 400 }, false)).toEqual({ left: 0, top: 500, right: 400, bottom: 800 });
+    expect(visibleRect(400, 800, { top: 500, right: 400 }, false)).toEqual({ left: 0, top: 0, right: 400, bottom: 500 });
   });
 
   it("sin hoja medida usa la altura de reposo", () => {
-    expect(visibleRect(400, 800, null, false).top).toBe(800 - PEEK_PX);
+    expect(visibleRect(400, 800, null, false).bottom).toBe(800 - PEEK_PX);
   });
 
   it("en escritorio deja fuera el panel lateral", () => {
@@ -15,8 +15,8 @@ describe("visibleRect", () => {
   });
 
   it("nunca sale del contenedor", () => {
-    expect(visibleRect(400, 800, { top: -50, right: 400 }, false).top).toBe(0);
-    expect(visibleRect(400, 800, { top: 900, right: 400 }, false).top).toBe(800);
+    expect(visibleRect(400, 800, { top: -50, right: 400 }, false).bottom).toBe(0);
+    expect(visibleRect(400, 800, { top: 900, right: 400 }, false).bottom).toBe(800);
   });
 });
 

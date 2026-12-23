@@ -26,6 +26,12 @@
     "offline": "Konexiorik gabe",
     "offlineSince": "Konexiorik gabe. Gordetako prezioak: {{when}}"
   },
+  "theme": {
+    "label": "Gaia",
+    "system": "Automatikoa",
+    "light": "Argia",
+    "dark": "Iluna"
+  },
   "nav": {
     "home": "Hasiera",
     "gasStations": "Gasolindegiak",

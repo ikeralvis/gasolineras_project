@@ -191,7 +191,7 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F4F6FF] flex items-center justify-center">
+      <div className="min-h-screen bg-tg-b-f4f6ff flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-(--color-primary) border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -199,7 +199,7 @@ export default function Profile() {
 
   if (!perfil) {
     return (
-      <div className="min-h-screen bg-[#F4F6FF] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-tg-b-f4f6ff flex items-center justify-center px-4">
         <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-r-xl max-w-md">
           <p className="text-red-700 font-medium">{error || t('profile.errorLoadingProfile')}</p>
         </div>
@@ -208,11 +208,11 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6FF]">
+    <div className="min-h-screen bg-tg-b-f4f6ff">
       {/* Gradient header */}
       <div className="bg-linear-to-br from-(--color-primary) to-[#2A36B8] px-4 pt-10 pb-28">
         <div className="max-w-md mx-auto text-center text-white">
-          <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+          <div className="w-20 h-20 rounded-full bg-surface/20 backdrop-blur-sm border-2 border-surface/30 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
             {initials}
           </div>
           <h1 className="text-2xl font-bold">{perfil.nombre}</h1>
@@ -258,20 +258,20 @@ export default function Profile() {
         )}
 
         {/* Tu vehículo */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-surface rounded-2xl shadow-sm border border-line p-5">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 rounded-xl bg-[#F0F2FF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-tg-b-f0f2ff flex items-center justify-center">
               <svg className="w-5 h-5 text-(--color-primary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">{t('profile.favoriteFuel', { defaultValue: 'Tu vehículo' })}</h2>
-              <p className="text-xs text-gray-500">{t('profile.favoriteFuelDescription', { defaultValue: 'Configura tu coche y combustible habitual' })}</p>
+              <h2 className="text-base font-bold text-fg">{t('profile.favoriteFuel', { defaultValue: 'Tu vehículo' })}</h2>
+              <p className="text-xs text-fg-muted">{t('profile.favoriteFuelDescription', { defaultValue: 'Configura tu coche y combustible habitual' })}</p>
             </div>
           </div>
 
-          <label htmlFor="modelo-coche" className="block text-sm font-medium text-gray-700 mb-1.5">
+          <label htmlFor="modelo-coche" className="block text-sm font-medium text-fg-2 mb-1.5">
             {t('profile.vehicleModel', { defaultValue: 'Modelo del vehículo' })}
           </label>
           <input
@@ -280,10 +280,10 @@ export default function Profile() {
             value={modeloCoche}
             onChange={(e) => setModeloCoche(e.target.value)}
             placeholder={t('profile.vehicleModelPlaceholder', { defaultValue: 'Ej: Toyota Yaris 1.5 HSD' })}
-            className="w-full border border-gray-200 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/10 rounded-xl px-3.5 py-2.5 outline-none transition text-sm bg-gray-50 focus:bg-white text-gray-900 mb-4"
+            className="w-full border border-line focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/10 rounded-xl px-3.5 py-2.5 outline-none transition text-sm bg-surface-2 focus:bg-surface text-fg mb-4"
           />
 
-          <p className="text-sm font-medium text-gray-700 mb-2">
+          <p className="text-sm font-medium text-fg-2 mb-2">
             {t('profile.fuelType', { defaultValue: '¿Qué combustible usas habitualmente?' })}
           </p>
           <div className="grid grid-cols-2 gap-2 mb-4">
@@ -296,8 +296,8 @@ export default function Profile() {
                   onClick={() => setCombustibleSeleccionado(c.value)}
                   className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 text-left transition-all ${
                     isSelected
-                      ? 'border-(--color-primary) bg-[#F0F2FF] text-(--color-primary)'
-                      : 'border-gray-100 bg-gray-50 text-gray-700 hover:border-gray-300 hover:bg-white'
+                      ? 'border-(--color-primary) bg-tg-b-f0f2ff text-(--color-primary)'
+                      : 'border-line bg-surface-2 text-fg-2 hover:border-line-strong hover:bg-surface'
                   }`}
                 >
                   <span
@@ -318,13 +318,13 @@ export default function Profile() {
           </div>
 
           {selectedFuel && (
-            <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl bg-gray-50 border border-gray-100">
-              <svg className="w-3.5 h-3.5 text-gray-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl bg-surface-2 border border-line">
+              <svg className="w-3.5 h-3.5 text-fg-muted shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
               </svg>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted">
                 {t('profile.vehicleFuelType', { defaultValue: 'Tipo detectado' })}:{" "}
-                <span className="font-semibold text-gray-700">
+                <span className="font-semibold text-fg-2">
                   {getLabelTipoCoche(deriveCarFuelType(combustibleSeleccionado))}
                 </span>
               </p>
@@ -341,11 +341,11 @@ export default function Profile() {
                 deriveCarFuelType(combustibleSeleccionado) === (perfil.tipo_combustible_coche || '')
               )
             }
-            className="w-full py-2.5 bg-(--color-primary) text-white rounded-xl font-semibold text-sm hover:bg-(--color-primary)/90 transition-all disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-2.5 bg-(--color-primary) text-white rounded-xl font-semibold text-sm hover:bg-(--color-primary)/90 transition-all disabled:bg-line disabled:text-fg-muted disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {guardandoCombustible ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-surface border-t-transparent rounded-full animate-spin" />
                 {t('profile.saving', { defaultValue: 'Guardando…' })}
               </>
             ) : (
@@ -369,16 +369,16 @@ export default function Profile() {
         </div>
 
         {/* Marcas favoritas */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-surface rounded-2xl shadow-sm border border-line p-5">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-[#F0F2FF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-tg-b-f0f2ff flex items-center justify-center">
               <svg className="w-5 h-5 text-(--color-primary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v18l7-4 7 4V3a1 1 0 00-1-1H6a1 1 0 00-1 1z" />
               </svg>
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">{t('profile.favoriteBrands', { defaultValue: 'Marcas favoritas' })}</h2>
-              <p className="text-xs text-gray-500">{t('profile.favoriteBrandsDescription', { defaultValue: 'Se destacarán en los listados y en el mapa' })}</p>
+              <h2 className="text-base font-bold text-fg">{t('profile.favoriteBrands', { defaultValue: 'Marcas favoritas' })}</h2>
+              <p className="text-xs text-fg-muted">{t('profile.favoriteBrandsDescription', { defaultValue: 'Se destacarán en los listados y en el mapa' })}</p>
             </div>
           </div>
 
@@ -391,7 +391,7 @@ export default function Profile() {
                 <div
                   key={brand.id}
                   className={`relative rounded-xl border-2 p-2.5 transition-all ${
-                    isFav ? 'border-(--color-primary) bg-[#F0F2FF]' : 'border-gray-100 bg-gray-50'
+                    isFav ? 'border-(--color-primary) bg-tg-b-f0f2ff' : 'border-line bg-surface-2'
                   }`}
                 >
                   <button
@@ -400,8 +400,8 @@ export default function Profile() {
                     disabled={isSaving}
                     className="w-full flex items-center gap-2 text-left disabled:opacity-50"
                   >
-                    <img src={brand.logo} alt="" className="w-7 h-7 object-contain rounded-md bg-white shrink-0 p-0.5" />
-                    <span className="text-xs font-semibold text-gray-800 truncate">{brand.label}</span>
+                    <img src={brand.logo} alt="" className="w-7 h-7 object-contain rounded-md bg-surface shrink-0 p-0.5" />
+                    <span className="text-xs font-semibold text-fg truncate">{brand.label}</span>
                     {isFav && (
                       <svg className="w-3.5 h-3.5 text-(--color-primary) ml-auto shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -410,15 +410,15 @@ export default function Profile() {
                   </button>
 
                   {isFav && (
-                    <label className="flex items-center gap-1.5 mt-2 pt-2 border-t border-[#D7DBFF] cursor-pointer">
+                    <label className="flex items-center gap-1.5 mt-2 pt-2 border-t border-tg-l-d7dbff cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isSocio}
                         disabled={isSaving}
                         onChange={(e) => handleToggleSocio(brand.id, e.target.checked)}
-                        className="w-3.5 h-3.5 text-(--color-primary) rounded border-gray-300 focus:ring-(--color-primary)"
+                        className="w-3.5 h-3.5 text-(--color-primary) rounded border-line-strong focus:ring-(--color-primary)"
                       />
-                      <span className="text-[10px] font-medium text-gray-600">
+                      <span className="text-[10px] font-medium text-fg-muted">
                         {t('profile.isMember', { defaultValue: 'Soy socio / tengo descuento' })}
                       </span>
                     </label>
@@ -446,34 +446,34 @@ export default function Profile() {
           </div>
 
           {marcasFavoritas.length === 0 && (
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-fg-muted mt-3">
               {t('profile.noBrandSelected', { defaultValue: 'Toca una marca para destacarla en tus búsquedas.' })}
             </p>
           )}
         </div>
 
         {/* Cuenta */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-surface rounded-2xl shadow-sm border border-line p-5">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 rounded-xl bg-[#F0F2FF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-tg-b-f0f2ff flex items-center justify-center">
               <svg className="w-5 h-5 text-(--color-primary)" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
               </svg>
             </div>
-            <h2 className="text-base font-bold text-gray-900">{t('profile.accountInfo', { defaultValue: 'Mi cuenta' })}</h2>
+            <h2 className="text-base font-bold text-fg">{t('profile.accountInfo', { defaultValue: 'Mi cuenta' })}</h2>
           </div>
 
           <div className="space-y-2 mb-4">
-            <div className="flex items-center justify-between py-2.5 border-b border-gray-50">
-              <span className="text-sm text-gray-500">{t('profile.name', { defaultValue: 'Nombre' })}</span>
-              <span className="text-sm font-medium text-gray-900">{perfil.nombre}</span>
+            <div className="flex items-center justify-between py-2.5 border-b border-surface-2">
+              <span className="text-sm text-fg-muted">{t('profile.name', { defaultValue: 'Nombre' })}</span>
+              <span className="text-sm font-medium text-fg">{perfil.nombre}</span>
             </div>
-            <div className="flex items-center justify-between py-2.5 border-b border-gray-50">
-              <span className="text-sm text-gray-500">{t('profile.email', { defaultValue: 'Email' })}</span>
-              <span className="text-sm font-medium text-gray-900 truncate max-w-45">{perfil.email}</span>
+            <div className="flex items-center justify-between py-2.5 border-b border-surface-2">
+              <span className="text-sm text-fg-muted">{t('profile.email', { defaultValue: 'Email' })}</span>
+              <span className="text-sm font-medium text-fg truncate max-w-45">{perfil.email}</span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-sm text-gray-500">{t('profile.role', { defaultValue: 'Rol' })}</span>
+              <span className="text-sm text-fg-muted">{t('profile.role', { defaultValue: 'Rol' })}</span>
               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${perfil.is_admin ? 'bg-amber-100 text-amber-700' : 'bg-blue-50 text-blue-700'}`}>
                 {perfil.is_admin ? t('profile.admin', { defaultValue: 'Admin' }) : t('profile.user', { defaultValue: 'Usuario' })}
               </span>
@@ -482,7 +482,7 @@ export default function Profile() {
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-all"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-surface-3 text-fg-2 rounded-xl font-semibold text-sm hover:bg-line transition-all"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -496,12 +496,12 @@ export default function Profile() {
           <p className="text-xs font-semibold text-red-500 uppercase tracking-wide mb-1">
             {t('profile.dangerZone', { defaultValue: 'Zona peligrosa' })}
           </p>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-fg-muted mb-3">
             {t('profile.deleteAccountDescription', { defaultValue: 'Esta acción es irreversible. Se borrarán todos tus datos y favoritos.' })}
           </p>
           <button
             onClick={handleDelete}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-xl font-semibold text-sm hover:bg-red-50 transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-surface border border-red-200 text-red-600 rounded-xl font-semibold text-sm hover:bg-red-50 transition-all"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -530,7 +530,7 @@ function BenefitField({ label, value, disabled, onCommit }: Readonly<{ label: st
 
   return (
     <label className="block">
-      <span className="block text-[10px] font-medium text-gray-500">{label}</span>
+      <span className="block text-[10px] font-medium text-fg-muted">{label}</span>
       <input
         type="text"
         inputMode="decimal"
@@ -539,7 +539,7 @@ function BenefitField({ label, value, disabled, onCommit }: Readonly<{ label: st
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-        className="mt-0.5 h-9 w-full rounded-lg border border-gray-200 bg-white px-2 text-sm font-semibold tabular-nums text-gray-900"
+        className="mt-0.5 h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm font-semibold tabular-nums text-fg"
       />
     </label>
   );

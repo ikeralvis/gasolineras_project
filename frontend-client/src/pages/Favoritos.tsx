@@ -123,10 +123,10 @@ export default function Favoritos() {
 
   if (loading || favLoading) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-[#E8EAFE] via-[#F1F2FF] to-[#E3E6FF] flex items-center justify-center">
+      <div className="min-h-screen bg-linear-to-br from-tg-b-e8eafe via-tg-b-f1f2ff to-tg-b-e3e6ff flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-(--color-primary) border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">{t('favorites.loadingFavorites')}</p>
+          <p className="text-fg-muted font-medium">{t('favorites.loadingFavorites')}</p>
         </div>
       </div>
     );
@@ -134,7 +134,7 @@ export default function Favoritos() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-[#E8EAFE] via-[#F1F2FF] to-[#E3E6FF] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-linear-to-br from-tg-b-e8eafe via-tg-b-f1f2ff to-tg-b-e3e6ff flex items-center justify-center px-4">
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 max-w-md">
           <p className="text-red-700 font-medium">{error}</p>
         </div>
@@ -143,20 +143,20 @@ export default function Favoritos() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-[#F5F6FF] via-[#EEF0FF] to-[#E9ECFF] py-8">
+    <div className="min-h-screen bg-linear-to-br from-tg-b-f5f6ff via-tg-b-eef0ff to-tg-b-e9ecff py-8">
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex flex-col gap-4 rounded-2xl border border-[#D9DBF2] bg-white/80 p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 rounded-2xl border border-tg-l-d9dbf2 bg-surface/80 p-5 shadow-sm md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-(--color-primary) text-white flex items-center justify-center shadow">
                 <FaHeart className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-3xl font-semibold text-[#0f172a]">
+                <h1 className="text-3xl font-semibold text-tg-t-0f172a">
                   {t('favorites.title')}
                 </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-fg-muted mt-1">
                   {gasolineras.length === 0
                     ? t('favorites.noFavorites')
                     : t('favorites.stationSaved', { count: gasolineras.length })
@@ -176,7 +176,7 @@ export default function Favoritos() {
         </div>
 
         {!isAuthenticated && (
-          <p className="mb-6 rounded-xl border border-[#D9DBF2] bg-white/80 px-4 py-3 text-sm text-gray-600">
+          <p className="mb-6 rounded-xl border border-tg-l-d9dbf2 bg-surface/80 px-4 py-3 text-sm text-fg-muted">
             {t('favorites.guestNotice')}{' '}
             <Link to="/login" className="font-semibold text-(--color-primary) underline">
               {t('favorites.guestLogin')}
@@ -186,17 +186,17 @@ export default function Favoritos() {
 
         {/* Contenido */}
         {gasolineras.length === 0 ? (
-          <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12">
+          <div className="bg-surface rounded-3xl shadow-xl p-8 md:p-12">
             <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-semibold text-(--color-primary)">
+                <div className="inline-flex items-center gap-2 rounded-full bg-tg-b-eef0ff px-3 py-1 text-xs font-semibold text-(--color-primary)">
                   <FaHeart />
                   {t('favorites.noFavorites')}
                 </div>
-                <h2 className="text-2xl md:text-3xl font-semibold text-[#0f172a] mt-4 mb-3">
+                <h2 className="text-2xl md:text-3xl font-semibold text-tg-t-0f172a mt-4 mb-3">
                   {t('favorites.noFavoritesDescription')}
                 </h2>
-                <p className="text-gray-600 max-w-md">
+                <p className="text-fg-muted max-w-md">
                   {t('favorites.searchStations')}
                 </p>
                 <button
@@ -208,22 +208,22 @@ export default function Favoritos() {
                 </button>
               </div>
               <div className="relative">
-                <div className="absolute -top-6 -left-6 h-20 w-20 rounded-2xl bg-[#EEF0FF]" />
-                <div className="absolute -bottom-4 -right-4 h-16 w-16 rounded-2xl bg-[#DCE0FF]" />
-                <div className="relative rounded-3xl border border-[#E6E9FF] bg-linear-to-br from-[#F7F8FF] to-white p-6 shadow-sm">
+                <div className="absolute -top-6 -left-6 h-20 w-20 rounded-2xl bg-tg-b-eef0ff" />
+                <div className="absolute -bottom-4 -right-4 h-16 w-16 rounded-2xl bg-tg-b-dce0ff" />
+                <div className="relative rounded-3xl border border-tg-l-e6e9ff bg-linear-to-br from-tg-b-f7f8ff to-surface p-6 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-2xl bg-white shadow flex items-center justify-center text-(--color-primary)">
+                    <div className="h-12 w-12 rounded-2xl bg-surface shadow flex items-center justify-center text-(--color-primary)">
                       <FaHeart className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">{t('favorites.totalFavorites')}</p>
-                      <p className="text-2xl font-bold text-[#0f172a]">0</p>
+                      <p className="text-sm text-fg-muted">{t('favorites.totalFavorites')}</p>
+                      <p className="text-2xl font-bold text-tg-t-0f172a">0</p>
                     </div>
                   </div>
-                  <div className="mt-4 h-2 rounded-full bg-[#EEF0FF]">
+                  <div className="mt-4 h-2 rounded-full bg-tg-b-eef0ff">
                     <div className="h-2 rounded-full bg-(--color-primary)" style={{ width: "18%" }} />
                   </div>
-                  <p className="text-xs text-gray-500 mt-3">
+                  <p className="text-xs text-fg-muted mt-3">
                     {t('favorites.exploreStations')}
                   </p>
                 </div>
@@ -234,40 +234,40 @@ export default function Favoritos() {
           <>
             {/* Estadísticas rápidas: tira compacta, sin duplicar el panel de la tabla */}
             <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-white rounded-xl border border-[#E7E9FB] px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex items-center gap-2.5 sm:gap-3">
+              <div className="bg-surface rounded-xl border border-tg-l-e7e9fb px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <div className="bg-blue-100 p-2 rounded-lg shrink-0">
                   <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePrice95')}</p>
+                  <p className="text-[10px] sm:text-xs text-fg-muted font-semibold uppercase tracking-wide truncate">{t('favorites.averagePrice95')}</p>
                   <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {mediaPrecio('Precio Gasolina 95 E5').toFixed(3)}€
                   </p>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-[#E7E9FB] px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex items-center gap-2.5 sm:gap-3">
+              <div className="bg-surface rounded-xl border border-tg-l-e7e9fb px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <div className="bg-green-100 p-2 rounded-lg shrink-0">
                   <svg className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePriceDiesel')}</p>
+                  <p className="text-[10px] sm:text-xs text-fg-muted font-semibold uppercase tracking-wide truncate">{t('favorites.averagePriceDiesel')}</p>
                   <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {mediaPrecio('Precio Gasoleo A').toFixed(3)}€
                   </p>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-[#E7E9FB] px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex items-center gap-2.5 sm:gap-3">
+              <div className="bg-surface rounded-xl border border-tg-l-e7e9fb px-3 py-3 sm:px-4 sm:py-4 shadow-sm flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <div className="bg-red-100 p-2 rounded-lg shrink-0">
                   <FaHeart className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.totalFavorites')}</p>
+                  <p className="text-[10px] sm:text-xs text-fg-muted font-semibold uppercase tracking-wide truncate">{t('favorites.totalFavorites')}</p>
                   <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {gasolineras.length}
                   </p>
@@ -277,7 +277,7 @@ export default function Favoritos() {
 
             {/* Predicción de precios próximos 7 días: primero, porque es el valor añadido frente a una lista simple */}
             <ChunkErrorBoundary>
-              <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+              <Suspense fallback={<div className="bg-surface rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
                 <PrediccionRepostaje gasolineras={gasolineras} />
               </Suspense>
             </ChunkErrorBoundary>

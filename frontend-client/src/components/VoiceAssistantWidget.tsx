@@ -711,12 +711,12 @@ export default function VoiceAssistantWidget() {
       )}
 
       {open && (
-        <section className="fixed inset-0 z-[1190] flex flex-col bg-white md:inset-auto md:right-6 md:bottom-6 md:w-[420px] md:h-[82vh] md:max-h-[700px] md:rounded-3xl md:shadow-2xl md:border md:border-[#E0E4FF] overflow-hidden">
+        <section className="fixed inset-0 z-[1190] flex flex-col bg-surface md:inset-auto md:right-6 md:bottom-6 md:w-[420px] md:h-[82vh] md:max-h-[700px] md:rounded-3xl md:shadow-2xl md:border md:border-tg-l-e0e4ff overflow-hidden">
 
           {/* ── Header ── */}
           <header className="shrink-0 flex items-center justify-between px-4 py-3 bg-(--color-primary) text-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-8 w-8 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-full bg-surface/15 flex items-center justify-center shrink-0">
                 <Sparkles className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -742,7 +742,7 @@ export default function VoiceAssistantWidget() {
               <button
                 type="button"
                 onClick={() => { if (liveMode) stopLiveModeImmediate(); setOpen(false); }}
-                className="h-8 w-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+                className="h-8 w-8 flex items-center justify-center rounded-full bg-surface/10 hover:bg-surface/20 transition"
                 aria-label={t("voice.close")}
               >
                 <X className="h-4 w-4" />
@@ -752,7 +752,7 @@ export default function VoiceAssistantWidget() {
 
           {/* ── Live voice overlay ── */}
           {showLiveOverlay ? (
-            <div className="flex-1 flex flex-col items-center justify-between px-5 py-6 bg-[#F4F6FF]">
+            <div className="flex-1 flex flex-col items-center justify-between px-5 py-6 bg-tg-b-f4f6ff">
               {/* Mic visualizer */}
               <div className="flex-1 w-full flex flex-col items-center justify-center gap-6">
                 <div className="relative flex items-center justify-center">
@@ -780,9 +780,9 @@ export default function VoiceAssistantWidget() {
                 </div>
 
                 {/* Transcript box */}
-                <div className="w-full rounded-2xl border border-[#D0D8FF] bg-white px-4 py-3 min-h-[80px]">
+                <div className="w-full rounded-2xl border border-tg-l-d0d8ff bg-surface px-4 py-3 min-h-[80px]">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#7B8FCC] mb-1.5">{t("voice.escuchando")}</p>
-                  <p className="text-[#152452] text-lg font-medium leading-snug">
+                  <p className="text-tg-t-152452 text-lg font-medium leading-snug">
                     {liveHeardText || <span className="text-[#A0AECF] italic text-base">{t("voice.speakNow")}</span>}
                     {liveListening && <span className="inline-block ml-1 w-0.5 h-5 bg-[#2A44D2] animate-pulse align-middle" />}
                   </p>
@@ -816,9 +816,9 @@ export default function VoiceAssistantWidget() {
             <>
               {/* ── Processing banner ── */}
               {liveProcessing && (
-                <div className="mx-3 mt-2 rounded-xl bg-[#EEF1FF] border border-[#C7CFFF] px-4 py-2.5 flex items-center gap-3 shrink-0">
+                <div className="mx-3 mt-2 rounded-xl bg-tg-b-eef1ff border border-tg-l-c7cfff px-4 py-2.5 flex items-center gap-3 shrink-0">
                   <span className="h-4 w-4 rounded-full border-2 border-[#3B4FD4]/30 border-t-[#3B4FD4] animate-spin shrink-0" />
-                  <span className="text-sm font-semibold text-[#1B2A6B]">{t("voice.processingYourAudio")}</span>
+                  <span className="text-sm font-semibold text-tg-t-1b2a6b">{t("voice.processingYourAudio")}</span>
                 </div>
               )}
 
@@ -831,7 +831,7 @@ export default function VoiceAssistantWidget() {
                       type="button"
                       onClick={() => sendPrompt(t(q.textKey))}
                       disabled={loading || liveMode}
-                      className="flex-none rounded-full border border-[#D0D8FF] bg-[#F4F6FF] px-3.5 py-2 text-xs font-semibold text-[#1E3A8A] whitespace-nowrap hover:bg-[#E0E8FF] active:bg-[#C7D4FF] disabled:opacity-40 transition"
+                      className="flex-none rounded-full border border-tg-l-d0d8ff bg-tg-b-f4f6ff px-3.5 py-2 text-xs font-semibold text-tg-t-1e3a8a whitespace-nowrap hover:bg-tg-b-e0e8ff active:bg-tg-b-c7d4ff disabled:opacity-40 transition"
                     >
                       {t(q.labelKey)}
                     </button>
@@ -840,20 +840,20 @@ export default function VoiceAssistantWidget() {
               </div>
 
               {/* ── Chat messages ── */}
-              <div id="voice-chat-scroll" className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5 bg-[#F9FAFE] min-h-0">
+              <div id="voice-chat-scroll" className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5 bg-tg-b-f9fafe min-h-0">
                 {messages.map((m) => (
                   <div
                     key={m.id}
                     className={`max-w-[88%] rounded-2xl px-4 py-3 text-base leading-relaxed shadow-sm ${
                       m.role === "user"
                         ? "ml-auto bg-(--color-primary) text-white rounded-br-sm"
-                        : "mr-auto bg-white text-[#111827] border border-[#E5E9FF] rounded-bl-sm"
+                        : "mr-auto bg-surface text-tg-t-111827 border border-tg-l-e5e9ff rounded-bl-sm"
                     }`}
                   >
                     {m.pending ? (
                       <span className="flex items-center gap-2.5">
                         <span className="h-4 w-4 rounded-full border-2 border-[#1B2AA6]/20 border-t-[#1B2AA6] animate-spin shrink-0" />
-                        <span className="font-medium text-[#3B54C0]">{m.text}</span>
+                        <span className="font-medium text-tg-t-3b54c0">{m.text}</span>
                       </span>
                     ) : m.text}
                   </div>
@@ -861,7 +861,7 @@ export default function VoiceAssistantWidget() {
               </div>
 
               {/* ── Bottom toolbar ── */}
-              <div className="shrink-0 bg-white border-t border-[#E5E8FF] px-3 pt-2.5 pb-3 space-y-2.5">
+              <div className="shrink-0 bg-surface border-t border-tg-l-e5e8ff px-3 pt-2.5 pb-3 space-y-2.5">
                 {/* Text input row */}
                 <div className="flex items-center gap-2">
                   <input
@@ -869,7 +869,7 @@ export default function VoiceAssistantWidget() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void sendPrompt(); } }}
                     placeholder={t("voice.inputPlaceholder")}
-                    className="flex-1 rounded-xl border border-[#D0D8FF] bg-[#F9FAFE] px-3.5 py-2.5 text-base outline-none focus:border-[#4F6FD4] focus:bg-white disabled:opacity-50 transition"
+                    className="flex-1 rounded-xl border border-tg-l-d0d8ff bg-tg-b-f9fafe px-3.5 py-2.5 text-base outline-none focus:border-[#4F6FD4] focus:bg-surface disabled:opacity-50 transition"
                     maxLength={420}
                     disabled={liveMode || loading}
                   />

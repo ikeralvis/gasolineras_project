@@ -177,7 +177,7 @@ export default function Register() {
 
   if (googleLoading) {
     googleAuthContent = (
-      <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
+      <div className="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
         <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-(--color-primary) border-t-transparent" />
         <span>{t('register.googleRegistering')}</span>
       </div>
@@ -186,7 +186,7 @@ export default function Register() {
 
   if (googleOAuthMissing) {
     googleAuthContent = (
-      <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
+      <div className="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
         {t('register.googleNotConfigured')}
       </div>
     );
@@ -226,7 +226,7 @@ export default function Register() {
               <span>{t('register.step', { step })}</span>
               <span>{step === 1 ? t('register.stepAccount') : t('register.stepVehicle')}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-(--color-border)">
+            <div className="h-2 overflow-hidden rounded-full bg-surface/70 ring-1 ring-(--color-border)">
               <motion.div
                 className="h-full bg-(--color-primary)"
                 animate={{ width: step === 1 ? '50%' : '100%' }}
@@ -265,7 +265,7 @@ export default function Register() {
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
                       placeholder={t('register.namePlaceholder')}
-                      className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                      className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                   </span>
                 </label>
@@ -280,7 +280,7 @@ export default function Register() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="tu@email.com"
-                      className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                      className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                   </span>
                 </label>
@@ -298,7 +298,7 @@ export default function Register() {
                       placeholder="••••••••"
                       aria-invalid={invalid('password')}
                       aria-describedby={describedBy('password')}
-                      className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                      className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                     <button
                       type="button"
@@ -324,7 +324,7 @@ export default function Register() {
                       placeholder="••••••••"
                       aria-invalid={invalid('password')}
                       aria-describedby={describedBy('password')}
-                      className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                      className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                     <button
                       type="button"
@@ -337,14 +337,14 @@ export default function Register() {
                   </span>
                 </label>
 
-                <div className="rounded-xl border border-(--color-border) bg-white/70 p-3 text-xs text-(--color-text-muted)">
+                <div className="rounded-xl border border-(--color-border) bg-surface/70 p-3 text-xs text-(--color-text-muted)">
                   <p className="mb-2 font-semibold">{t('register.passwordRequirements')}</p>
                   <ul className="space-y-1">
                     {ruleKeys.map((key) => (
                       <li key={key} className="flex items-start gap-2">
                         <CheckCircle2
                           aria-hidden="true"
-                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules[key] ? 'text-emerald-600' : 'text-slate-500'}`}
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules[key] ? 'text-emerald-600' : 'text-fg-muted'}`}
                         />
                         {t(`register.rules.${key}`)}
                       </li>
@@ -368,7 +368,7 @@ export default function Register() {
                       placeholder={t('register.carPlaceholder')}
                       aria-invalid={invalid('car')}
                       aria-describedby={describedBy('car')}
-                      className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                      className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                   </span>
                 </label>
@@ -384,7 +384,7 @@ export default function Register() {
                           className={`cursor-pointer rounded-xl border px-3 py-2.5 transition ${
                             checked
                               ? 'border-(--color-primary) bg-(--color-primary-soft)'
-                              : 'border-(--color-border) bg-white/80 hover:border-(--color-primary-soft)'
+                              : 'border-(--color-border) bg-surface/80 hover:border-(--color-primary-soft)'
                           }`}
                         >
                           <input
@@ -415,7 +415,7 @@ export default function Register() {
                     clearError();
                     setStep(1);
                   }}
-                  className="inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-(--color-border) bg-white px-4 text-sm font-semibold text-(--color-text) transition hover:bg-slate-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-(--color-border) bg-surface px-4 text-sm font-semibold text-(--color-text) transition hover:bg-surface-2"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   {t('register.back')}

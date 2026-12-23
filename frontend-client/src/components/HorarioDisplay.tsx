@@ -74,13 +74,13 @@ export default function HorarioDisplay({
     if (!horario_parsed) {
       if (horario) {
         return (
-          <span className="flex items-center gap-1 text-xs text-gray-500">
+          <span className="flex items-center gap-1 text-xs text-fg-muted">
             <ClockIcon />
             <span className="truncate max-w-25">{horario}</span>
           </span>
         );
       }
-      return <span className="text-gray-500 text-xs select-none">—</span>;
+      return <span className="text-fg-muted text-xs select-none">—</span>;
     }
 
     // 24h
@@ -97,7 +97,7 @@ export default function HorarioDisplay({
 
     if (!seg) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-3 text-fg-muted text-xs">
           {t('horario.closedToday')}
         </span>
       );
@@ -108,7 +108,7 @@ export default function HorarioDisplay({
     return (
       <span
         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-          open ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'
+          open ? 'bg-green-50 text-green-700' : 'bg-surface-3 text-fg-muted'
         }`}
       >
         <ClockIcon />
@@ -119,8 +119,8 @@ export default function HorarioDisplay({
 
   /* ─── FULL MODE ─── */
   if (!horario_parsed) {
-    if (horario) return <p className="text-sm text-gray-700 bg-gray-50 rounded-xl p-3">{horario}</p>;
-    return <p className="text-sm text-gray-500 italic">{t('horario.noData')}</p>;
+    if (horario) return <p className="text-sm text-fg-2 bg-surface-2 rounded-xl p-3">{horario}</p>;
+    return <p className="text-sm text-fg-muted italic">{t('horario.noData')}</p>;
   }
 
   if (horario_parsed.siempre_abierto) {
@@ -138,13 +138,13 @@ export default function HorarioDisplay({
 
   const bannerBg = todayOpen
     ? 'bg-green-50 border-green-200'
-    : (todaySeg ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-200');
+    : (todaySeg ? 'bg-orange-50 border-orange-200' : 'bg-surface-2 border-line');
   const dotColor = todayOpen
     ? 'bg-green-500 animate-pulse'
-    : (todaySeg ? 'bg-orange-400' : 'bg-gray-400');
+    : (todaySeg ? 'bg-orange-400' : 'bg-fg-subtle');
   const labelColor = todayOpen
     ? 'text-green-700'
-    : (todaySeg ? 'text-orange-700' : 'text-gray-500');
+    : (todaySeg ? 'text-orange-700' : 'text-fg-muted');
 
   // Build per-day mapping
   const daySchedule: Record<number, { apertura: string; cierre: string } | null> = {};
@@ -164,7 +164,7 @@ export default function HorarioDisplay({
           </span>
         </div>
         {todaySeg && (
-          <span className="text-sm font-mono text-gray-700 font-medium tabular-nums">
+          <span className="text-sm font-mono text-fg-2 font-medium tabular-nums">
             {todaySeg.apertura} – {todaySeg.cierre}
           </span>
         )}
@@ -173,7 +173,7 @@ export default function HorarioDisplay({
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+        className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-fg-2 hover:bg-surface-2"
       >
         {expanded ? t('common.seeLess') : t('common.seeMore')}
         <svg
@@ -187,7 +187,7 @@ export default function HorarioDisplay({
       </button>
 
       {/* Tabla semanal */}
-      <div className={`rounded-xl overflow-hidden border border-gray-100 divide-y divide-gray-100 transition-all ${expanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 border-transparent divide-transparent'}`}>
+      <div className={`rounded-xl overflow-hidden border border-line divide-y divide-line transition-all ${expanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 border-transparent divide-transparent'}`}>
         {([1, 2, 3, 4, 5, 6, 7] as const).map(d => {
           const sched = daySchedule[d];
           const isToday = d === today;
@@ -197,20 +197,20 @@ export default function HorarioDisplay({
             <div
               key={d}
               className={`flex items-center justify-between px-4 py-2.5 ${
-                isToday ? 'bg-[#F0F3FF]' : 'bg-white'
+                isToday ? 'bg-tg-b-f0f3ff' : 'bg-surface'
               }`}
             >
               <div className="flex items-center gap-3">
                 <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                  isToday ? 'bg-(--color-primary) text-white' : 'bg-gray-100 text-gray-500'
+                  isToday ? 'bg-(--color-primary) text-white' : 'bg-surface-3 text-fg-muted'
                 }`}>
                   {DAY_ABBR[d]}
                 </span>
-                <span className={`text-sm ${isToday ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
+                <span className={`text-sm ${isToday ? 'font-semibold text-fg' : 'text-fg-muted'}`}>
                   {t(`horario.day${d}`)}
                 </span>
                 {isToday && (
-                  <span className="hidden sm:inline text-[10px] font-bold text-(--color-primary) bg-[#E4E7FF] px-1.5 py-0.5 rounded-full uppercase tracking-wide">
+                  <span className="hidden sm:inline text-[10px] font-bold text-(--color-primary) bg-tg-b-e4e7ff px-1.5 py-0.5 rounded-full uppercase tracking-wide">
                     {t('horario.today')}
                   </span>
                 )}
@@ -218,7 +218,7 @@ export default function HorarioDisplay({
 
               {sched ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-800 font-mono tabular-nums">
+                  <span className="text-sm text-fg font-mono tabular-nums">
                     {sched.apertura}–{sched.cierre}
                   </span>
                   {isToday && (
@@ -226,7 +226,7 @@ export default function HorarioDisplay({
                   )}
                 </div>
               ) : (
-                <span className="text-sm text-gray-500">{t('horario.closed')}</span>
+                <span className="text-sm text-fg-muted">{t('horario.closed')}</span>
               )}
             </div>
           );

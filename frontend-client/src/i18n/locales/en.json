@@ -26,6 +26,12 @@
     "offline": "You are offline",
     "offlineSince": "Offline. Prices saved on {{when}}"
   },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "nav": {
     "home": "Home",
     "gasStations": "Gas Stations",

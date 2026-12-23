@@ -90,7 +90,7 @@ export default function Home() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-white/70 ${FOCUS_RING}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-surface/70 ${FOCUS_RING}`}
                 >
                   {t('landing.login')}
                 </Link>
@@ -106,7 +106,7 @@ export default function Home() {
 
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/65 px-3 py-1 text-xs font-medium text-(--color-text-muted)">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-surface/70 bg-surface/65 px-3 py-1 text-xs font-medium text-(--color-text-muted)">
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('landing.badge')}
               </p>
@@ -131,7 +131,7 @@ export default function Home() {
                     </Link>
                     <Link
                       to="/recarga"
-                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white/80 px-5 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-white ${FOCUS_RING}`}
+                      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface/80 px-5 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-surface ${FOCUS_RING}`}
                     >
                       {t('landing.viewRecharge')}
                     </Link>
@@ -147,7 +147,7 @@ export default function Home() {
                     </Link>
                     <Link
                       to="/login"
-                      className={`inline-flex min-h-12 items-center justify-center rounded-2xl bg-white/80 px-5 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-white ${FOCUS_RING}`}
+                      className={`inline-flex min-h-12 items-center justify-center rounded-2xl bg-surface/80 px-5 text-sm font-semibold text-(--color-primary) ring-1 ring-(--color-primary-soft) transition hover:bg-surface ${FOCUS_RING}`}
                     >
                       {t('landing.alreadyAccount')}
                     </Link>
@@ -168,12 +168,12 @@ export default function Home() {
               </p>
               <ul className="space-y-3">
                 {previewItems.map((item) => (
-                  <li key={item.label} className="rounded-xl bg-white/85 p-3 ring-1 ring-(--color-border)">
+                  <li key={item.label} className="rounded-xl bg-surface/85 p-3 ring-1 ring-(--color-border)">
                     <p className="text-xs text-(--color-text-muted)">{item.label}</p>
                     <p className="mt-1 text-sm font-semibold text-(--color-text)">{item.value}</p>
                   </li>
                 ))}
-                <li className="rounded-xl bg-white/85 p-3 ring-1 ring-(--color-border)">
+                <li className="rounded-xl bg-surface/85 p-3 ring-1 ring-(--color-border)">
                   <p className="text-xs text-(--color-text-muted)">{t('landing.previewSecurity')}</p>
                   <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-(--color-text)">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />

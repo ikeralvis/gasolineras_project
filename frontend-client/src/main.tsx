@@ -9,6 +9,10 @@ import './index.css';
 // Inicializar i18n (debe importarse antes de renderizar)
 import './i18n';
 
+// Tema claro/oscuro (preferencia guardada o la del sistema)
+import { initTheme } from './theme/theme';
+initTheme();
+
 // Google OAuth Client ID (configurar en Google Cloud Console)
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 const GOOGLE_OAUTH_ENABLED = GOOGLE_CLIENT_ID.length > 0;

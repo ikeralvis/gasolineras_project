@@ -116,8 +116,8 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-5 flex items-center gap-2">
+      <div className="bg-surface rounded-xl shadow-lg p-6">
+        <h2 className="text-xl font-bold text-fg mb-5 flex items-center gap-2">
           <svg className="w-5 h-5 text-(--color-primary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
@@ -126,7 +126,7 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-(--color-primary) border-t-transparent mb-2"></div>
-            <p className="text-gray-500 text-sm">{t('history.loadingHistory')}</p>
+            <p className="text-fg-muted text-sm">{t('history.loadingHistory')}</p>
           </div>
         </div>
       </div>
@@ -135,21 +135,21 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-5 flex items-center gap-2">
+      <div className="bg-surface rounded-xl shadow-lg p-6">
+        <h2 className="text-xl font-bold text-fg mb-5 flex items-center gap-2">
           <svg className="w-5 h-5 text-(--color-primary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
           {t('history.title')}
         </h2>
         <div className="flex flex-col items-center py-8 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-            <svg className="w-7 h-7 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-14 h-14 rounded-2xl bg-surface-3 flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-fg-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
-          <p className="text-gray-700 font-medium mb-1">{t('history.noData', { defaultValue: 'Sin datos históricos aún' })}</p>
-          <p className="text-gray-500 text-sm max-w-xs">
+          <p className="text-fg-2 font-medium mb-1">{t('history.noData', { defaultValue: 'Sin datos históricos aún' })}</p>
+          <p className="text-fg-muted text-sm max-w-xs">
             {t('history.noDataDescription', { defaultValue: 'Los precios se van registrando cada día. Vuelve en unos días para ver la evolución del precio.' })}
           </p>
           <div className="flex gap-2 mt-5">
@@ -158,7 +158,7 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
                 key={d}
                 onClick={() => { setDias(d); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  dias === d ? "bg-(--color-primary) text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  dias === d ? "bg-(--color-primary) text-white" : "bg-surface-3 text-fg-muted hover:bg-line"
                 }`}
               >
                 {d} {t('history.days')}
@@ -171,9 +171,9 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-lg p-6">
+    <div className="bg-surface rounded-xl shadow-lg p-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2 mb-4 md:mb-0">
+        <h2 className="text-xl font-bold text-fg flex items-center gap-2 mb-4 md:mb-0">
           <svg className="w-5 h-5 text-(--color-primary)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
@@ -189,7 +189,7 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 dias === d
                   ? "bg-(--color-primary) text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  : "bg-surface-3 text-fg-2 hover:bg-line"
               }`}
             >
               {d} {t('history.days')}
@@ -212,8 +212,8 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
             onClick={() => setCombustibleVisible(prev => ({ ...prev, [key]: !prev[key] }))}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
               combustibleVisible[key]
-                ? "bg-gray-100 text-gray-800"
-                : "bg-gray-50 text-gray-500 opacity-50"
+                ? "bg-surface-3 text-fg"
+                : "bg-surface-2 text-fg-muted opacity-50"
             }`}
           >
             <span
@@ -319,16 +319,16 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
       </ResponsiveContainer>
 
       {/* Estadísticas */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-gray-200">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-line">
         {datos.length > 0 && (
           <>
             <div className="text-center">
-              <p className="text-xs text-gray-500 mb-1">{t('history.records')}</p>
-              <p className="text-xl font-bold text-gray-800">{datos.length}</p>
+              <p className="text-xs text-fg-muted mb-1">{t('history.records')}</p>
+              <p className="text-xl font-bold text-fg">{datos.length}</p>
             </div>
             {combustibleVisible.gasolina95 && datos.some(d => d.gasolina95) && (
               <div className="text-center">
-                <p className="text-xs text-gray-500 mb-1">{t('history.averageGasoline95')}</p>
+                <p className="text-xs text-fg-muted mb-1">{t('history.averageGasoline95')}</p>
                 <p className="text-xl font-bold text-green-600">
                   {(datos.reduce((sum, d) => sum + (d.gasolina95 || 0), 0) / datos.filter(d => d.gasolina95).length).toFixed(3)} €
                 </p>
@@ -336,15 +336,15 @@ export default function HistorialPrecios({ ideess }: Readonly<HistorialPreciosPr
             )}
             {combustibleVisible.gasoleoA && datos.some(d => d.gasoleoA) && (
               <div className="text-center">
-                <p className="text-xs text-gray-500 mb-1">{t('history.averageDieselA')}</p>
+                <p className="text-xs text-fg-muted mb-1">{t('history.averageDieselA')}</p>
                 <p className="text-xl font-bold text-blue-600">
                   {(datos.reduce((sum, d) => sum + (d.gasoleoA || 0), 0) / datos.filter(d => d.gasoleoA).length).toFixed(3)} €
                 </p>
               </div>
             )}
             <div className="text-center">
-              <p className="text-xs text-gray-500 mb-1">{t('history.period')}</p>
-              <p className="text-xl font-bold text-gray-800">{dias} {t('history.days')}</p>
+              <p className="text-xs text-fg-muted mb-1">{t('history.period')}</p>
+              <p className="text-xl font-bold text-fg">{dias} {t('history.days')}</p>
             </div>
           </>
         )}

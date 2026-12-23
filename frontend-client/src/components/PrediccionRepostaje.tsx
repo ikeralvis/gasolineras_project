@@ -160,8 +160,8 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
       .sort((a, b) => (a!.price ?? 0) - (b!.price ?? 0));
 
     return (
-      <div className="bg-white border border-gray-100 rounded-xl shadow-lg p-3 min-w-55">
-        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-2">{label}</p>
+      <div className="bg-surface border border-line rounded-xl shadow-lg p-3 min-w-55">
+        <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wide mb-2">{label}</p>
         {rows.map(row => {
           if (!row) return null;
           const { g, i, price, rmin, rmax, isCheapest } = row;
@@ -171,20 +171,20 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
                 className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ background: STATION_COLORS[i % STATION_COLORS.length] }}
               />
-              <span className="text-[11px] text-gray-600 flex-1 truncate" style={{ maxWidth: 120 }}>
+              <span className="text-[11px] text-fg-muted flex-1 truncate" style={{ maxWidth: 120 }}>
                 {g.Rótulo || g.Municipio}
               </span>
-              <span className={`text-[11px] font-semibold ${isCheapest ? 'text-green-700' : 'text-gray-800'}`}>
+              <span className={`text-[11px] font-semibold ${isCheapest ? 'text-green-700' : 'text-fg'}`}>
                 {price.toFixed(3)}
                 {isCheapest && ' ★'}
               </span>
               {rmin !== undefined && rmax !== undefined && (
-                <span className="text-[10px] text-gray-500">{rmin.toFixed(3)}–{rmax.toFixed(3)}</span>
+                <span className="text-[10px] text-fg-muted">{rmin.toFixed(3)}–{rmax.toFixed(3)}</span>
               )}
             </div>
           );
         })}
-        <p className="text-[10px] text-gray-500 mt-2 pt-1.5 border-t border-gray-100">Intervalo 5%–95%</p>
+        <p className="text-[10px] text-fg-muted mt-2 pt-1.5 border-t border-line">Intervalo 5%–95%</p>
       </div>
     );
   };
@@ -193,26 +193,26 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-[#E7E9FB] p-6 shadow-sm mt-6">
+      <div className="bg-surface rounded-2xl border border-tg-l-e7e9fb p-6 shadow-sm mt-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="h-8 w-8 rounded-xl bg-[#EEF0FF] animate-pulse" />
-          <div className="h-5 w-48 bg-gray-100 rounded animate-pulse" />
+          <div className="h-8 w-8 rounded-xl bg-tg-b-eef0ff animate-pulse" />
+          <div className="h-5 w-48 bg-surface-3 rounded animate-pulse" />
         </div>
-        <div className="h-48 bg-gray-50 rounded-xl animate-pulse" />
+        <div className="h-48 bg-surface-2 rounded-xl animate-pulse" />
       </div>
     );
   }
 
   if (error || !hasData) {
     return (
-      <div className="bg-white rounded-2xl border border-[#E7E9FB] p-6 shadow-sm mt-6">
+      <div className="bg-surface rounded-2xl border border-tg-l-e7e9fb p-6 shadow-sm mt-6">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-(--color-primary) text-lg">
+          <div className="h-10 w-10 rounded-2xl bg-tg-b-eef0ff flex items-center justify-center text-(--color-primary) text-lg">
             📊
           </div>
           <div>
-            <p className="font-semibold text-[#0f172a]">{t('prediction.title')}</p>
-            <p className="text-sm text-gray-500">{t('prediction.noData')}</p>
+            <p className="font-semibold text-tg-t-0f172a">{t('prediction.title')}</p>
+            <p className="text-sm text-fg-muted">{t('prediction.noData')}</p>
           </div>
         </div>
       </div>
@@ -223,26 +223,26 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
   const stationsOmitted = gasolineras.length - chartStations.length;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E7E9FB] p-6 shadow-sm mt-6">
+    <div className="bg-surface rounded-2xl border border-tg-l-e7e9fb p-6 shadow-sm mt-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-(--color-primary) text-lg">
+          <div className="h-10 w-10 rounded-2xl bg-tg-b-eef0ff flex items-center justify-center text-(--color-primary) text-lg">
             📈
           </div>
           <div>
-            <p className="font-semibold text-[#0f172a]">{t('prediction.title')}</p>
-            <p className="text-xs text-gray-500">{t('prediction.subtitle')}</p>
+            <p className="font-semibold text-tg-t-0f172a">{t('prediction.title')}</p>
+            <p className="text-xs text-fg-muted">{t('prediction.subtitle')}</p>
           </div>
         </div>
 
-        <div className="flex rounded-xl bg-[#F5F6FF] p-1 gap-1 self-start sm:self-auto">
+        <div className="flex rounded-xl bg-tg-b-f5f6ff p-1 gap-1 self-start sm:self-auto">
           <button
             onClick={() => setSelectedFuel('g95')}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
               selectedFuel === 'g95'
                 ? 'bg-(--color-primary) text-white shadow-sm'
-                : 'text-gray-600 hover:bg-white/60'
+                : 'text-fg-muted hover:bg-surface/60'
             }`}
           >
             {t('prediction.fuel95')}
@@ -252,7 +252,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
               selectedFuel === 'diesel'
                 ? 'bg-(--color-primary) text-white shadow-sm'
-                : 'text-gray-600 hover:bg-white/60'
+                : 'text-fg-muted hover:bg-surface/60'
             }`}
           >
             {t('prediction.fuelDiesel')}
@@ -270,8 +270,8 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
             <p className="text-xs font-semibold text-green-700 uppercase tracking-wide">
               {t('prediction.bestOption')}
             </p>
-            <p className="text-sm text-gray-700 mt-0.5">
-              <span className="font-semibold text-[#0f172a] capitalize">{formatFullDate(best.date)}</span>
+            <p className="text-sm text-fg-2 mt-0.5">
+              <span className="font-semibold text-tg-t-0f172a capitalize">{formatFullDate(best.date)}</span>
               {' · '}
               <span className="font-medium">{stationLabel(best.station)}</span>
             </p>
@@ -357,7 +357,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
               className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
               style={{ background: STATION_COLORS[i % STATION_COLORS.length] }}
             />
-            <span className="text-[11px] text-gray-600 truncate max-w-40">
+            <span className="text-[11px] text-fg-muted truncate max-w-40">
               {g.Rótulo || g.Municipio}
             </span>
           </div>
@@ -365,13 +365,13 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
       </div>
 
       {/* Caption */}
-      <p className="text-[10px] text-gray-500 mt-2">
+      <p className="text-[10px] text-fg-muted mt-2">
         Las barras verticales muestran el intervalo de confianza (percentiles 5%–95%) · El punto verde marca el mejor precio predicho
         {stationsOmitted > 0 && ` · Mostrando las ${MAX_CHART_STATIONS} estaciones más económicas de ${gasolineras.length}`}
       </p>
 
       {runDate && (
-        <p className="text-xs text-gray-500 mt-2 text-right">
+        <p className="text-xs text-fg-muted mt-2 text-right">
           {t('prediction.runDate')}: {new Date(runDate + 'T00:00:00').toLocaleDateString('es-ES')}
         </p>
       )}
