@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { compress } from "hono/compress";
 import { logger } from "hono/logger";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { setupOpenApiModule } from "./modules/openapi.js";
@@ -11,6 +12,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { isPublicGasRequest, isSafeProxyPath, sanitizeForLog } from "./modules/requestSafety.js";
 import { upstreamFailure } from "./modules/upstreamErrors.js";
 import { registerGasolinerasListRoute } from "./modules/gasolinerasList.js";
+import { forwardUpstreamJson, publicCacheControl, gasolinerasCacheControl } from "./modules/upstreamResponse.js";
+import { rateLimitMiddleware } from "./modules/rateLimit.js";
 
 // ========================================
 // 🔧 CONFIGURACIÓN
@@ -83,9 +86,7 @@ const OPENAPI_TIMEOUT_MS = Number(process.env.OPENAPI_TIMEOUT_MS || 12000);
 const OPENAPI_RETRY_MS = Number(process.env.OPENAPI_RETRY_MS || 10000);
 const OPENAPI_REFRESH_MS = Number(process.env.OPENAPI_REFRESH_MS || 300000);
 const HEALTH_TIMEOUT_MS = Number(process.env.HEALTH_TIMEOUT_MS || 12000);
-const GASOLINERAS_AUTO_ENSURE_FRESH_ENABLED = (process.env.GASOLINERAS_AUTO_ENSURE_FRESH_ENABLED || "true").toLowerCase() === "true";
-const GASOLINERAS_AUTO_ENSURE_INTERVAL_MINUTES = Number(process.env.GASOLINERAS_AUTO_ENSURE_INTERVAL_MINUTES || 60);
-const GASOLINERAS_STARTUP_ENSURE_FRESH = (process.env.GASOLINERAS_STARTUP_ENSURE_FRESH || "true").toLowerCase() === "true";
+const RATE_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE || 300);
 const VOICE_WS_PROXY_PATH = "/api/voice/ws";
 const VOICE_WS_UPSTREAM_PATH = "/ws/voice";
 const VOICE_WS_CONNECT_TIMEOUT_MS = Number(process.env.VOICE_WS_CONNECT_TIMEOUT_MS || 20000);
@@ -127,9 +128,13 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 // 🔐 Secret compartido para comunicación interna entre servicios
 const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET;
 if (!INTERNAL_API_SECRET) {
-  console.warn("⚠️  WARNING: INTERNAL_API_SECRET no configurado. Usando valor por defecto (inseguro en producción)");
+  console.warn("⚠️  WARNING: INTERNAL_API_SECRET no configurado. Las llamadas internas que lo necesitan fallarán (cerrado por defecto).");
 }
-const INTERNAL_SECRET = INTERNAL_API_SECRET || "dev-internal-secret-change-in-production";
+
+// Solo se envía el secreto configurado; sin él no se inventa ninguno.
+function internalSecretHeaders() {
+  return INTERNAL_API_SECRET ? { "X-Internal-Secret": INTERNAL_API_SECRET } : {};
+}
 
 if (IS_PRODUCTION && !HAS_EXPLICIT_VOICE_SERVICE_URL) {
   console.warn("⚠️  WARNING: VOICE_ASSISTANT_SERVICE_URL no configurado en producción; el bridge WS /api/voice/ws puede fallar en Cloud Run.");
@@ -379,6 +384,19 @@ app.use("*", async (c, next) => {
   await next();
 });
 
+// Compresión: text/event-stream queda fuera por su filtro de tipos; el upgrade WS no pasa por Hono.
+app.use("*", compress());
+
+// Callers internos (voice-assistant) con el secreto válido no cuentan para el límite por IP.
+app.use(
+  "*",
+  rateLimitMiddleware({
+    limit: RATE_LIMIT_PER_MINUTE,
+    windowMs: 60_000,
+    isTrusted: (c) => Boolean(INTERNAL_API_SECRET) && c.req.header("X-Internal-Secret") === INTERNAL_API_SECRET,
+  })
+);
+
 app.get("/", (c) => {
   const requestUrl = new URL(c.req.url);
   const baseUrl = GATEWAY_PUBLIC_URL || requestUrl.origin;
@@ -505,7 +523,7 @@ app.post("/api/auth/google/verify", async (c) => {
       method: "POST",
       headers: { 
         "Content-Type": "application/json",
-        "X-Internal-Secret": INTERNAL_SECRET
+        ...internalSecretHeaders(),
       },
       body: JSON.stringify({
         google_id: googleUser.sub,
@@ -636,7 +654,7 @@ app.all("/api/gasolineras/*", async (c) => {
 
     // En llamadas internas sensibles, reenviar siempre el secreto interno del gateway.
     if (isInternalMaintenanceCall) {
-      headers['X-Internal-Secret'] = INTERNAL_SECRET;
+      Object.assign(headers, internalSecretHeaders());
     }
 
     const options = {
@@ -649,15 +667,10 @@ app.all("/api/gasolineras/*", async (c) => {
     }
 
     const response = await fetchWithCloudRunAuth(url, options);
-    const contentType = response.headers.get("content-type");
-
-    if (contentType?.includes("application/json")) {
-      const data = await response.json();
-      return c.json(data, response.status);
-    }
-
-    const text = await response.text();
-    return c.text(text, response.status);
+    return forwardUpstreamJson(c, response, {
+      invalidMessage: "Respuesta no válida del servicio de gasolineras",
+      cacheControl: publicCacheControl(c, gasolinerasCacheControl(gasPath)),
+    });
   } catch (error) {
     return upstreamFailure(c, error, "Error al comunicarse con el servicio de gasolineras");
   }
@@ -739,13 +752,9 @@ async function proxyPrediction(c) {
     }
 
     const response = await fetchWithCloudRunAuth(url, options);
-    const contentType = response.headers.get("content-type");
-
-    if (contentType?.includes("application/json")) {
-      const data = await response.json();
-      return c.json(data, response.status);
-    }
-    return c.text(await response.text(), response.status);
+    return forwardUpstreamJson(c, response, {
+      invalidMessage: "Respuesta no válida del servicio de predicción",
+    });
   } catch (error) {
     return upstreamFailure(c, error, "Error al comunicarse con el servicio de predicción");
   }
@@ -862,44 +871,6 @@ app.onError((err, c) => {
   console.error("Error global:", err);
   return c.json({ error: "Error interno del servidor" }, 500);
 });
-
-async function ensureGasolinerasFresh(reason = "scheduler") {
-  try {
-    if (!GASOLINERAS_SERVICE) {
-      return;
-    }
-    const response = await fetchWithCloudRunAuth(`${GASOLINERAS_SERVICE}/gasolineras/daily-sync-export`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Internal-Secret": INTERNAL_SECRET,
-      },
-    });
-    const payload = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      console.warn(`⚠️ daily-sync-export falló (${reason}) status=${response.status}`);
-      return;
-    }
-
-    const sync = payload?.sync || {};
-    const exportInfo = payload?.export || {};
-
-    if (payload.synced) {
-      console.log(`✅ daily-sync-export ejecutó sincronización (${reason}):`, {
-        total: sync.total,
-        fecha_snapshot: sync.fecha_snapshot,
-        parquet_uri: exportInfo.gcs_uri,
-      });
-    } else {
-      console.log(`ℹ️ daily-sync-export no sincroniza (${reason}): snapshot vigente`, {
-        parquet_uri: exportInfo.gcs_uri,
-      });
-    }
-  } catch (error) {
-    console.warn(`⚠️ Error ejecutando daily-sync-export (${reason}):`, error.message);
-  }
-}
 
 // ========================================
 // 🚀 INICIAR SERVIDOR
@@ -1038,19 +1009,6 @@ server.on("upgrade", (req, socket, head) => {
     socket.destroy();
   }
 });
-
-if (GASOLINERAS_AUTO_ENSURE_FRESH_ENABLED) {
-  if (GASOLINERAS_STARTUP_ENSURE_FRESH) {
-    setTimeout(() => {
-      ensureGasolinerasFresh("startup").catch((error) => console.error("[ensure-fresh] startup", error?.message));
-    }, 4000);
-  }
-
-  const intervalMs = Math.max(5, GASOLINERAS_AUTO_ENSURE_INTERVAL_MINUTES) * 60 * 1000;
-  setInterval(() => {
-    ensureGasolinerasFresh("interval").catch((error) => console.error("[ensure-fresh] interval", error?.message));
-  }, intervalMs);
-}
 
 const startupBaseUrl = GATEWAY_PUBLIC_URL || `http://localhost:${PORT}`;
 

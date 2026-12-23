@@ -133,11 +133,11 @@ El endpoint `/health` verifica el estado del gateway y la conectividad con los m
   "services": {
     "usuarios": {
       "status": "UP",
-      "url": "http://usuarios:3001"
+      "healthPath": "/health"
     },
     "gasolineras": {
       "status": "UP",
-      "url": "http://gasolineras:8000"
+      "healthPath": "/health"
     }
   }
 }

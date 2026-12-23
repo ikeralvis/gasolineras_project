@@ -13,7 +13,6 @@ async function probeServiceHealth(serviceConfig, healthTimeoutMs) {
       if (healthRes.ok) {
         return {
           status: "UP",
-          url: serviceConfig.url,
           healthPath,
         };
       }
@@ -23,13 +22,11 @@ async function probeServiceHealth(serviceConfig, healthTimeoutMs) {
 
     return {
       status: "DOWN",
-      url: serviceConfig.url,
       error: lastError,
     };
   } catch (error) {
     return {
       status: "DOWN",
-      url: serviceConfig.url,
       error: "Health probe failed",
     };
   }
@@ -38,7 +35,6 @@ async function probeServiceHealth(serviceConfig, healthTimeoutMs) {
 function serviceWithoutUrlStatus(serviceConfig) {
   return {
     status: serviceConfig.optional ? "NOT_CONFIGURED" : "DOWN",
-    url: null,
   };
 }
 
