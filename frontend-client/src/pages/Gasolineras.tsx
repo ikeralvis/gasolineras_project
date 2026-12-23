@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useSharedFilters } from "../hooks/useSharedFilters";
+import { brandQuery, parsePriceParam, readSavedFuel, FUEL_STORAGE_KEY } from "../lib/filterParams";
 import { useTranslation } from 'react-i18next';
 import DataFreshness from '../components/DataFreshness';
 import StationList from "../components/StationList";
 import StationListCard from "../components/StationListCard";
 import type { StationCardData } from "../components/map/StationCard";
-import { getGasolinerasCercaOrdenadas, getGasolinerasTodas, type ServerSort } from "../api/nearby";
+import { getGasolinerasCercaOrdenadas, getGasolinerasTodas, getLocalidades, type ServerSort } from "../api/nearby";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocationContext } from "../contexts/LocationContext";
 import { BRANDS, getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
-import { computeTiers, FUELS, getFuel, parsePrice, tierOf, type FuelId } from "../lib/stations";
+import { computeTiers, getFuel, parsePrice, tierOf, type FuelId } from "../lib/stations";
 
-const MARCAS_POPULARES = BRANDS.map(b => ({ nombre: b.label, color: b.color }));
-const FUEL_IDS = FUELS.map(f => f.id);
 
 const GASOLINERAS_CACHE_KEY = "gasolineras:list:v2";
 const CACHE_MAX_AGE_MS = 8 * 60 * 1000;
@@ -64,19 +64,15 @@ const fuelFromPreference = (pref?: string | null): FuelId | null => {
     return null;
 };
 
-/** Estado de la pantalla en la URL. Lo que no se pasa usa el valor por defecto; lo inválido se ignora. */
-function readParams(sp: URLSearchParams, prefFuel: FuelId) {
-    const fuelParam = sp.get("fuel");
+/** Parámetros propios de la lista. Lo inválido se ignora. */
+function readParams(sp: URLSearchParams) {
     const kmRaw = sp.get("km");
     const km = kmRaw !== null && /^\d+$/.test(kmRaw) ? Number(kmRaw) : NaN;
-    const brandNames = MARCAS_POPULARES.map(m => m.nombre);
     return {
-        fuel: (FUEL_IDS as string[]).includes(fuelParam ?? "") ? (fuelParam as FuelId) : prefFuel,
         sort: (sp.get("sort") === "distance" ? "distance" : "price") as "distance" | "price",
         km: Number.isInteger(km) && km >= KM_MIN && km <= KM_MAX ? km : KM_DEFAULT,
-        brands: (sp.get("brand") ?? "").split(",").filter(b => brandNames.includes(b)),
-        provincia: sp.get("provincia")?.trim() ?? "",
-        municipio: sp.get("municipio")?.trim() ?? "",
+        provincia: sp.get("provincia") ?? "",
+        municipio: sp.get("municipio") ?? "",
     };
 }
 
@@ -87,23 +83,12 @@ export default function Gasolineras() {
     const { user, isAuthenticated } = useAuth();
     const { location: ctxLocation } = useLocationContext();
     const { marcas: marcasFavoritas, esMarcaFavorita, getSocio } = useBrandPreferences();
-    const [searchParams, setSearchParams] = useSearchParams();
-
+    const shared = useSharedFilters();
+    const { searchParams, setParams: updateParams, brands, maxText: precioMax } = shared;
     const prefFuel = fuelFromPreference(user?.combustible_favorito) ?? "g95";
-    const params = useMemo(() => readParams(searchParams, prefFuel), [searchParams, prefFuel]);
-    const { fuel, sort, km, brands, provincia, municipio } = params;
+    const fuel = shared.fuel ?? (localStorage.getItem(FUEL_STORAGE_KEY) ? readSavedFuel() : prefFuel);
+    const { sort, km, provincia, municipio } = useMemo(() => readParams(searchParams), [searchParams]);
     const fuelDef = getFuel(fuel);
-
-    // Escribe en la URL con replace; null borra el parámetro (valor por defecto).
-    const updateParams = useCallback((patch: Record<string, string | null>) => {
-        setSearchParams(prev => {
-            const next = new URLSearchParams(prev);
-            for (const [k, v] of Object.entries(patch)) {
-                if (v === null || v === "") next.delete(k); else next.set(k, v);
-            }
-            return next;
-        }, { replace: true });
-    }, [setSearchParams]);
 
     // Ubicación: la del contexto si existe; si no, una petición de geolocalización al entrar.
     const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(ctxLocation ?? null);
@@ -133,12 +118,26 @@ export default function Gasolineras() {
         );
     };
 
-    // El slider de km dispara muchas veces; la petición espera a que se pare.
-    const [kmQ, setKmQ] = useState(km);
+    const [nombre, setNombre] = useState("");
+    const filtrosServidor = {
+        provincia: provincia.trim(),
+        municipio: municipio.trim(),
+        nombre: nombre.trim(),
+        marcas: brandQuery(brands, marcasFavoritas.map((m) => m.marca)),
+        precioMax: parsePriceParam(precioMax),
+    };
+    // El radio y los textos cambian muchas veces seguidas; la petición espera a que se paren.
+    const consulta = JSON.stringify({ km, ...filtrosServidor });
+    const [consultaQ, setConsultaQ] = useState(consulta);
     useEffect(() => {
-        const timer = setTimeout(() => setKmQ(km), 300);
+        const timer = setTimeout(() => setConsultaQ(consulta), 300);
         return () => clearTimeout(timer);
-    }, [km]);
+    }, [consulta]);
+
+    const [localidades, setLocalidades] = useState<Record<string, string[]>>({});
+    useEffect(() => {
+        getLocalidades().then(setLocalidades).catch(() => setLocalidades({}));
+    }, []);
 
     const [stations, setStations] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -148,7 +147,7 @@ export default function Gasolineras() {
     const serverSort: ServerSort | null = nearby ? sort : null;
     useEffect(() => {
         if (locStatus === "pending") return;
-        const key = nearby ? `cerca:${lat}:${lon}:${kmQ}:${serverFuel}:${serverSort}` : "todas";
+        const key = nearby ? `cerca:${lat}:${lon}:${consultaQ}:${serverFuel}:${serverSort}` : "todas";
         try {
             const raw = sessionStorage.getItem(GASOLINERAS_CACHE_KEY);
             const cached = raw ? JSON.parse(raw) as { ts: number; key: string; data: any[] } : null;
@@ -162,7 +161,7 @@ export default function Gasolineras() {
 
         const ctrl = new AbortController();
         const req = nearby && lat !== null && lon !== null && serverFuel && serverSort
-            ? getGasolinerasCercaOrdenadas({ lat, lon, km: kmQ, fuel: serverFuel, sort: serverSort, signal: ctrl.signal })
+            ? getGasolinerasCercaOrdenadas({ lat, lon, ...JSON.parse(consultaQ), fuel: serverFuel, sort: serverSort, signal: ctrl.signal })
             : getGasolinerasTodas(ctrl.signal);
         req.then((list) => {
             if (ctrl.signal.aborted) return;
@@ -175,11 +174,8 @@ export default function Gasolineras() {
             if (!ctrl.signal.aborted) setLoading(false);
         });
         return () => ctrl.abort();
-    }, [locStatus, nearby, lat, lon, kmQ, serverFuel, serverSort]);
+    }, [locStatus, nearby, lat, lon, consultaQ, serverFuel, serverSort]);
 
-    // Filtros de texto y precio: siguen en cliente, sobre lo que devuelve la petición.
-    const [nombre, setNombre] = useState("");
-    const [precioMax, setPrecioMax] = useState("");
     const [soloConPrecio, setSoloConPrecio] = useState(true);
     const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
     const [showProvinciaDropdown, setShowProvinciaDropdown] = useState(false);
@@ -204,31 +200,31 @@ export default function Gasolineras() {
         return calcDistanceKm(lat, lon, sLat, sLon);
     }, [lat, lon]);
 
-    const provinciasUnicas = [...new Set(stations.map(g => asText(g.Provincia)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const provinciasUnicas = Object.keys(localidades);
     const municipiosUnicas = [...new Set(
-        stations
-            .filter(g => !provincia || asText(g.Provincia).toLowerCase().includes(provincia.toLowerCase()))
-            .map(g => asText(g.Municipio))
-            .filter(Boolean)
+        provinciasUnicas
+            .filter(p => !provincia || p.toLowerCase().includes(provincia.toLowerCase()))
+            .flatMap(p => localidades[p])
     )].sort((a, b) => a.localeCompare(b));
 
-    // Sin ubicación el listado es completo, así que se ordena por precio aquí; con ubicación manda el servidor.
+    // Con ubicación filtra y ordena el servidor. Sin ella el listado es completo y se hace aquí.
     const filtered = useMemo(() => {
         let r = stations;
-        if (provincia) r = r.filter(g => asText(g.Provincia).toLowerCase().includes(provincia.toLowerCase()));
-        if (municipio) r = r.filter(g => asText(g.Municipio).toLowerCase().includes(municipio.toLowerCase()));
-        if (nombre.trim()) r = r.filter(g => asText(g["Rótulo"] ?? g.Rotulo).toLowerCase().includes(nombre.toLowerCase()));
-        if (brands.length > 0) r = r.filter(g => brands.some(m => asText(g["Rótulo"] ?? g.Rotulo).toLowerCase().includes(m.toLowerCase())));
-        if (precioMax.trim()) {
-            const maxP = Number.parseFloat(precioMax);
-            if (!Number.isNaN(maxP)) r = r.filter(g => { const p = parsePrice(g[fuelDef.field]); return p !== null && p <= maxP; });
+        if (!nearby) {
+            const { marcas, precioMax: maxP } = JSON.parse(consultaQ) as { marcas: string; precioMax: number | null };
+            const keywords = marcas ? marcas.split(",") : [];
+            if (provincia) r = r.filter(g => asText(g.Provincia).toLowerCase().includes(provincia.toLowerCase()));
+            if (municipio) r = r.filter(g => asText(g.Municipio).toLowerCase().includes(municipio.toLowerCase()));
+            if (nombre.trim()) r = r.filter(g => asText(g["Rótulo"] ?? g.Rotulo).toLowerCase().includes(nombre.toLowerCase()));
+            if (keywords.length > 0) r = r.filter(g => keywords.some(k => asText(g["Rótulo"] ?? g.Rotulo).toLowerCase().includes(k)));
+            if (maxP !== null) r = r.filter(g => { const p = parsePrice(g[fuelDef.field]); return p !== null && p <= maxP; });
         }
         if (soloConPrecio) r = r.filter(g => parsePrice(g[fuelDef.field]) !== null);
         if (!nearby) {
             r = [...r].sort((a, b) => (parsePrice(a[fuelDef.field]) ?? Infinity) - (parsePrice(b[fuelDef.field]) ?? Infinity));
         }
         return r;
-    }, [stations, provincia, municipio, nombre, brands, precioMax, soloConPrecio, fuelDef.field, nearby]);
+    }, [stations, provincia, municipio, nombre, consultaQ, soloConPrecio, fuelDef.field, nearby]);
 
     const effectiveSort: "distance" | "price" = nearby ? sort : "price";
 
@@ -268,14 +264,15 @@ export default function Gasolineras() {
     }, [filtered, fuelDef.field, getDistanceKm, isAuthenticated, marcasFavoritas, esMarcaFavorita, getSocio]);
 
     const limpiarFiltros = () => {
-        updateParams({ provincia: null, municipio: null, brand: null, km: null });
-        setNombre(""); setPrecioMax(""); setSoloConPrecio(true);
+        updateParams({ provincia: null, municipio: null, brand: null, max: null, km: null });
+        setNombre(""); setSoloConPrecio(true);
         setUsarCercania(false);
     };
 
     const toggleMarca = (marca: string) => {
-        const next = brands.includes(marca) ? brands.filter(m => m !== marca) : [...brands, marca];
-        updateParams({ brand: next.length > 0 ? next.join(",") : null });
+        const current = brands[0] === "mine" ? [] : brands;
+        const next = current.includes(marca) ? current.filter(m => m !== marca) : [...current, marca];
+        updateParams({ brand: next.join(",") });
     };
 
     const setKm = (value: number) => {
@@ -614,7 +611,7 @@ export default function Gasolineras() {
                                         type="text"
                                         placeholder={t('gasStations.provincePlaceholder')}
                                         value={provincia}
-                                        onChange={(e) => { updateParams({ provincia: e.target.value.trim() || null }); setShowProvinciaDropdown(true); }}
+                                        onChange={(e) => { updateParams({ provincia: e.target.value }); setShowProvinciaDropdown(true); }}
                                         onFocus={() => setShowProvinciaDropdown(true)}
                                         onClick={(e) => e.stopPropagation()}
                                         className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
@@ -640,7 +637,7 @@ export default function Gasolineras() {
                                         type="text"
                                         placeholder={t('gasStations.municipalityPlaceholder')}
                                         value={municipio}
-                                        onChange={(e) => { updateParams({ municipio: e.target.value.trim() || null }); setShowMunicipioDropdown(true); }}
+                                        onChange={(e) => { updateParams({ municipio: e.target.value }); setShowMunicipioDropdown(true); }}
                                         onFocus={() => setShowMunicipioDropdown(true)}
                                         onClick={(e) => e.stopPropagation()}
                                         className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
@@ -679,11 +676,11 @@ export default function Gasolineras() {
                                     </label>
                                     <input
                                         id="precioMax"
-                                        type="number"
-                                        step="0.01"
+                                        type="text"
+                                        inputMode="decimal"
                                         placeholder={t('gasStations.maxPricePlaceholder')}
                                         value={precioMax}
-                                        onChange={(e) => setPrecioMax(e.target.value)}
+                                        onChange={(e) => updateParams({ max: e.target.value })}
                                         className="w-full border border-tg-l-c8caee focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 rounded-xl px-4 py-2.5 outline-none transition"
                                     />
                                 </div>
@@ -698,13 +695,13 @@ export default function Gasolineras() {
                                     {t('gasStations.filterByBrand')}
                                 </p>
                                 <div className="flex flex-wrap gap-2">
-                                    {MARCAS_POPULARES.map((marca) => {
-                                        const selected = brands.includes(marca.nombre);
+                                    {BRANDS.map((marca) => {
+                                        const selected = brands.includes(marca.id);
                                         return (
                                             <button
-                                                key={marca.nombre}
+                                                key={marca.id}
                                                 type="button"
-                                                onClick={() => toggleMarca(marca.nombre)}
+                                                onClick={() => toggleMarca(marca.id)}
                                                 aria-pressed={selected}
                                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-(--tg-ease) ${
                                                     selected
@@ -716,7 +713,7 @@ export default function Gasolineras() {
                                                     className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/10"
                                                     style={{ background: selected ? 'rgba(255,255,255,0.6)' : marca.color }}
                                                 />
-                                                {marca.nombre}
+                                                {marca.label}
                                             </button>
                                         );
                                     })}

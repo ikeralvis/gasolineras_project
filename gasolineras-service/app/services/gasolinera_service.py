@@ -34,7 +34,7 @@ SNAPSHOT_STALE_HOURS = 30
 
 
 class GasolineraService:
-    _TEXT_FILTER_RE = re.compile(r"^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñÇç'\-\.\s]+$")
+    _TEXT_FILTER_RE = re.compile(r"^[A-Za-z0-9ÁÉÍÓÚÜÑÀÈÒÏáéíóúüñàèòïÇç'·/(),\-\.\s]+$")
 
     def __init__(
         self,

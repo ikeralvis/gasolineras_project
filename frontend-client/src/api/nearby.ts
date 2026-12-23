@@ -11,6 +11,12 @@ export interface NearbyQuery {
   fuel: FuelId;
   sort: ServerSort;
   signal?: AbortSignal;
+  /** Se filtran en el servidor, antes de ordenar y recortar. Vacíos = sin filtro. */
+  provincia?: string;
+  municipio?: string;
+  nombre?: string;
+  marcas?: string;
+  precioMax?: number | null;
 }
 
 const ORDEN: Record<ServerSort, string> = { distance: "distancia", price: "precio" };
@@ -25,6 +31,8 @@ export async function getGasolinerasCercaOrdenadas(q: NearbyQuery): Promise<any[
     orden: ORDEN[q.sort],
     fuel: q.fuel,
   });
+  const filtros = { provincia: q.provincia, municipio: q.municipio, nombre: q.nombre, marcas: q.marcas, precio_max: q.precioMax };
+  for (const [key, value] of Object.entries(filtros)) if (value) params.set(key, String(value));
   const res = await apiFetch(`${API_BASE_URL}/api/gasolineras/cerca?${params}`, { signal: q.signal });
   if (!res.ok) throw new Error(`Gasolineras cerca: HTTP ${res.status}`);
   const data = await res.json();
@@ -38,4 +46,11 @@ export async function getGasolinerasTodas(signal?: AbortSignal): Promise<any[]> 
   if (!res.ok) throw new Error(`Gasolineras: HTTP ${res.status}`);
   const data = await res.json();
   return Array.isArray(data.gasolineras) ? data.gasolineras.map((g: any) => normalizeStationKeys(g)) : [];
+}
+
+/** Provincias y municipios con gasolineras, para sugerir en los filtros. */
+export async function getLocalidades(): Promise<Record<string, string[]>> {
+  const res = await apiFetch(`${API_BASE_URL}/api/gasolineras/localidades`);
+  if (!res.ok) throw new Error(`Localidades: HTTP ${res.status}`);
+  return (await res.json()).provincias ?? {};
 }

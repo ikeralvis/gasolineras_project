@@ -12,6 +12,8 @@ export interface GasolinerasBoundingBox {
   zoom: number;
   /** g95 | g98 | diesel | dieselPlus: el precio de clusters y pines depende de él. */
   fuel: string;
+  marcas?: string;
+  precio_max?: number;
 }
 
 export interface GasClusterMarker {
@@ -104,7 +106,8 @@ export async function getGasolinerasCerca(lat: number, lon: number, km: number):
 export async function fetchGasMarkers(viewport: GasolinerasBoundingBox): Promise<GasMarker[]> {
   try {
     const markers = await requestGasMarkers(viewport);
-    if (markers.length > 0) saveMarkers(markers);
+    // Solo la búsqueda sin filtros sirve como respaldo sin conexión.
+    if (markers.length > 0 && !viewport.marcas && !viewport.precio_max) saveMarkers(markers);
     return markers;
   } catch (error) {
     const saved = navigator.onLine === false ? readSavedMarkers<GasMarker>() : null;
