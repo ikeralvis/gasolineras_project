@@ -92,4 +92,18 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(fetchGasMarkers).toHaveBeenCalledTimes(3);
   });
+
+  it("no toca el zoom mientras el mapa aún no ha llegado a tu ubicación", async () => {
+    vi.mocked(localStorage.getItem).mockImplementation((key) => (key === "gas_last_location" ? "[43.262,-2.935]" : null));
+    hoisted.zoom = 5;
+    const setZoom = vi.fn();
+    hoisted.fakeMap.setZoom = setZoom;
+    vi.mocked(fetchGasMarkers).mockResolvedValueOnce([cluster]);
+
+    render(<MapaGasolineras />);
+
+    await waitFor(() => expect(screen.getAllByTestId("marker").length).toBeGreaterThanOrEqual(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(setZoom).not.toHaveBeenCalled();
+  });
 });

@@ -20,7 +20,7 @@ const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import {
   DEFAULT_FUEL, FUELS, brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
-  stationRotulo, tierOf, usesClusterMarkers, zoomForStationCount, type FuelId,
+  stationRotulo, tierOf, usesClusterMarkers, zoomForStationCount, STATION_MIN_ZOOM, type FuelId,
 } from "../lib/stations";
 
 const TILE_URL =
@@ -186,6 +186,8 @@ function AdaptiveZoom({
   useEffect(() => {
     // Hasta que no ha vuelto la primera respuesta, "0 gasolineras" significa "aún no lo sé".
     if (!armed || loading || loads === 0) return;
+    // En pleno vuelo desde la vista de España no se toca el zoom: setZoom cortaría el vuelo a medias.
+    if (map.getZoom() < STATION_MIN_ZOOM) return;
     const next = zoomForStationCount(map.getZoom(), stationCount);
     if (next !== map.getZoom() && steps.current < 3) {
       steps.current += 1;
