@@ -36,7 +36,7 @@ export default function DataFreshness({ className = '' }: { className?: string }
   const date = formatCaptureDate(status.last_sync_at, i18n.language);
   return (
     <p
-      className={`text-xs ${status.is_stale ? 'text-amber-700' : 'text-gray-500'} ${className}`}
+      className={`text-xs ${status.is_stale ? 'text-amber-700' : 'text-fg-muted'} ${className}`}
       role={status.is_stale ? 'status' : undefined}
     >
       {t(status.is_stale ? 'dataFreshness.stale' : 'dataFreshness.updated', { date })}

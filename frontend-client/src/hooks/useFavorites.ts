@@ -7,11 +7,18 @@ interface Favorito {
   created_at: string;
 }
 
+export const GUEST_FAVORITES_KEY = 'tankgo.favorites';
+export const GUEST_FAVORITES_MAX = 50;
+
 const FAVORITES_CACHE_TTL_MS = 60 * 1000;
+const VALID_ID = /^[\w-]{1,20}$/;
 
 let sharedFavoritos: string[] | null = null;
 let sharedUpdatedAt = 0;
 let sharedRequest: Promise<string[]> | null = null;
+let migrationRequest: Promise<void> | null = null;
+// Copia en memoria por si el navegador no deja escribir en localStorage (modo privado, cuota).
+let guestMemory: string[] | null = null;
 const sharedListeners = new Set<(ids: string[]) => void>();
 
 function arraysEqual(a: string[], b: string[]): boolean {
@@ -34,6 +41,68 @@ function setSharedFavoritos(ids: string[]) {
   sharedFavoritos = unique;
   sharedUpdatedAt = Date.now();
   notifyShared(unique);
+}
+
+/** Favoritas sin cuenta: lista de ids en localStorage. Datos corruptos se ignoran. */
+function readGuestFavorites(): string[] {
+  let raw: string | null | undefined = null;
+  try {
+    raw = localStorage.getItem(GUEST_FAVORITES_KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw) {
+    try {
+      const data: unknown = JSON.parse(raw);
+      if (Array.isArray(data)) {
+        const ids = data.filter((id): id is string => typeof id === 'string' && VALID_ID.test(id));
+        return [...new Set(ids)].slice(0, GUEST_FAVORITES_MAX);
+      }
+    } catch {
+      // JSON corrupto: se usa la copia en memoria
+    }
+  }
+  return guestMemory ?? [];
+}
+
+function writeGuestFavorites(ids: string[]): string[] {
+  const list = [...new Set(ids)].slice(0, GUEST_FAVORITES_MAX);
+  try {
+    localStorage.setItem(GUEST_FAVORITES_KEY, JSON.stringify(list));
+    guestMemory = null;
+  } catch {
+    // modo privado o cuota llena: la lista sigue viva en memoria durante la sesión
+    guestMemory = list;
+  }
+  return list;
+}
+
+function setGuestFavorites(ids: string[]) {
+  const list = writeGuestFavorites(ids);
+  notifyShared(list);
+}
+
+/** Al iniciar sesión sube las favoritas locales; solo borra las que el servidor ha guardado. */
+async function migrateGuestFavorites(serverIds: string[]): Promise<void> {
+  const local = readGuestFavorites();
+  const migrated = local.filter((id) => serverIds.includes(id));
+
+  for (const id of local) {
+    if (serverIds.includes(id)) continue;
+    try {
+      const response = await apiFetch('/api/usuarios/favoritos', {
+        method: 'POST',
+        body: JSON.stringify({ ideess: id }),
+      });
+      if (response.ok) migrated.push(id);
+    } catch {
+      // sin red: queda en local para el siguiente intento
+    }
+  }
+
+  if (migrated.length === 0) return;
+  writeGuestFavorites(local.filter((id) => !migrated.includes(id)));
+  setSharedFavoritos([...serverIds, ...migrated]);
 }
 
 async function fetchSharedFavoritos(forceRefresh = false): Promise<string[]> {
@@ -72,12 +141,12 @@ export function useFavorites() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Cargar favoritos al montar o cuando cambie el estado de autenticación
+  // Sin sesión: lista local del dispositivo. Con sesión: lista del servidor (y migración de la local).
   const cargarFavoritos = useCallback(async (forceRefresh = false) => {
     if (!isAuthenticated) {
       sharedFavoritos = null;
       sharedUpdatedAt = 0;
-      setFavoritos([]);
+      setFavoritos(readGuestFavorites());
       return;
     }
 
@@ -85,7 +154,14 @@ export function useFavorites() {
     setError(null);
 
     try {
-      const ids = await fetchSharedFavoritos(forceRefresh);
+      let ids = await fetchSharedFavoritos(forceRefresh);
+      if (readGuestFavorites().length > 0) {
+        migrationRequest ??= migrateGuestFavorites(ids).finally(() => {
+          migrationRequest = null;
+        });
+        await migrationRequest;
+        ids = sharedFavoritos ?? ids;
+      }
       setFavoritos((prev) => (arraysEqual(prev, ids) ? prev : ids));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al cargar favoritos';
@@ -111,14 +187,10 @@ export function useFavorites() {
     };
   }, []);
 
-  // Cargar favoritos al montar
+  // Cargar favoritos al montar o cuando cambie el estado de autenticación
   useEffect(() => {
-    if (isAuthenticated) {
-      void cargarFavoritos(false);
-      return;
-    }
-    setFavoritos([]);
-  }, [cargarFavoritos, isAuthenticated]);
+    void cargarFavoritos(false);
+  }, [cargarFavoritos]);
 
   // Verificar si una gasolinera es favorita
   const esFavorito = useCallback((ideess: string): boolean => {
@@ -127,11 +199,16 @@ export function useFavorites() {
 
   // Añadir favorito
   const agregarFavorito = async (ideess: string) => {
-    if (!isAuthenticated) {
-      throw new Error('Debes iniciar sesión para agregar favoritos');
+    if (esFavorito(ideess)) {
+      return true;
     }
 
-    if (esFavorito(ideess)) {
+    if (!isAuthenticated) {
+      const current = readGuestFavorites();
+      if (current.length >= GUEST_FAVORITES_MAX) {
+        throw new Error(`Sin cuenta puedes guardar hasta ${GUEST_FAVORITES_MAX} favoritos`);
+      }
+      setGuestFavorites([...current, ideess]);
       return true;
     }
 
@@ -163,7 +240,8 @@ export function useFavorites() {
   // Eliminar favorito
   const eliminarFavorito = async (ideess: string) => {
     if (!isAuthenticated) {
-      throw new Error('Debes iniciar sesión');
+      setGuestFavorites(readGuestFavorites().filter((id) => id !== ideess));
+      return true;
     }
 
     setError(null);

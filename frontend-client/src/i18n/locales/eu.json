@@ -22,7 +22,15 @@
     "total": "Guztira",
     "showPassword": "Erakutsi pasahitza",
     "hidePassword": "Ezkutatu pasahitza",
-    "or": "edo"
+    "or": "edo",
+    "offline": "Konexiorik gabe",
+    "offlineSince": "Konexiorik gabe. Gordetako prezioak: {{when}}"
+  },
+  "theme": {
+    "label": "Gaia",
+    "system": "Automatikoa",
+    "light": "Argia",
+    "dark": "Iluna"
   },
   "nav": {
     "home": "Hasiera",
@@ -156,7 +164,11 @@
     "exploreStations": "Gasolindegiak Arakatu",
     "averagePrice95": "Batez Besteko Prezioa G95",
     "averagePriceDiesel": "Batez Besteko Prezioa Gasolioa",
-    "totalFavorites": "Gogoko Guztira"
+    "totalFavorites": "Gogoko Guztira",
+    "changeDown": "▼ {{value}} zent atzotik",
+    "changeUp": "▲ {{value}} zent atzotik",
+    "guestNotice": "Konturik gabe, zure gogokoak gailu honetan bakarrik gordetzen dira.",
+    "guestLogin": "Hasi saioa"
   },
   "profile": {
     "title": "Nire Profila",
@@ -211,7 +223,81 @@
     "isMember": "Bazkidea naiz / deskontua dut",
     "noBrandSelected": "Ukitu marka bat zure bilaketetan nabarmentzeko.",
     "discountCents": "Deskontua (zent/L)",
-    "cashbackPct": "Saldoa (%)"
+    "cashbackPct": "Saldoa (%)",
+    "tabs": {
+      "summary": "Laburpena",
+      "refuels": "Erregaketak",
+      "vehicle": "Ibilgailua",
+      "preferences": "Hobespenak",
+      "account": "Kontua"
+    },
+    "sectionsNav": "Profilaren atalak",
+    "dismiss": "Itxi",
+    "loading": "Kargatzen…",
+    "dangerZone": "Arrisku-eremua",
+    "deleteAccountDescription": "Ekintza hau ezin da desegin. Zure datu guztiak, gogokoak, ibilgailua eta erregaketak ezabatuko dira.",
+    "preferencesTitle": "Hobespenak",
+    "preferencesDescription": "Ohiko erregaia eta nabarmendu beharreko markak",
+    "vehicleTitle": "Zure ibilgailua",
+    "vehicleDescription": "Gastua kalkulatzeko modeloa, deposituа eta kontsumoa",
+    "unavailable": "Funtzio hau ez dago oraindik erabilgarri.",
+    "garage": {
+      "saveModel": "Gorde modeloa",
+      "dataTitle": "Deposituа eta kontsumoa",
+      "tank": "Deposituа (litroak)",
+      "consumption": "Batez besteko kontsumoa (L/100 km)",
+      "hint": "Hamartarren koma erabil dezakezu. Ez badakizu, utzi hutsik.",
+      "saveData": "Gorde deposituа eta kontsumoa",
+      "saved": "Ibilgailuaren datuak gorde dira.",
+      "saveError": "Ezin izan dira ibilgailuaren datuak gorde.",
+      "loadError": "Ezin izan dira ibilgailuaren datuak kargatu.",
+      "tankInvalid": "Deposituak 5 eta 200 litro artean egon behar du.",
+      "consumptionInvalid": "Kontsumoak 1 eta 40 L/100 km artean egon behar du."
+    },
+    "spending": {
+      "title": "Gastua",
+      "description": "Hileko gastua, benetako kontsumoa eta eremuarekiko aurrezkia",
+      "thisMonth": "Hilabete honetan",
+      "liters": "Litroak",
+      "avgPrice": "Batez besteko prezioa",
+      "refuels": "Erregaketak",
+      "realConsumption": "Benetako kontsumoa",
+      "consumptionHint": "Bi depositu beteren km behar dira.",
+      "savings": "Eremuarekiko aurrezkia",
+      "savingsHint": "Geltoki baten fitxatik erregaketak erregistratzean agertzen da.",
+      "last6": "Azken 6 hilabeteak",
+      "empty": "Oraindik ez dago erregaketarik. Erregistratu Erregaketak fitxan."
+    },
+    "refuel": {
+      "title": "Erregaketak",
+      "description": "Erregaketa bakoitza erregistratu gastua eta joerak ikusteko.",
+      "add": "Erregaketa erregistratu",
+      "logRefuel": "Erregaketa erregistratu",
+      "date": "Data",
+      "fuel": "Erregaia",
+      "price": "Litroko prezioa (€/L)",
+      "liters": "Litroak",
+      "amount": "Zenbatekoa (€)",
+      "km": "Autoaren km (aukerakoa)",
+      "full": "Depositua beterik",
+      "station": "Geltokia (aukerakoa)",
+      "save": "Gorde erregaketa",
+      "saving": "Gordetzen…",
+      "saved": "Erregaketa gorde da.",
+      "priceInvalid": "Idatzi 0 baino handiagoa den litroko prezioa.",
+      "amountInvalid": "Idatzi litroak edo zenbatekoa.",
+      "kmInvalid": "Km-ak 0 edo handiagoa den zenbaki osoa izan behar dira.",
+      "saveError": "Ezin izan da erregaketa gorde.",
+      "loadError": "Ezin izan dira erregaketak kargatu.",
+      "history": "Historia",
+      "empty": "Oraindik ez duzu erregaketarik erregistratu.",
+      "exportCsv": "Esportatu CSV",
+      "partial": "partziala",
+      "vsZone": "eremuarekiko",
+      "delete": "Ezabatu",
+      "deleteConfirm": "Ezabatu erregaketa hau?",
+      "deleteError": "Ezin izan da erregaketa ezabatu."
+    }
   },
   "auth": {
     "welcomeBack": "Ongi etorri berriro!",
@@ -659,5 +745,13 @@
     "closingText": "Interfaze argia, kontraste ona, ukipen-kontrolak eta mikroelkarrekintza leunak.",
     "goToMap": "Joan mapara",
     "createFree": "Sortu doako kontua"
+  },
+  "comparison": {
+    "title": "Inguruarekin alderatuta",
+    "rank": "{{km}} km-ko eremuan {{position}}.a, {{total}} artean",
+    "tooFew": "{{km}} km-ko eremuan gasolindegi gutxiegi daude alderatzeko",
+    "aboveMedian": "Eremuko medianatik {{cents}} zentimo gora",
+    "belowMedian": "Eremuko medianatik {{cents}} zentimo behera",
+    "atMedian": "Eremuko medianan"
   }
 }

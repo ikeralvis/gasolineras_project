@@ -13,6 +13,7 @@ import { settings } from './config/env.js';
 import { authRoutes } from './routes/auth.js';
 import { favoritesRoutes } from './routes/favorites.js';
 import { brandPreferencesRoutes } from './routes/brandPreferences.js';
+import { garageRoutes } from './routes/garage.js';
 import { healthRoutes } from './routes/health.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { buildInternalAuthHook } from './hooks/internalAuthHook.js';
@@ -20,6 +21,7 @@ import { buildInternalAuthHook } from './hooks/internalAuthHook.js';
 import { UserRepository } from './repositories/userRepository.js';
 import { FavoriteRepository } from './repositories/favoriteRepository.js';
 import { BrandPreferenceRepository } from './repositories/brandPreferenceRepository.js';
+import { GarageRepository } from './repositories/garageRepository.js';
 import { AuthService } from './services/authService.js';
 import { UserService } from './services/userService.js';
 import { FavoriteService } from './services/favoriteService.js';
@@ -66,6 +68,7 @@ function buildContainer(fastify) {
   const brandPreferenceService = new BrandPreferenceService({ brandPreferenceRepository });
 
   return {
+    garageRepository: new GarageRepository(fastify.pg),
     authService,
     userService,
     favoriteService,
@@ -143,6 +146,7 @@ export async function buildServer() {
   fastify.register(authRoutes, { prefix: '/api/usuarios' });
   fastify.register(favoritesRoutes, { prefix: '/api/usuarios' });
   fastify.register(brandPreferencesRoutes, { prefix: '/api/usuarios' });
+  fastify.register(garageRoutes, { prefix: '/api/usuarios' });
 
   fastify.get('/', async () => ({
     service: 'usuarios-service',

@@ -23,6 +23,7 @@ import {
 } from "../api/recomendacion";
 import { reverseGeocode, searchLocations } from "../api/geocoding";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { getVehiculo } from "../api/garage";
 
 type RouteLocation = {
   name: string;
@@ -216,6 +217,12 @@ export default function Rutas() {
   const [showFilters, setShowFilters] = useState(false);
   const [pickMode, setPickMode] = useState<PickMode>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
+  // Depósito del vehículo del perfil; sin dato (o sin sesión) se usa 50 L.
+  const [tanqueLitros, setTanqueLitros] = useState<number | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    getVehiculo().then((v) => setTanqueLitros(v.deposito_litros)).catch(() => setTanqueLitros(null));
+  }, [user]);
   const [routeError, setRouteError] = useState<string | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][]>([]);
   const [routeInfo, setRouteInfo] = useState<{ distanceKm: number; durationMin: number } | null>(null);
@@ -369,7 +376,7 @@ export default function Rutas() {
         top_n: resultLimit,
         peso_precio: 0.6,
         peso_desvio: 0.4,
-        litros_deposito: 50,
+        litros_deposito: tanqueLitros ?? 50,
         evitar_peajes: avoidTolls,
         avoid_tolls: avoidTolls,
       });
@@ -495,7 +502,7 @@ export default function Rutas() {
       {/* ── Tarjeta de búsqueda flotante ── */}
       <div className="absolute top-3 left-3 right-3 z-[1200] md:left-4 md:right-auto md:w-[388px]">
         {showSearchPanel ? (
-          <div className="bg-white rounded-2xl shadow-2xl shadow-black/15 ring-1 ring-black/6 overflow-visible">
+          <div className="bg-surface rounded-2xl shadow-2xl shadow-black/15 ring-1 ring-black/6 overflow-visible">
 
             {/* Inputs */}
             <div className="px-4 pt-4 pb-3">
@@ -507,7 +514,7 @@ export default function Rutas() {
                 </div>
                 <div className="flex-1 min-w-0 relative">
                   <input
-                    className="w-full text-[14px] font-medium text-gray-900 placeholder-gray-400 outline-none bg-transparent pr-8 py-0.5 truncate"
+                    className="w-full text-[14px] font-medium text-fg placeholder-fg-muted outline-none bg-transparent pr-8 py-0.5 truncate"
                     placeholder={t("routes.fromPlaceholder")}
                     value={originInput}
                     onFocus={() => setShowOriginList(true)}
@@ -525,18 +532,18 @@ export default function Rutas() {
                     }
                   </button>
                   {showOriginList && originSuggestions.length > 0 && (
-                    <ul className="absolute z-[1250] top-full mt-2 left-0 right-0 bg-white rounded-xl border border-gray-100 shadow-2xl shadow-black/10 overflow-hidden">
+                    <ul className="absolute z-[1250] top-full mt-2 left-0 right-0 bg-surface rounded-xl border border-line shadow-2xl shadow-black/10 overflow-hidden">
                       {originSuggestions.slice(0, 5).map((item, idx) => (
                         <li key={`${item.lat}-${item.lng}-${idx}`}>
                           <button
                             type="button"
-                            className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition"
+                            className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-surface-2 transition"
                             onClick={() => selectOrigin(item)}
                           >
-                            <LuMapPin className="shrink-0 text-gray-500 mt-0.5" size={13} />
+                            <LuMapPin className="shrink-0 text-fg-muted mt-0.5" size={13} />
                             <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-gray-900">{item.name}</span>
-                              <span className="block truncate text-xs text-gray-500">{item.address}</span>
+                              <span className="block truncate text-sm font-semibold text-fg">{item.name}</span>
+                              <span className="block truncate text-xs text-fg-muted">{item.address}</span>
                             </span>
                           </button>
                         </li>
@@ -549,9 +556,9 @@ export default function Rutas() {
               {/* Conector + swap */}
               <div className="flex items-center gap-3 my-2.5">
                 <div className="w-5 flex justify-center">
-                  <div className="w-px h-5 bg-gray-200" />
+                  <div className="w-px h-5 bg-line" />
                 </div>
-                <div className="flex-1 h-px bg-gray-100" />
+                <div className="flex-1 h-px bg-surface-3" />
                 <button
                   type="button"
                   onClick={() => {
@@ -559,7 +566,7 @@ export default function Rutas() {
                     const oi = originInput; setOriginInput(destinationInput); setDestinationInput(oi);
                     clearRouteResult();
                   }}
-                  className="w-7 h-7 rounded-full border border-gray-200 bg-white shadow-sm flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:border-gray-300 transition shrink-0"
+                  className="w-7 h-7 rounded-full border border-line bg-surface shadow-sm flex items-center justify-center text-fg-muted hover:bg-surface-2 hover:border-line-strong transition shrink-0"
                   title={t("routes.swap")}
                   aria-label={t("routes.swap")}
                 >
@@ -574,7 +581,7 @@ export default function Rutas() {
                 </div>
                 <div className="flex-1 min-w-0 relative">
                   <input
-                    className="w-full text-[14px] font-medium text-gray-900 placeholder-gray-400 outline-none bg-transparent pr-8 py-0.5 truncate"
+                    className="w-full text-[14px] font-medium text-fg placeholder-fg-muted outline-none bg-transparent pr-8 py-0.5 truncate"
                     placeholder={t("routes.toPlaceholder")}
                     value={destinationInput}
                     onFocus={() => setShowDestinationList(true)}
@@ -582,29 +589,29 @@ export default function Rutas() {
                   />
                   <button
                     type="button"
-                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition ${pickMode === "destination" ? "text-blue-600 bg-blue-50" : "text-gray-500 hover:bg-gray-50"}`}
+                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition ${pickMode === "destination" ? "text-blue-600 bg-blue-50" : "text-fg-muted hover:bg-surface-2"}`}
                     onClick={() => setPickMode((prev) => (prev === "destination" ? null : "destination"))}
                     title={t("routes.pickDestinationOnMap")}
                     aria-label={t("routes.pickDestinationOnMap")}
                   >
                     {loadingDestinationSearch
-                      ? <div className="w-3.5 h-3.5 border-2 border-gray-300 border-t-gray-500 rounded-full animate-spin" />
+                      ? <div className="w-3.5 h-3.5 border-2 border-line-strong border-t-gray-500 rounded-full animate-spin" />
                       : <LuMapPin size={14} />
                     }
                   </button>
                   {showDestinationList && destinationSuggestions.length > 0 && (
-                    <ul className="absolute z-[1250] top-full mt-2 left-0 right-0 bg-white rounded-xl border border-gray-100 shadow-2xl shadow-black/10 overflow-hidden">
+                    <ul className="absolute z-[1250] top-full mt-2 left-0 right-0 bg-surface rounded-xl border border-line shadow-2xl shadow-black/10 overflow-hidden">
                       {destinationSuggestions.slice(0, 5).map((item, idx) => (
                         <li key={`${item.lat}-${item.lng}-${idx}`}>
                           <button
                             type="button"
-                            className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition"
+                            className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-surface-2 transition"
                             onClick={() => selectDestination(item)}
                           >
-                            <LuMapPin className="shrink-0 text-gray-500 mt-0.5" size={13} />
+                            <LuMapPin className="shrink-0 text-fg-muted mt-0.5" size={13} />
                             <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-gray-900">{item.name}</span>
-                              <span className="block truncate text-xs text-gray-500">{item.address}</span>
+                              <span className="block truncate text-sm font-semibold text-fg">{item.name}</span>
+                              <span className="block truncate text-xs text-fg-muted">{item.address}</span>
                             </span>
                           </button>
                         </li>
@@ -616,14 +623,14 @@ export default function Rutas() {
             </div>
 
             {/* Barra de acciones */}
-            <div className="border-t border-gray-100 px-3 py-3 flex items-center gap-2">
+            <div className="border-t border-line px-3 py-3 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowFilters((f) => !f)}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition border shrink-0 ${
                   showFilters
                     ? "bg-blue-50 text-blue-700 border-blue-200"
-                    : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                    : "bg-surface-2 text-fg-muted border-line hover:bg-surface-3"
                 }`}
                 aria-expanded={showFilters}
               >
@@ -640,7 +647,7 @@ export default function Rutas() {
               >
                 {loadingRoute ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin shrink-0" />
+                    <div className="w-4 h-4 border-2 border-surface/50 border-t-white rounded-full animate-spin shrink-0" />
                     {t("routes.calculating")}
                   </>
                 ) : (
@@ -654,15 +661,15 @@ export default function Rutas() {
 
             {/* Panel de opciones (colapsable) */}
             {showFilters && (
-              <div className="border-t border-gray-100 px-4 pt-3 pb-4 bg-gray-50/60 space-y-4 rounded-b-2xl">
+              <div className="border-t border-line px-4 pt-3 pb-4 bg-surface-2/60 space-y-4 rounded-b-2xl">
 
                 {/* Combustible */}
                 <div>
-                  <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-fg-muted uppercase tracking-widest block mb-1.5">
                     {t("routes.fuelForComparison")}
                   </label>
                   <select
-                    className="w-full rounded-xl border border-gray-200 bg-white text-sm px-3 py-2.5 text-gray-800 outline-none focus:ring-2 focus:ring-blue-400/30 transition"
+                    className="w-full rounded-xl border border-line bg-surface text-sm px-3 py-2.5 text-fg outline-none focus:ring-2 focus:ring-blue-400/30 transition"
                     value={selectedFuel}
                     onChange={(e) => { setSelectedFuel(e.target.value as CombustibleTipo); clearRouteResult(); }}
                   >
@@ -674,32 +681,32 @@ export default function Rutas() {
 
                 {/* Desvío */}
                 <div>
-                  <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-fg-muted uppercase tracking-widest block mb-1.5">
                     {t("routes.maxDetour", { defaultValue: "Desvío máximo permitido" })}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="bg-white rounded-xl border border-gray-200 px-3 py-2 flex items-center gap-2">
+                    <div className="bg-surface rounded-xl border border-line px-3 py-2 flex items-center gap-2">
                       <input
                         type="number"
                         min={1}
                         max={50}
-                        className="w-full text-sm font-semibold text-gray-800 outline-none bg-transparent text-center"
+                        className="w-full text-sm font-semibold text-fg outline-none bg-transparent text-center"
                         value={maxDetourKm}
                         onChange={(e) => { setMaxDetourKm(Number(e.target.value) || 1); clearRouteResult(); }}
                       />
-                      <span className="text-xs text-gray-500 shrink-0">km</span>
+                      <span className="text-xs text-fg-muted shrink-0">km</span>
                     </div>
-                    <div className="bg-white rounded-xl border border-gray-200 px-3 py-2 flex items-center gap-2">
+                    <div className="bg-surface rounded-xl border border-line px-3 py-2 flex items-center gap-2">
                       <input
                         type="number"
                         min={0}
                         max={120}
-                        className="w-full text-sm font-semibold text-gray-800 outline-none bg-transparent text-center"
+                        className="w-full text-sm font-semibold text-fg outline-none bg-transparent text-center"
                         value={maxDetourMin}
                         onChange={(e) => updateMaxDetourMinutes(Number(e.target.value))}
                         onBlur={(e) => updateMaxDetourMinutes(Number(e.target.value))}
                       />
-                      <span className="text-xs text-gray-500 shrink-0">min</span>
+                      <span className="text-xs text-fg-muted shrink-0">min</span>
                     </div>
                   </div>
                 </div>
@@ -713,21 +720,21 @@ export default function Rutas() {
                       tabIndex={0}
                       onClick={() => { setAvoidTolls((v) => !v); clearRouteResult(); }}
                       onKeyDown={(e) => e.key === " " && (setAvoidTolls((v) => !v), clearRouteResult())}
-                      className={`relative w-9 h-5 rounded-full transition cursor-pointer ${avoidTolls ? "bg-blue-600" : "bg-gray-300"}`}
+                      className={`relative w-9 h-5 rounded-full transition cursor-pointer ${avoidTolls ? "bg-blue-600" : "bg-line-strong"}`}
                     >
-                      <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${avoidTolls ? "translate-x-4" : "translate-x-0"}`} />
+                      <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-surface rounded-full shadow transition-transform ${avoidTolls ? "translate-x-4" : "translate-x-0"}`} />
                     </div>
-                    <span className="text-sm text-gray-700 font-medium">
+                    <span className="text-sm text-fg-2 font-medium">
                       {t("routes.avoidTolls", { defaultValue: "Evitar peajes" })}
                     </span>
                   </label>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-fg-muted">
                       {t("routes.resultLimit", { defaultValue: "Máx." })}
                     </span>
                     <select
-                      className="rounded-lg border border-gray-200 bg-white text-xs px-2 py-1.5 text-gray-700 outline-none"
+                      className="rounded-lg border border-line bg-surface text-xs px-2 py-1.5 text-fg-2 outline-none"
                       value={resultLimit}
                       onChange={(e) => { setResultLimit(Number(e.target.value)); clearRouteResult(); }}
                     >
@@ -760,19 +767,19 @@ export default function Rutas() {
           /* Pill colapsado mostrando origen → destino */
           <button
             type="button"
-            className="flex items-center gap-2 bg-white rounded-full shadow-xl shadow-black/10 ring-1 ring-black/6 px-4 py-2.5 hover:bg-gray-50 active:bg-gray-100 transition max-w-full"
+            className="flex items-center gap-2 bg-surface rounded-full shadow-xl shadow-black/10 ring-1 ring-black/6 px-4 py-2.5 hover:bg-surface-2 active:bg-surface-3 transition max-w-full"
             onClick={() => { setShowSearchPanel(true); clearRouteResult(); }}
           >
             <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-            <span className="text-sm font-medium text-gray-800 truncate max-w-[110px]">
+            <span className="text-sm font-medium text-fg truncate max-w-[110px]">
               {origin?.name.split(",")[0] ?? "…"}
             </span>
-            <LuArrowUpDown size={11} className="text-gray-500 shrink-0" />
+            <LuArrowUpDown size={11} className="text-fg-muted shrink-0" />
             <div className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
-            <span className="text-sm font-medium text-gray-800 truncate max-w-[110px]">
+            <span className="text-sm font-medium text-fg truncate max-w-[110px]">
               {destination?.name.split(",")[0] ?? "…"}
             </span>
-            <LuPencil size={12} className="text-gray-500 shrink-0 ml-0.5" />
+            <LuPencil size={12} className="text-fg-muted shrink-0 ml-0.5" />
           </button>
         )}
       </div>
@@ -780,7 +787,7 @@ export default function Rutas() {
       {/* ── Error ── */}
       {routeError && (
         <div
-          className="absolute z-[1190] left-3 right-3 bottom-[5.5rem] md:left-auto md:right-5 md:top-[4.5rem] md:bottom-auto md:w-[388px] rounded-2xl border border-red-200 bg-white px-4 py-3 shadow-xl flex items-start gap-3"
+          className="absolute z-[1190] left-3 right-3 bottom-[5.5rem] md:left-auto md:right-5 md:top-[4.5rem] md:bottom-auto md:w-[388px] rounded-2xl border border-red-200 bg-surface px-4 py-3 shadow-xl flex items-start gap-3"
           role="alert"
         >
           <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center shrink-0 mt-0.5">
@@ -801,30 +808,30 @@ export default function Rutas() {
       {/* ── Panel de resultados ── */}
       {routeInfo && (
         <section className="pointer-events-none fixed inset-x-0 bottom-[4.75rem] z-[1180] px-3 pb-[max(env(safe-area-inset-bottom),0px)] md:inset-auto md:right-5 md:top-[76px] md:bottom-auto md:w-[388px] md:px-0 md:pb-0">
-          <div className="pointer-events-auto rounded-t-3xl md:rounded-2xl bg-white shadow-2xl shadow-black/12 ring-1 ring-black/6 flex flex-col overflow-hidden">
+          <div className="pointer-events-auto rounded-t-3xl md:rounded-2xl bg-surface shadow-2xl shadow-black/12 ring-1 ring-black/6 flex flex-col overflow-hidden">
 
             {/* Drag handle (solo móvil) */}
-            <div className="mx-auto mt-2.5 mb-1 h-1 w-10 rounded-full bg-gray-200 md:hidden shrink-0" />
+            <div className="mx-auto mt-2.5 mb-1 h-1 w-10 rounded-full bg-line md:hidden shrink-0" />
 
             {/* Contenido desplazable */}
             <div className="overflow-y-auto overscroll-contain px-4 pt-2 pb-2 space-y-2.5 max-h-[34vh] md:max-h-[calc(100dvh-160px)]">
 
               {/* Resumen de ruta */}
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-[#f0f5ff] px-3 py-2.5">
+                <div className="rounded-xl bg-tg-b-f0f5ff px-3 py-2.5">
                   <p className="text-[9px] font-bold uppercase tracking-widest text-blue-400">
                     {t("routes.distance")}
                   </p>
-                  <p className="text-lg font-extrabold text-[#0f2f67] mt-0.5">
+                  <p className="text-lg font-extrabold text-tg-t-0f2f67 mt-0.5">
                     {routeInfo.distanceKm.toFixed(1)}
                     <span className="text-xs font-semibold text-blue-400 ml-1">km</span>
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#f0f5ff] px-3 py-2.5">
+                <div className="rounded-xl bg-tg-b-f0f5ff px-3 py-2.5">
                   <p className="text-[9px] font-bold uppercase tracking-widest text-blue-400">
                     {t("routes.duration")}
                   </p>
-                  <p className="text-lg font-extrabold text-[#0f2f67] mt-0.5">
+                  <p className="text-lg font-extrabold text-tg-t-0f2f67 mt-0.5">
                     {formatDurationShort(routeInfo.durationMin)}
                   </p>
                 </div>
@@ -834,10 +841,10 @@ export default function Rutas() {
               {candidateStops.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-fg-muted">
                       {t("routes.stopOptions")}
                     </h3>
-                    <span className="text-[10px] font-semibold text-gray-500">
+                    <span className="text-[10px] font-semibold text-fg-muted">
                       {candidateStops.length} paradas
                     </span>
                   </div>
@@ -852,24 +859,24 @@ export default function Rutas() {
                           className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                             isSelected
                               ? "border-blue-300 bg-blue-50 ring-1 ring-blue-200"
-                              : "border-gray-100 bg-white hover:bg-gray-50"
+                              : "border-line bg-surface hover:bg-surface-2"
                           }`}
                           onClick={() => setSelectedStop(station)}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-xs font-semibold text-gray-900 flex-1">{station.nombre}</p>
+                            <p className="truncate text-xs font-semibold text-fg flex-1">{station.nombre}</p>
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-sm font-bold text-gray-900">€{station.precio_litro.toFixed(3)}</span>
+                              <span className="text-sm font-bold text-fg">€{station.precio_litro.toFixed(3)}</span>
                               <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold text-violet-700">
                                 #{station.posicion}
                               </span>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] text-gray-500 flex-1 truncate">
+                            <span className="text-[10px] text-fg-muted flex-1 truncate">
                               {station.municipio}{station.provincia ? ` · ${station.provincia}` : ""}
                             </span>
-                            <span className="text-[10px] text-gray-500 shrink-0">
+                            <span className="text-[10px] text-fg-muted shrink-0">
                               +{station.desvio_km.toFixed(1)} km · +{formatDurationShort(station.desvio_min_estimado)}
                             </span>
                           </div>
@@ -882,7 +889,7 @@ export default function Rutas() {
             </div>
 
             {/* Botón navegar — siempre visible fuera del scroll */}
-            <div className="px-4 pb-4 pt-2.5 border-t border-gray-100 shrink-0">
+            <div className="px-4 pb-4 pt-2.5 border-t border-line shrink-0">
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1f4fa0] hover:bg-[#1a4491] active:bg-[#163a88] text-white py-3 text-sm font-bold transition disabled:opacity-50"

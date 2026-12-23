@@ -1,6 +1,6 @@
 """Rutas HTTP ligeras para gasolineras (orquestadores)."""
 import hmac
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Header, HTTPException, Query
 
@@ -9,9 +9,10 @@ from app.clients.gobierno_client import GobiernoClient
 from app.clients.usuarios_client import UsuariosClient
 from app.config import settings
 from app.models.gasolinera import Gasolinera
-from app.models.viewport import MarkersViewport
+from app.models.viewport import FuelId, MarkersViewport
 from app.repositories.gasolineras_repository import GasolinerasRepository
 from app.repositories.history_repository import HistoryRepository
+from app.services.constants import DEFAULT_FUEL
 from app.services.export_service import ExportService
 from app.services.gasolinera_service import GasolineraService
 from app.services.memory_store import MemoryStore
@@ -121,8 +122,21 @@ def gasolineras_cerca(
     lon: Annotated[float, Query(ge=-180, le=180)],
     km: Annotated[float, Query(gt=0, le=200)] = 50,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    orden: Annotated[Literal["distancia", "precio"], Query(description="Orden de resultados")] = "distancia",
+    fuel: Annotated[FuelId, Query(description="Combustible para el orden por precio")] = DEFAULT_FUEL,
 ):
-    return _gas_service.nearby(lat, lon, km, limit)
+    return _gas_service.nearby(lat, lon, km, limit, orden=orden, fuel=fuel)
+
+
+@router.get(
+    "/lote",
+    summary="Varias gasolineras por ID con cambio de precio desde ayer",
+    responses={422: {"description": "Parámetros inválidos"}, 500: {"description": "Error interno"}},
+)
+def gasolineras_lote(
+    ids: Annotated[str, Query(description="IDs numéricos separados por comas (1 a 50)")],
+):
+    return _gas_service.lote(ids)
 
 
 @router.post(
@@ -235,6 +249,19 @@ def get_gasolinera_por_id(id: str):
 )
 def get_gasolineras_cercanas(id: str, radio_km: float = 5):
     return _gas_service.nearby_by_id(id, radio_km)
+
+
+@router.get(
+    "/{id}/comparacion",
+    summary="Posición de precio de una gasolinera frente a su zona",
+    responses={404: {"description": "No encontrado"}, 422: {"description": "Parámetros inválidos"}, 500: {"description": "Error interno"}},
+)
+def get_comparacion_zona(
+    id: str,
+    fuel: Annotated[FuelId, Query(description="Combustible")] = DEFAULT_FUEL,
+    radio_km: Annotated[float, Query(gt=0, le=50, description="Radio de la zona en km")] = 5,
+):
+    return _gas_service.comparacion(id, fuel, radio_km)
 
 
 @router.get(

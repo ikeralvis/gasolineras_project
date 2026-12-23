@@ -85,14 +85,17 @@ describe('useFavorites', () => {
     expect(result.current.esFavorito('99999')).toBe(false);
   });
 
-  it('agregarFavorito debería lanzar error si no está autenticado', async () => {
+  it('agregarFavorito sin sesión guarda en el dispositivo y no llama a la API', async () => {
     vi.mocked(useAuth).mockReturnValue(createAuthMock());
 
     const { result } = renderHook(() => useFavorites());
 
-    await expect(result.current.agregarFavorito('12345')).rejects.toThrow(
-      'Debes iniciar sesión para agregar favoritos'
-    );
+    await act(async () => {
+      await result.current.agregarFavorito('12345');
+    });
+
+    expect(result.current.favoritos).toContain('12345');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
   it('agregarFavorito debería añadir favorito correctamente', async () => {

@@ -2,15 +2,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuChevronDown } from "react-icons/lu";
 import { useEstadisticas } from "../hooks/useEstadisticas";
-import type { StationCardData } from "./map/StationCard";
-import StationListCard from "./StationListCard";
+import StationListCard, { type StationListItem } from "./StationListCard";
 
 const PAGE_SIZE = 12;
 
 /** Gasolinas 95 y gasóleo A tienen estadística propia; el resto usa gasóleo A (como antes). */
 const statsKeyOf = (fuelField: string) => (fuelField.includes("Gasolina 95") ? "gasolina_95" : "gasoleo_a");
 
-export default function StationList({ cards, fuelField }: Readonly<{ cards: StationCardData[]; fuelField: string }>) {
+export default function StationList({ cards, fuelField }: Readonly<{ cards: StationListItem[]; fuelField: string }>) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const { estadisticas, loading: loadingStats } = useEstadisticas({ autoLoad: true });
@@ -24,7 +23,7 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
   return (
     <div>
       {estadisticas && !loadingStats && (
-        <div className="mb-3 rounded-xl border border-[#E5E7F9] bg-[#FCFCFF] px-3 py-2">
+        <div className="mb-3 rounded-xl border border-tg-l-e5e7f9 bg-tg-b-fcfcff px-3 py-2">
           <button
             type="button"
             onClick={() => setStatsOpen((open) => !open)}
@@ -34,7 +33,7 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
           >
             <span>
               {t("gasStations.statistics")}
-              <span className="ml-1 font-normal text-slate-600">
+              <span className="ml-1 font-normal text-fg-muted">
                 ({estadisticas.total_gasolineras?.toLocaleString()} {t("nav.gasStations").toLowerCase()})
               </span>
             </span>
@@ -48,7 +47,7 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
               {stats ? (
                 [
                   { label: t("gasStations.minimum"), value: stats.min, tone: "text-(--tg-cheap) bg-(--tg-cheap-soft)" },
-                  { label: t("gasStations.average"), value: stats.media, tone: "text-(--color-primary) bg-[#F7F8FF]" },
+                  { label: t("gasStations.average"), value: stats.media, tone: "text-(--color-primary) bg-tg-b-f7f8ff" },
                   { label: t("gasStations.maximum"), value: stats.max, tone: "text-(--tg-high) bg-(--tg-high-soft)" },
                 ].map((pill) => (
                   <div key={pill.label} className={`rounded-lg px-2 py-1.5 ${pill.tone}`}>
@@ -57,7 +56,7 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
                   </div>
                 ))
               ) : (
-                <p className="col-span-3 text-xs text-slate-500">{t("common.noResults")}</p>
+                <p className="col-span-3 text-xs text-fg-muted">{t("common.noResults")}</p>
               )}
             </dl>
           )}
@@ -73,8 +72,8 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
       </ul>
 
       {totalPages > 1 && (
-        <nav className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-5 sm:flex-row">
-          <p className="text-sm text-slate-600">
+        <nav className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-5 sm:flex-row">
+          <p className="text-sm text-fg-muted">
             {t("common.showing")} <span className="font-semibold">{(currentPage - 1) * PAGE_SIZE + 1}</span>–
             <span className="font-semibold">{Math.min(currentPage * PAGE_SIZE, cards.length)}</span> {t("common.of")}{" "}
             <span className="font-semibold">{cards.length}</span> {t("nav.gasStations").toLowerCase()}
@@ -84,18 +83,18 @@ export default function StationList({ cards, fuelField }: Readonly<{ cards: Stat
               type="button"
               onClick={() => setPage(Math.max(currentPage - 1, 1))}
               disabled={currentPage === 1}
-              className="min-h-11 rounded-xl border border-[#C8CAEE] px-4 text-sm font-medium text-(--color-primary) transition-[background-color,opacity] duration-150 ease-(--tg-ease) hover:bg-[#F8F9FF] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+              className="min-h-11 rounded-xl border border-tg-l-c8caee px-4 text-sm font-medium text-(--color-primary) transition-[background-color,opacity] duration-150 ease-(--tg-ease) hover:bg-tg-b-f8f9ff disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
             >
               {t("common.previous")}
             </button>
-            <span className="rounded-lg bg-[#E4E6FF] px-4 py-2 text-sm font-semibold text-(--color-primary)">
+            <span className="rounded-lg bg-tg-b-e4e6ff px-4 py-2 text-sm font-semibold text-(--color-primary)">
               {currentPage} / {totalPages}
             </span>
             <button
               type="button"
               onClick={() => setPage(Math.min(currentPage + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="min-h-11 rounded-xl border border-[#C8CAEE] px-4 text-sm font-medium text-(--color-primary) transition-[background-color,opacity] duration-150 ease-(--tg-ease) hover:bg-[#F8F9FF] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+              className="min-h-11 rounded-xl border border-tg-l-c8caee px-4 text-sm font-medium text-(--color-primary) transition-[background-color,opacity] duration-150 ease-(--tg-ease) hover:bg-tg-b-f8f9ff disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
             >
               {t("common.next")}
             </button>

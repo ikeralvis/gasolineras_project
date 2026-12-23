@@ -15,7 +15,7 @@ function ChunkErrorMessage() {
   const { t } = useTranslation();
   return (
     <div role="alert" className="mx-auto max-w-md p-6 text-center">
-      <p className="mb-4 text-gray-700">{t("common.chunkError")}</p>
+      <p className="mb-4 text-fg-2">{t("common.chunkError")}</p>
       <button
         type="button"
         onClick={() => window.location.reload()}

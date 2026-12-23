@@ -17,6 +17,19 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: '/index.html',
+        // Solo precios, que son públicos: nada de /api/usuarios.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /^\/api\/gasolineras(\/|$)/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'precios',
+              networkTimeoutSeconds: 10,
+              expiration: { maxEntries: 80, maxAgeSeconds: 7 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'TankGo - Encuentra el mejor precio',

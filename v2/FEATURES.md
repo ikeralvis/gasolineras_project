@@ -10,6 +10,8 @@ Estado verificado contra `origin/master` `3d0b44d` (23-12-2026). El producto des
 4. Si depende de una decisión abierta (D1–D7 en README), pregunta antes de planear.
 5. El plan lleva: criterios de aceptación comprobables, archivos a tocar, contrato de API y migración si los hay, textos en es/en/eu, tests que fallarían sin el cambio y cómo se despliega sin romper la versión en producción.
 
+Cuenta, avisos, gasto, comparar y tendencias están analizados en [PLAN-cuenta.md](PLAN-cuenta.md).
+
 ## Orden propuesto
 
 `F5-0` → `T2.1` → `T1.4` → `T2.2`/`T2.3` → `T4.5`/`T4.6` → `T5.x`. Lo primero son los datos engañosos; después, pantallas nuevas.
@@ -22,7 +24,7 @@ Estado verificado contra `origin/master` `3d0b44d` (23-12-2026). El producto des
 - **Punto de partida:** `prediction-service/main.py` → `add_features`, `forecast_7d`.
 - **Aceptación:** cambiar `y_t` no altera ninguna variable de la fila `t`; entrenar y predecir generan las variables con la misma función; hay un test (el servicio no tiene ninguno todavía).
 
-### T2.1 · Búsqueda en servidor — pendiente
+### T2.1 · Búsqueda en servidor — parcial (orden y combustible hechos; faltan provincia, municipio, marca y precio máximo)
 
 - **Problema:** el listado pide las 100 más cercanas y ordena por precio en el navegador; los filtros de provincia y municipio trabajan sobre lo cargado. En el mapa, los grupos colorean y rotulan siempre con gasolina 95 aunque se elija otro combustible.
 - **Punto de partida:** `gasolineras_repository.py` (`nearby_rows`, `cluster_markers`), `routes/gasolineras.py`, `api/gasolineras.ts`, `pages/Gasolineras.tsx`, `pages/MapaGasolineras.tsx`.
@@ -38,12 +40,12 @@ Estado verificado contra `origin/master` `3d0b44d` (23-12-2026). El producto des
 
 ## B. Saber si es barata
 
-### T2.2 · Comparación con la zona y con mis favoritas
+### T2.2 · Comparación con la zona — hecha; falta comparar con mis favoritas
 
 - **Alcance:** `GET /api/v2/stations/{id}/comparison` (puesto, percentil, mediana, mínimo, muestra). SPEC §2.2.
 - **Aceptación:** combustible y radio configurables; con muestra pequeña se dice y no se da percentil.
 
-### T2.3 · Favoritas en lote
+### T2.3 · Favoritas en lote — hecha
 
 - **Problema:** `pages/Favoritos.tsx` pide cada estación por separado con `fetch` directo.
 - **Alcance:** `POST /api/v2/stations/batch` (hasta 50 IDs, precio y cambio desde ayer) y función en `src/api/`.
@@ -51,7 +53,7 @@ Estado verificado contra `origin/master` `3d0b44d` (23-12-2026). El producto des
 
 ## C. Nueva app
 
-### T4.3 · Filtros en la URL — parcial
+### T4.3 · Filtros en la URL — hecha
 Ubicación y buscador ya funcionan. **Aceptación:** combustible, marcas y orden viven en la URL; compartir o volver atrás los conserva.
 
 ### T4.4 · Mapa ↔ lista con la misma búsqueda
@@ -63,7 +65,7 @@ Depende de T2.2. **Punto de partida:** `map/StationDetail.tsx`, `GasolineraDetal
 ### T4.6 · Panel de favoritas — parcial
 Hay favoritas destacadas en el mapa. Depende de T2.3. SPEC §2.3, incluidas favoritas sin cuenta.
 
-### T4.7 · Preferencias, tema oscuro y offline — parcial
+### T4.7 · Preferencias, tema oscuro y offline — tema y offline hechos; falta depósito y consumo
 Falta tema oscuro, `runtimeCaching` para favoritas y última zona con su fecha, y depósito y consumo del usuario (`pages/Rutas.tsx` envía 50 L fijos).
 
 ### T4.8 · E2E móvil, accesibilidad y rendimiento

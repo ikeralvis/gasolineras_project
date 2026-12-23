@@ -22,7 +22,15 @@
     "total": "Total",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "or": "or"
+    "or": "or",
+    "offline": "You are offline",
+    "offlineSince": "Offline. Prices saved on {{when}}"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   },
   "nav": {
     "home": "Home",
@@ -157,7 +165,11 @@
     "exploreStations": "Explore Gas Stations",
     "averagePrice95": "Avg Price G95",
     "averagePriceDiesel": "Avg Price Diesel",
-    "totalFavorites": "Total Favorites"
+    "totalFavorites": "Total Favorites",
+    "changeDown": "▼ {{value}} cents since yesterday",
+    "changeUp": "▲ {{value}} cents since yesterday",
+    "guestNotice": "Without an account, your favorites are saved only on this device.",
+    "guestLogin": "Log in"
   },
   "profile": {
     "title": "My Profile",
@@ -212,7 +224,81 @@
     "isMember": "I'm a member / have a discount",
     "noBrandSelected": "Tap a brand to highlight it in your searches.",
     "discountCents": "Discount (cents/L)",
-    "cashbackPct": "Credit back (%)"
+    "cashbackPct": "Credit back (%)",
+    "tabs": {
+      "summary": "Summary",
+      "refuels": "Refuels",
+      "vehicle": "Vehicle",
+      "preferences": "Preferences",
+      "account": "Account"
+    },
+    "sectionsNav": "Profile sections",
+    "dismiss": "Dismiss",
+    "loading": "Loading…",
+    "dangerZone": "Danger zone",
+    "deleteAccountDescription": "This cannot be undone. All your data, favourites, vehicle and refuels will be deleted.",
+    "preferencesTitle": "Preferences",
+    "preferencesDescription": "Usual fuel and brands to highlight",
+    "vehicleTitle": "Your vehicle",
+    "vehicleDescription": "Model, tank and consumption to calculate your spending",
+    "unavailable": "This feature is not available yet.",
+    "garage": {
+      "saveModel": "Save model",
+      "dataTitle": "Tank and consumption",
+      "tank": "Tank (litres)",
+      "consumption": "Average consumption (L/100 km)",
+      "hint": "You can use a decimal comma. Leave empty if you do not know it.",
+      "saveData": "Save tank and consumption",
+      "saved": "Vehicle data saved.",
+      "saveError": "Could not save the vehicle data.",
+      "loadError": "Could not load the vehicle data.",
+      "tankInvalid": "The tank must be between 5 and 200 litres.",
+      "consumptionInvalid": "Consumption must be between 1 and 40 L/100 km."
+    },
+    "spending": {
+      "title": "Spending",
+      "description": "Monthly spending, real consumption and savings against the area",
+      "thisMonth": "This month",
+      "liters": "Litres",
+      "avgPrice": "Average price",
+      "refuels": "Refuels",
+      "realConsumption": "Real consumption",
+      "consumptionHint": "You need two full tanks with km.",
+      "savings": "Savings against the area",
+      "savingsHint": "Shown when refuels are logged from a station page.",
+      "last6": "Last 6 months",
+      "empty": "No refuels yet. Log them in the Refuels tab."
+    },
+    "refuel": {
+      "title": "Refuels",
+      "description": "Log each refuel to see your spending and trends.",
+      "add": "Log a refuel",
+      "logRefuel": "Log refuel",
+      "date": "Date",
+      "fuel": "Fuel",
+      "price": "Price per litre (€/L)",
+      "liters": "Litres",
+      "amount": "Amount (€)",
+      "km": "Car mileage km (optional)",
+      "full": "Full tank",
+      "station": "Station (optional)",
+      "save": "Save refuel",
+      "saving": "Saving…",
+      "saved": "Refuel saved.",
+      "priceInvalid": "Enter a price per litre greater than 0.",
+      "amountInvalid": "Enter the litres or the amount.",
+      "kmInvalid": "Km must be a whole number, 0 or more.",
+      "saveError": "The refuel could not be saved.",
+      "loadError": "Could not load the refuels.",
+      "history": "History",
+      "empty": "No refuels recorded yet.",
+      "exportCsv": "Export CSV",
+      "partial": "partial",
+      "vsZone": "against the area",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this refuel?",
+      "deleteError": "The refuel could not be deleted."
+    }
   },
   "auth": {
     "welcomeBack": "Welcome back!",
@@ -660,5 +746,13 @@
     "closingText": "Clear interface, good contrast, touch controls and smooth micro-interactions.",
     "goToMap": "Go to map",
     "createFree": "Create free account"
+  },
+  "comparison": {
+    "title": "Compared with nearby",
+    "rank": "#{{position}} of {{total}} within {{km}} km",
+    "tooFew": "Too few stations within {{km}} km to compare",
+    "aboveMedian": "{{cents}} cents above the area median",
+    "belowMedian": "{{cents}} cents below the area median",
+    "atMedian": "At the area median"
   }
 }

@@ -240,56 +240,54 @@
 }
 
 /* High contrast mode */
-@media (prefers-color-scheme: dark) {
-  .route-search-box {
+  .dark .route-search-box {
     background: #1f2937;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
-  .route-label {
+  .dark .route-label {
     color: #f3f4f6;
   }
 
-  .route-input {
+  .dark .route-input {
     background: #374151;
     border-color: #4b5563;
     color: #f3f4f6;
   }
 
-  .route-input:focus {
+  .dark .route-input:focus {
     border-color: #818cf8;
     box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
   }
 
-  .route-input::placeholder {
+  .dark .route-input::placeholder {
     color: #9ca3af;
   }
 
-  .route-suggestions {
+  .dark .route-suggestions {
     background: #1f2937;
     border-color: #4b5563;
   }
 
-  .route-suggestion-item:hover,
-  .route-suggestion-item:focus {
+  .dark .route-suggestion-item:hover,
+.dark .route-suggestion-item:focus {
     background-color: #374151;
   }
 
-  .suggestion-name {
+  .dark .suggestion-name {
     color: #f3f4f6;
   }
 
-  .suggestion-address {
+  .dark .suggestion-address {
     color: #d1d5db;
   }
 
-  .route-swap-btn {
+  .dark .route-swap-btn {
     background: #374151;
     border-color: #4b5563;
   }
 
-  .route-swap-btn:hover {
+  .dark .route-swap-btn:hover {
     background: #4b5563;
     border-color: #818cf8;
   }
-}

@@ -7,6 +7,7 @@ import { apiFetch } from "../../api/http";
 import { normalizeStationKeys } from "../../api/gasolineras";
 import HorarioDisplay, { type HorarioParsed } from "../HorarioDisplay";
 import { getBrandByRotulo } from "../../data/brands";
+import PriceComparison from "../PriceComparison";
 import { FUELS, formatPrice, priceOf, type FuelId } from "../../lib/stations";
 
 interface Detail extends Record<string, unknown> {
@@ -34,16 +35,16 @@ export function StationDetailHeader({
         type="button"
         onClick={onBack}
         aria-label={t("explore.back")}
-        className="tg-press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700"
+        className="tg-press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-3 text-fg-2"
       >
         <LuArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
-      <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
-        {brand ? <img src={brand.logo} alt="" className="h-8 w-8 object-contain" draggable={false} /> : <MdLocalGasStation className="h-6 w-6 text-slate-500" aria-hidden="true" />}
+      <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface ring-1 ring-line">
+        {brand ? <img src={brand.logo} alt="" className="h-8 w-8 object-contain" draggable={false} /> : <MdLocalGasStation className="h-6 w-6 text-fg-muted" aria-hidden="true" />}
       </span>
       <div className="min-w-0">
-        <h2 className="truncate text-base font-extrabold text-slate-900">{name || t("explore.station")}</h2>
-        <p className="truncate text-xs text-slate-500">{place}</p>
+        <h2 className="truncate text-base font-extrabold text-fg">{name || t("explore.station")}</h2>
+        <p className="truncate text-xs text-fg-muted">{place}</p>
       </div>
     </div>
   );
@@ -77,8 +78,8 @@ export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: strin
   if (state === "loading") {
     return (
       <div className="space-y-3 pt-2" aria-busy="true">
-        <div className="h-20 animate-pulse rounded-2xl bg-slate-200/70" />
-        <div className="h-32 animate-pulse rounded-2xl bg-slate-200/70" />
+        <div className="h-20 animate-pulse rounded-2xl bg-line/70" />
+        <div className="h-32 animate-pulse rounded-2xl bg-line/70" />
       </div>
     );
   }
@@ -91,8 +92,8 @@ export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: strin
   return (
     <div className="space-y-3 pt-1">
       {detail["Dirección"] && (
-        <p className="flex items-start gap-2 text-sm text-slate-600">
-          <LuMapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+        <p className="flex items-start gap-2 text-sm text-fg-muted">
+          <LuMapPin className="mt-0.5 h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
           {detail["Dirección"]}
         </p>
       )}
@@ -101,20 +102,22 @@ export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: strin
         {prices.map(({ fuel: f, price }) => (
           <div
             key={f.id}
-            className={`rounded-2xl p-3 ring-1 ${f.id === fuel ? "bg-(--color-primary) text-white ring-(--color-primary)" : "bg-white/80 ring-slate-200"}`}
+            className={`rounded-2xl p-3 ring-1 ${f.id === fuel ? "bg-(--color-primary) text-white ring-(--color-primary)" : "bg-surface/80 ring-line"}`}
           >
-            <p className={`text-xs font-semibold ${f.id === fuel ? "text-white/80" : "text-slate-500"}`}>{f.label}</p>
+            <p className={`text-xs font-semibold ${f.id === fuel ? "text-white/80" : "text-fg-muted"}`}>{f.label}</p>
             <p className="text-2xl font-extrabold tabular-nums leading-tight">
               {formatPrice(price)}
-              <span className={`ml-1 text-xs font-semibold ${f.id === fuel ? "text-white/70" : "text-slate-400"}`}>€/L</span>
+              <span className={`ml-1 text-xs font-semibold ${f.id === fuel ? "text-white/70" : "text-fg-muted"}`}>€/L</span>
             </p>
           </div>
         ))}
       </div>
 
+      <PriceComparison ideess={ideess} fuel={fuel} />
+
       {(detail.Horario || detail.horario_parsed) && (
-        <div className="rounded-2xl bg-white/80 p-3 ring-1 ring-slate-200">
-          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="rounded-2xl bg-surface/80 p-3 ring-1 ring-line">
+          <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
             <LuClock className="h-3.5 w-3.5" aria-hidden="true" />
             {t("detail.schedule")}
           </h3>

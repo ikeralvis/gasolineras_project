@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 const hoisted = vi.hoisted(() => ({
   zoom: 14,
@@ -60,6 +61,11 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
       fitBounds: () => {},
       flyTo: () => {},
       project: () => ({ add: () => ({}) }),
+      on: () => {},
+      off: () => {},
+      getContainer: () => document.createElement("div"),
+      getSize: () => ({ x: 400, y: 800 }),
+      containerPointToLatLng: () => ({ lat: 40.5, lng: -3.5 }),
       unproject: () => ({}),
     };
   });
@@ -68,7 +74,7 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
     hoisted.zoom = 13;
     vi.mocked(fetchGasMarkers).mockResolvedValueOnce([cluster]);
 
-    render(<MapaGasolineras />);
+    render(<MemoryRouter><MapaGasolineras /></MemoryRouter>);
 
     await waitFor(() => expect(screen.getAllByTestId("marker")).toHaveLength(1));
     expect(screen.queryByText("explore.stationsHere")).toBeNull();
@@ -80,7 +86,7 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
       .mockRejectedValueOnce(new Error("Gas markers request failed: 500"))
       .mockResolvedValueOnce([]);
 
-    render(<MapaGasolineras />);
+    render(<MemoryRouter><MapaGasolineras /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByTestId("marker")).toHaveLength(1));
 
     hoisted.handlers.moveend();
@@ -100,7 +106,7 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
     hoisted.fakeMap.setZoom = setZoom;
     vi.mocked(fetchGasMarkers).mockResolvedValueOnce([cluster]);
 
-    render(<MapaGasolineras />);
+    render(<MemoryRouter><MapaGasolineras /></MemoryRouter>);
 
     await waitFor(() => expect(screen.getAllByTestId("marker").length).toBeGreaterThanOrEqual(2));
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -112,7 +118,7 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
     hoisted.fakeMap.setZoom = setZoom;
     vi.mocked(fetchGasMarkers).mockResolvedValueOnce([]);
 
-    render(<MapaGasolineras />);
+    render(<MemoryRouter><MapaGasolineras /></MemoryRouter>);
     fireEvent.click(await screen.findByText("explore.widenArea"));
 
     await waitFor(() => expect(setZoom).toHaveBeenCalledWith(13));

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "./theme/tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
 	--color-bg: #eef2ff;
@@ -11,6 +14,37 @@
 	--color-primary-soft: #dce4ff;
 	--color-border: rgba(26, 38, 86, 0.14);
 	--shadow-soft: 0 10px 30px rgba(18, 26, 58, 0.08);
+	--tg-page: #fafafa;
+	--tg-edge: rgba(255, 255, 255, 0.7);
+	--tg-edge-soft: rgba(15, 23, 42, 0.06);
+	--tg-grid: rgba(23, 36, 95, 0.05);
+	--tg-map-bg: #e8edf3;
+	--tg-member: #fffbeb;
+}
+
+/* Tema oscuro: lo activa la clase .dark en <html> (src/theme). Solo cambian variables. */
+.dark {
+	--color-bg: #0b1020;
+	--color-text: #e6ebf7;
+	--color-text-muted: #aab6cc;
+	--color-primary: #5f74e6;
+	--color-primary-ink: #e6ebf7;
+	--color-primary-strong: #c7d2ff;
+	--color-primary-soft: #1f2a52;
+	--color-border: rgba(160, 175, 215, 0.18);
+	--shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.4);
+	--tg-page: #0b1020;
+	--tg-edge: rgba(255, 255, 255, 0.08);
+	--tg-edge-soft: rgba(255, 255, 255, 0.08);
+	--tg-grid: rgba(200, 210, 255, 0.06);
+	--tg-map-bg: #1a2338;
+	--tg-member: #3a2a0a;
+	--tg-cheap: #4ade80;
+	--tg-cheap-soft: #0f2e1d;
+	--tg-mid: #fbbf24;
+	--tg-mid-soft: #3a2a0a;
+	--tg-high: #f87171;
+	--tg-high-soft: #3d1515;
 }
 
 html, body {
@@ -27,8 +61,8 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
 	letter-spacing: -0.005em;
-	background: #fafafa;
-	color: #111;
+	background: var(--tg-page);
+	color: var(--tg-fg);
 	min-height: 100vh;
 	min-height: 100dvh;
 }
@@ -38,20 +72,20 @@ input, button, textarea {
 }
 
 .landing-panel {
-	background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.67));
+	background: linear-gradient(135deg, color-mix(in srgb, var(--tg-surface) 84%, transparent), color-mix(in srgb, var(--tg-surface) 67%, transparent));
 	border: 1px solid var(--color-border);
 	backdrop-filter: blur(16px);
 	box-shadow: var(--shadow-soft);
 }
 
 .landing-panel-soft {
-	background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(246, 249, 255, 0.5));
+	background: linear-gradient(145deg, color-mix(in srgb, var(--tg-surface) 70%, transparent), color-mix(in srgb, var(--tg-surface-2) 50%, transparent));
 	border: 1px solid var(--color-border);
 	backdrop-filter: blur(12px);
 }
 
 .landing-card {
-	background: rgba(255, 255, 255, 0.74);
+	background: color-mix(in srgb, var(--tg-surface) 74%, transparent);
 	border: 1px solid var(--color-border);
 	backdrop-filter: blur(10px);
 	box-shadow: 0 8px 20px rgba(18, 26, 58, 0.05);
@@ -67,8 +101,8 @@ input, button, textarea {
 	position: absolute;
 	inset: 0;
 	background-image:
-		linear-gradient(to right, rgba(23, 36, 95, 0.05) 1px, transparent 1px),
-		linear-gradient(to bottom, rgba(23, 36, 95, 0.05) 1px, transparent 1px);
+		linear-gradient(to right, var(--tg-grid) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--tg-grid) 1px, transparent 1px);
 	background-size: 24px 24px;
 	mask-image: radial-gradient(circle at 40% 10%, black 20%, transparent 85%);
 }
@@ -135,7 +169,7 @@ canvas {
 	width: 18px;
 	height: 18px;
 	background: #4285F4;
-	border: 3px solid white;
+	border: 3px solid var(--tg-surface);
 	border-radius: 50%;
 	box-shadow: 0 2px 6px rgba(66, 133, 244, 0.5);
 	z-index: 2;
@@ -261,8 +295,8 @@ input, textarea, select {
 	height: 30px;
 	padding: 0 9px 0 4px;
 	border-radius: 999px;
-	background: #fff;
-	color: #111827;
+	background: var(--tg-surface);
+	color: var(--tg-fg);
 	font-weight: 800;
 	font-size: 12.5px;
 	letter-spacing: -0.01em;
@@ -279,7 +313,7 @@ input, textarea, select {
 	bottom: -5px;
 	width: 10px;
 	height: 10px;
-	background: #fff;
+	background: var(--tg-surface);
 	transform: translateX(-50%) rotate(45deg);
 	border-radius: 2px;
 	box-shadow: 2px 2px 3px rgba(15, 23, 42, 0.14);
@@ -292,12 +326,12 @@ input, textarea, select {
 .tg-pin--high .tg-pin__price { color: var(--tg-high); }
 .tg-pin--compact { padding: 0 9px; justify-content: center; }
 .tg-pin--member {
-	background: #fffbeb;
+	background: var(--tg-member);
 	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3), 0 0 0 2.5px #f59e0b;
 	transform: scale(1.08);
 	z-index: 500 !important;
 }
-.tg-pin--member::after { background: #fffbeb; }
+.tg-pin--member::after { background: var(--tg-member); }
 .tg-pin__star {
 	position: absolute;
 	top: -9px;
@@ -309,7 +343,7 @@ input, textarea, select {
 	border-radius: 999px;
 	background: #f59e0b;
 	color: #fff;
-	box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(15, 23, 42, 0.3);
+	box-shadow: 0 0 0 2px var(--tg-surface), 0 2px 5px rgba(15, 23, 42, 0.3);
 }
 .tg-pin--selected {
 	transform: scale(1.18);
@@ -327,11 +361,11 @@ input, textarea, select {
 	width: 22px;
 	height: 22px;
 	border-radius: 999px;
-	background: #f1f5f9;
+	background: var(--tg-surface-3);
 	overflow: hidden;
 }
 .tg-pin__logo img { width: 17px; height: 17px; object-fit: contain; }
-.tg-pin__logo--text { font-size: 9px; font-weight: 800; color: #334155; }
+.tg-pin__logo--text { font-size: 9px; font-weight: 800; color: var(--tg-fg-2); }
 .tg-pin__price { font-variant-numeric: tabular-nums; }
 
 .tg-cluster {
@@ -357,16 +391,16 @@ input, textarea, select {
 .tg-cluster--high { background: radial-gradient(circle at 30% 25%, #f87171, #b91c1c 72%); box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.2), 0 6px 16px rgba(15, 23, 42, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
 
 .tg-user { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
-.tg-user__dot { width: 16px; height: 16px; border-radius: 999px; background: #2563eb; box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(37, 99, 235, 0.55); }
+.tg-user__dot { width: 16px; height: 16px; border-radius: 999px; background: #2563eb; box-shadow: 0 0 0 3px var(--tg-surface), 0 2px 8px rgba(37, 99, 235, 0.55); }
 .tg-user__pulse { position: absolute; inset: 6px; border-radius: 999px; background: rgba(37, 99, 235, 0.25); animation: tg-pulse 2.2s ease-out infinite; }
 @keyframes tg-pulse { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
 
-.tg-search-pin { width: 26px; height: 26px; margin: 2px; background: #dc2626; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); border: 2px solid #fff; }
+.tg-search-pin { width: 26px; height: 26px; margin: 2px; background: #dc2626; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); border: 2px solid var(--tg-surface); }
 
-.leaflet-container { font-family: inherit; background: #e8edf3; }
+.leaflet-container { font-family: inherit; background: var(--tg-map-bg); }
 /* Teselas de OpenStreetMap algo más calmadas para que los precios destaquen */
 .leaflet-tile-pane { filter: saturate(0.35) contrast(0.9) brightness(1.06); }
-.leaflet-control-attribution { font-size: 10px; background: rgba(255, 255, 255, 0.7) !important; border-radius: 8px 0 0 0; }
+.leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--tg-surface) 70%, transparent) !important; border-radius: 8px 0 0 0; }
 /* En móvil la hoja en posición peek (188 px) tapa la esquina inferior: la atribución se eleva justo encima. */
 @media (max-width: 767px) {
   .tg-map-explore .leaflet-bottom.leaflet-right { bottom: calc(var(--tg-nav-space) + 196px); }
@@ -374,41 +408,41 @@ input, textarea, select {
 
 /* ───────────── Mapa: chrome flotante ───────────── */
 .tg-glass {
-	background: rgba(255, 255, 255, 0.86);
+	background: color-mix(in srgb, var(--tg-surface) 86%, transparent);
 	-webkit-backdrop-filter: blur(18px) saturate(1.4);
 	backdrop-filter: blur(18px) saturate(1.4);
-	border: 1px solid rgba(255, 255, 255, 0.7);
+	border: 1px solid var(--tg-edge);
 	box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
 }
 .tg-dock {
-	background: rgba(255, 255, 255, 0.9);
+	background: color-mix(in srgb, var(--tg-surface) 90%, transparent);
 	-webkit-backdrop-filter: blur(22px) saturate(1.5);
 	backdrop-filter: blur(22px) saturate(1.5);
-	border-top: 1px solid rgba(15, 23, 42, 0.06);
+	border-top: 1px solid var(--tg-edge-soft);
 }
 /* La hoja del mapa y la barra son del mismo material: sin borde ni sombra donde se tocan. */
 .tg-sheet {
-	background: rgba(255, 255, 255, 0.9);
+	background: color-mix(in srgb, var(--tg-surface) 90%, transparent);
 	-webkit-backdrop-filter: blur(22px) saturate(1.5);
 	backdrop-filter: blur(22px) saturate(1.5);
 	box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
 }
 /* Prolonga la hoja por debajo para que al estirarla no asome el mapa. */
 @media (max-width: 767px) {
-	.tg-sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 8rem; background: #fff; }
+	.tg-sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 8rem; background: var(--tg-surface); }
 }
 @media (min-width: 768px) {
-	.tg-sheet { border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16); }
+	.tg-sheet { border: 1px solid var(--tg-edge); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16); }
 }
 @media (prefers-reduced-transparency: reduce) {
-	.tg-dock, .tg-sheet, .tg-glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+	.tg-dock, .tg-sheet, .tg-glass { background: var(--tg-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .tg-num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .tg-panel {
-	background: rgba(255, 255, 255, 0.96);
+	background: color-mix(in srgb, var(--tg-surface) 96%, transparent);
 	-webkit-backdrop-filter: blur(22px) saturate(1.5);
 	backdrop-filter: blur(22px) saturate(1.5);
-	box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06);
+	box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28), 0 0 0 1px var(--tg-edge-soft);
 	transform-origin: top right;
 	animation: tg-panel-in 180ms var(--tg-ease);
 }
@@ -429,3 +463,13 @@ input, textarea, select {
 	.tg-panel { animation: none; }
 }
 
+
+/* ───────────── Tema oscuro: mapa y Leaflet ───────────── */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) saturate(0.6); }
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip { background: var(--tg-surface); color: var(--tg-fg); }
+.leaflet-bar a,
+.leaflet-bar a:hover { background-color: var(--tg-surface); color: var(--tg-fg); border-bottom-color: var(--tg-line); }
+
+/* El botón de Google es un iframe: con otro esquema que la página, el navegador le pinta fondo blanco. */
+iframe[src*="accounts.google.com"] { color-scheme: light; }

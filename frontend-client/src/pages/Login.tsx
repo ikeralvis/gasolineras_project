@@ -91,7 +91,7 @@ export default function Login() {
 
   if (googleLoading) {
     googleAuthContent = (
-      <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
+      <div className="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
         <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-(--color-primary) border-t-transparent" />
         <span>{t('login.googleValidating')}</span>
       </div>
@@ -100,7 +100,7 @@ export default function Login() {
 
   if (googleOAuthMissing) {
     googleAuthContent = (
-      <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
+      <div className="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
         {t('login.googleNotConfigured')}
       </div>
     );
@@ -161,7 +161,7 @@ export default function Login() {
                   placeholder="tu@email.com"
                   aria-invalid={credentialsInvalid || undefined}
                   aria-describedby={describedBy}
-                  className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                  className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                 />
               </span>
             </label>
@@ -179,7 +179,7 @@ export default function Login() {
                   placeholder="••••••••"
                   aria-invalid={credentialsInvalid || undefined}
                   aria-describedby={describedBy}
-                  className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
+                  className="w-full rounded-xl border border-(--color-border) bg-surface/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                 />
                 <button
                   type="button"

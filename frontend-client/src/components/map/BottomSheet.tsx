@@ -100,7 +100,7 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-slate-300 md:hidden" aria-hidden="true" />
+        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-line-strong md:hidden" aria-hidden="true" />
         {header}
       </div>
       <div

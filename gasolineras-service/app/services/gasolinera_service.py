@@ -1,5 +1,6 @@
 """Servicio de consultas y casos de uso de gasolineras."""
 import re
+import statistics
 from datetime import date, datetime, timedelta, timezone
 from math import atan2, cos, isfinite, radians, sin, sqrt
 from typing import Optional
@@ -11,6 +12,9 @@ from app.models.viewport import MarkersViewport
 from app.repositories.gasolineras_repository import GasolinerasRepository
 from app.repositories.history_repository import HistoryRepository
 from app.services.constants import (
+    DEFAULT_FUEL,
+    FUEL_HISTORY_COLUMNS,
+    FUEL_PRICE_COLUMNS,
     KEY_DIESEL_RENOVABLE,
     KEY_DIRECCION,
     KEY_GASOLEO_A,
@@ -56,6 +60,14 @@ class GasolineraService:
         if val is None:
             return ""
         return f"{float(val):.3f}".replace(".", ",")
+
+    @staticmethod
+    def _price_column(fuel: Optional[str]) -> str:
+        # Solo columnas de la whitelist llegan a SQL.
+        column = FUEL_PRICE_COLUMNS.get(fuel or DEFAULT_FUEL)
+        if column is None:
+            raise HTTPException(status_code=422, detail="fuel no soportado")
+        return column
 
     def row_to_api(self, row: dict) -> dict:
         rotulo = row.get("rotulo") or ""
@@ -175,7 +187,7 @@ class GasolineraService:
             and viewport.lon_sw <= float(row["longitud"]) <= viewport.lon_ne
         ]
 
-    def _memory_cluster_markers(self, filtered: list[dict], grid_size: float) -> list[dict]:
+    def _memory_cluster_markers(self, filtered: list[dict], grid_size: float, price_col: str) -> list[dict]:
         grouped: dict[tuple[float, float], dict] = {}
         for row in filtered:
             lat = float(row["latitud"])
@@ -183,7 +195,7 @@ class GasolineraService:
             key = (round(lat / grid_size) * grid_size, round(lon / grid_size) * grid_size)
             item = grouped.setdefault(key, {"count": 0, "min_price": None})
             item["count"] += 1
-            price = row.get("precio_95_e5")
+            price = row.get(price_col)
             if price is not None:
                 item["min_price"] = price if item["min_price"] is None else min(item["min_price"], price)
 
@@ -194,14 +206,15 @@ class GasolineraService:
                 "longitude": lon,
                 "count": data["count"],
                 "min_precio_95_e5": self._fmt(data.get("min_price")),
+                "min_precio": self._fmt(data.get("min_price")),
             }
             for (lat, lon), data in grouped.items()
         ]
         markers.sort(key=lambda marker: marker["count"], reverse=True)
         return markers[:1500]
 
-    def _memory_station_markers(self, filtered: list[dict]) -> list[dict]:
-        filtered.sort(key=lambda row: (row.get("precio_95_e5") is None, row.get("precio_95_e5"), row.get("ideess")))
+    def _memory_station_markers(self, filtered: list[dict], price_col: str) -> list[dict]:
+        filtered.sort(key=lambda row: (row.get(price_col) is None, row.get(price_col), row.get("ideess")))
         return [{"type": "station", "station": self.row_to_api(row)} for row in filtered[:2000]]
 
     def _markers_response(self, mode: str, zoom: int, markers: list[dict], viewport: MarkersViewport) -> dict:
@@ -218,13 +231,16 @@ class GasolineraService:
         self.sync_service.maybe_auto_sync_on_read("markers")
         self._validate_viewport(viewport)
         grid_size = self._grid_size_for_zoom(viewport.zoom)
+        price_col = self._price_column(viewport.fuel)
 
         if self.sync_service.memory_mode:
             self.sync_service.ensure_memory_snapshot_loaded("markers")
             filtered = self._memory_rows_in_viewport(viewport)
             if grid_size is not None:
-                return self._markers_response("cluster", viewport.zoom, self._memory_cluster_markers(filtered, grid_size), viewport)
-            return self._markers_response("station", viewport.zoom, self._memory_station_markers(filtered), viewport)
+                return self._markers_response(
+                    "cluster", viewport.zoom, self._memory_cluster_markers(filtered, grid_size, price_col), viewport
+                )
+            return self._markers_response("station", viewport.zoom, self._memory_station_markers(filtered, price_col), viewport)
 
         if grid_size is not None:
             rows = self.gas_repo.cluster_markers(
@@ -233,6 +249,7 @@ class GasolineraService:
                 lon_ne=viewport.lon_ne,
                 lat_ne=viewport.lat_ne,
                 grid_size=grid_size,
+                price_col=price_col,
             )
             markers = [
                 {
@@ -240,7 +257,8 @@ class GasolineraService:
                     "latitude": float(row["latitude"]),
                     "longitude": float(row["longitude"]),
                     "count": int(row["total"]),
-                    "min_precio_95_e5": self._fmt(row.get("min_precio_95_e5")),
+                    "min_precio_95_e5": self._fmt(row.get("min_precio")),
+                    "min_precio": self._fmt(row.get("min_precio")),
                 }
                 for row in rows
             ]
@@ -251,6 +269,7 @@ class GasolineraService:
             lat_sw=viewport.lat_sw,
             lon_ne=viewport.lon_ne,
             lat_ne=viewport.lat_ne,
+            price_col=price_col,
         )
         markers = [{"type": "station", "station": self.row_to_api(row)} for row in rows]
         return self._markers_response("station", viewport.zoom, markers, viewport)
@@ -296,9 +315,14 @@ class GasolineraService:
         }
 
     @with_memory_fallback("nearby")
-    def nearby(self, lat: float, lon: float, km: float, limit: int) -> dict:
+    def nearby(
+        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", fuel: Optional[str] = None
+    ) -> dict:
         self.sync_service.maybe_auto_sync_on_read("nearby")
         self._validate_geo_query_inputs(lat, lon, km, limit)
+        if orden not in ("distancia", "precio"):
+            raise HTTPException(status_code=422, detail="orden debe ser distancia o precio")
+        price_col = self._price_column(fuel)
 
         if self.sync_service.memory_mode:
             self.sync_service.ensure_memory_snapshot_loaded("nearby")
@@ -313,11 +337,15 @@ class GasolineraService:
                     copy_row = dict(row)
                     copy_row["distancia_km"] = dist
                     rows.append(copy_row)
-            rows.sort(key=lambda item: item["distancia_km"])
+            if orden == "precio":
+                rows = [r for r in rows if r.get(price_col) is not None]
+                rows.sort(key=lambda item: (item[price_col], item["distancia_km"]))
+            else:
+                rows.sort(key=lambda item: item["distancia_km"])
             rows = rows[:limit]
             storage_mode = "memory-fallback"
         else:
-            rows = self.gas_repo.nearby_rows(lat, lon, km, limit)
+            rows = self.gas_repo.nearby_rows(lat, lon, km, limit, orden=orden, price_col=price_col)
             storage_mode = "postgres"
 
         payload = []
@@ -522,6 +550,112 @@ class GasolineraService:
             "storage_mode": "memory-fallback" if self.sync_service.memory_mode else "postgres",
             **({"mensaje": "No hay datos históricos disponibles para este período"} if not registros else {}),
         }
+
+    def _memory_zone_prices(self, origin: dict, radio_km: float, price_col: str) -> list[float]:
+        origin_lat = origin.get("latitud")
+        origin_lon = origin.get("longitud")
+        prices: list[float] = []
+        for row in self.memory_store.snapshot_rows:
+            if row.get(price_col) is None:
+                continue
+            if str(row.get("ideess")) == str(origin.get("ideess")):
+                prices.append(float(row[price_col]))
+                continue
+            if None in (origin_lat, origin_lon, row.get("latitud"), row.get("longitud")):
+                continue
+            if self._haversine_km(float(origin_lat), float(origin_lon), float(row["latitud"]), float(row["longitud"])) <= radio_km:
+                prices.append(float(row[price_col]))
+        return prices
+
+    @staticmethod
+    def _comparacion_payload(fuel: str, radio_km: float, precio_raw, zone: list[float]) -> dict:
+        precio = float(precio_raw) if precio_raw is not None else None
+        muestra = len(zone)
+        puesto = mediana = diferencia = None
+        # Con menos de 5 estaciones en la zona la comparación no es significativa.
+        if precio is not None and muestra >= 5:
+            puesto = 1 + sum(1 for p in zone if p < precio)
+            mediana = round(statistics.median(zone), 3)
+            diferencia = round(precio - mediana, 3)
+        return {
+            "fuel": fuel,
+            "radio_km": radio_km,
+            "muestra": muestra,
+            "precio": precio,
+            "puesto": puesto,
+            "mediana": mediana,
+            "minimo": round(min(zone), 3) if zone else None,
+            "diferencia_mediana": diferencia,
+        }
+
+    @with_memory_fallback("comparacion")
+    def comparacion(self, ideess: str, fuel: Optional[str], radio_km: float) -> dict:
+        self.sync_service.maybe_auto_sync_on_read("comparacion")
+        if not isfinite(radio_km) or not (0 < radio_km <= 50):
+            raise HTTPException(status_code=422, detail="radio_km debe estar entre 0 y 50")
+        fuel = fuel or DEFAULT_FUEL
+        price_col = self._price_column(fuel)
+
+        if self.sync_service.memory_mode:
+            self.sync_service.ensure_memory_snapshot_loaded("comparacion")
+            origin = self.memory_store.row_by_id(ideess)
+            if not origin:
+                raise HTTPException(status_code=404, detail=f"No se encontró gasolinera con ID {ideess}")
+            zone = self._memory_zone_prices(origin, radio_km, price_col)
+        else:
+            origin = self.gas_repo.detail_row(ideess)
+            if not origin:
+                raise HTTPException(status_code=404, detail=f"No se encontró gasolinera con ID {ideess}")
+            zone = self.gas_repo.zone_prices(ideess, radio_km, price_col)
+
+        return self._comparacion_payload(fuel, radio_km, origin.get(price_col), zone)
+
+    @staticmethod
+    def _parse_lote_ids(ids_raw: str) -> list[str]:
+        parts = [p.strip() for p in (ids_raw or "").split(",")]
+        if len(parts) > 50 or any(not re.fullmatch(r"\d+", p) for p in parts):
+            raise HTTPException(status_code=422, detail="ids debe ser de 1 a 50 ids numéricos separados por comas")
+        return list(dict.fromkeys(parts))
+
+    @staticmethod
+    def _cambio(current, previous) -> Optional[float]:
+        if current is None or previous is None:
+            return None
+        return round(float(current) - float(previous), 3)
+
+    @with_memory_fallback("lote")
+    def lote(self, ids_raw: str) -> dict:
+        self.sync_service.maybe_auto_sync_on_read("lote")
+        ids = self._parse_lote_ids(ids_raw)
+        ayer = datetime.now(SPAIN_TZ).date() - timedelta(days=1)
+
+        if self.sync_service.memory_mode:
+            self.sync_service.ensure_memory_snapshot_loaded("lote")
+            wanted = set(ids)
+            rows_by_id = {str(r.get("ideess")): r for r in self.memory_store.snapshot_rows if str(r.get("ideess")) in wanted}
+            hist_by_id = {}
+            for ideess in ids:
+                registros = self.memory_store.history_by_id(ideess, ayer, ayer)
+                if registros:
+                    hist_by_id[ideess] = registros[0]
+        else:
+            rows_by_id = {str(r["ideess"]): r for r in self.gas_repo.lote_rows(ids)}
+            hist_by_id = {str(r["ideess"]): r for r in self.history_repo.get_day_prices(ids, ayer)}
+
+        gasolineras = []
+        for ideess in ids:
+            row = rows_by_id.get(ideess)
+            if row is None:
+                continue
+            hist = hist_by_id.get(ideess) or {}
+            item = self.row_to_api(row)
+            item["cambio_ayer"] = {
+                fuel: self._cambio(row.get(price_col), hist.get(FUEL_HISTORY_COLUMNS[fuel]))
+                for fuel, price_col in FUEL_PRICE_COLUMNS.items()
+            }
+            gasolineras.append(item)
+
+        return {"gasolineras": gasolineras}
 
     def ensure_fresh(self) -> dict:
         with self.sync_service.sync_lock:

@@ -108,10 +108,10 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
         className={
           variant === "floating"
             ? "tg-glass flex h-13 items-center rounded-2xl pl-4 pr-2"
-            : "flex items-center bg-white rounded-xl shadow-lg border border-gray-200 px-3 h-11"
+            : "flex items-center bg-surface rounded-xl shadow-lg border border-line px-3 h-11"
         }
       >
-        <LuSearch className="text-gray-500 shrink-0" size={17} />
+        <LuSearch className="text-fg-muted shrink-0" size={17} />
         <input
           type="text"
           role="combobox"
@@ -124,30 +124,30 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="map-search-suggestions"
-          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-[15px] font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500"
+          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-[15px] font-medium text-fg placeholder:font-normal placeholder:text-fg-muted"
         />
-        {loading && <LuLoaderCircle className="animate-spin text-gray-500 shrink-0" size={16} />}
+        {loading && <LuLoaderCircle className="animate-spin text-fg-muted shrink-0" size={16} />}
         {!loading && query && (
           <button
             type="button"
             onClick={handleClear}
             aria-label={t("map.searchClear")}
-            className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
+            className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full hover:bg-surface-3 text-fg-muted"
           >
             <LuX size={15} />
           </button>
         )}
-        {trailing && <span className="ml-1.5 flex shrink-0 items-center border-l border-slate-200 pl-2">{trailing}</span>}
+        {trailing && <span className="ml-1.5 flex shrink-0 items-center border-l border-line pl-2">{trailing}</span>}
       </div>
 
       {open && query.trim().length >= 3 && !loading && (
         <ul
           id="map-search-suggestions"
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden max-h-72 overflow-y-auto z-10"
+          className="absolute left-0 right-0 mt-1.5 bg-surface rounded-xl shadow-xl border border-line overflow-hidden max-h-72 overflow-y-auto z-10"
         >
           {results.length === 0 ? (
-            <li className="px-3.5 py-3 text-sm text-gray-500">{t("map.searchNoResults")}</li>
+            <li className="px-3.5 py-3 text-sm text-fg-muted">{t("map.searchNoResults")}</li>
           ) : (
             results.map((location, idx) => (
               <li key={`${location.lat}-${location.lng}-${idx}`} role="option" aria-selected={idx === activeIndex}>
@@ -155,12 +155,12 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
                   type="button"
                   onClick={() => handleSelect(location)}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left transition ${idx === activeIndex ? "bg-gray-50" : ""}`}
+                  className={`w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left transition ${idx === activeIndex ? "bg-surface-2" : ""}`}
                 >
                   <LuMapPin className="text-(--color-primary) mt-0.5 shrink-0" size={15} />
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-gray-800 truncate">{location.name}</div>
-                    <div className="text-xs text-gray-500 truncate">{location.address}</div>
+                    <div className="text-sm font-medium text-fg truncate">{location.name}</div>
+                    <div className="text-xs text-fg-muted truncate">{location.address}</div>
                   </div>
                 </button>
               </li>
