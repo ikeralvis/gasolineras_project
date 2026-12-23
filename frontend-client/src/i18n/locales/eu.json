@@ -10,6 +10,8 @@
     "sort": "Ordenatu",
     "reset": "Berrezarri",
     "noResults": "Ez da emaitzarik aurkitu",
+    "chunkError": "Aplikazioaren zati hau ezin izan da kargatu. Berritu orria bertsio berria ikusteko.",
+    "reload": "Berritu",
     "seeMore": "Ikusi gehiago",
     "seeLess": "Ikusi gutxiago",
     "viewDetails": "Xehetasunak ikusi",

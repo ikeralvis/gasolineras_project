@@ -1,29 +1,38 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import type { ReactElement } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { LocationProvider } from "./contexts/LocationContext";
 import { applyPageMeta } from "./seo";
-import Home from "./pages/Home";
+import { lazyWithRetry } from "./lib/lazyWithRetry";
+import ChunkErrorBoundary from "./components/ChunkErrorBoundary";
 import Navbar from "./components/Navbar";
-import Gasolineras from "./pages/Gasolineras";
-import GasolineraDetalle from "./components/GasolineraDetalle";
 import MapaGasolineras from "./pages/MapaGasolineras";
-import MapaRecarga from "./pages/MapaRecarga";
-import Rutas from "./pages/Rutas";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Profile from "./pages/Profile";
-import Favoritos from "./pages/Favoritos";
-import Legal from "./pages/Legal";
-import Privacy from "./pages/Privacy";
-import Accessibility from "./pages/Accessibility";
-import Faq from "./pages/Faq";
-import VoiceAssistantWidget from "./components/VoiceAssistantWidget";
 import Footer from "./components/Footer";
 
+// Mapa de inicio sin lazy: es la pantalla principal. El resto de rutas y widgets van en chunks propios.
+const Home = lazyWithRetry(() => import("./pages/Home"));
+const Gasolineras = lazyWithRetry(() => import("./pages/Gasolineras"));
+const GasolineraDetalle = lazyWithRetry(() => import("./components/GasolineraDetalle"));
+const MapaRecarga = lazyWithRetry(() => import("./pages/MapaRecarga"));
+const Rutas = lazyWithRetry(() => import("./pages/Rutas"));
+const Login = lazyWithRetry(() => import("./pages/Login"));
+const Register = lazyWithRetry(() => import("./pages/Register"));
+const Profile = lazyWithRetry(() => import("./pages/Profile"));
+const Favoritos = lazyWithRetry(() => import("./pages/Favoritos"));
+const Legal = lazyWithRetry(() => import("./pages/Legal"));
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
+const Accessibility = lazyWithRetry(() => import("./pages/Accessibility"));
+const Faq = lazyWithRetry(() => import("./pages/Faq"));
+const VoiceAssistantWidget = lazyWithRetry(() => import("./components/VoiceAssistantWidget"));
+
 // El panel de administración va en su propio paquete: el resto de usuarios no lo descarga.
-const Admin = lazy(() => import("./pages/Admin"));
+const Admin = lazyWithRetry(() => import("./pages/Admin"));
+
+// Reserva el espacio de la página para que no salte el layout al llegar el chunk.
+function RouteFallback() {
+  return <div className="min-h-[60dvh]" aria-busy="true" />;
+}
 
 function RequireAuth({ children }: Readonly<{ children: ReactElement }>) {
   const { isAuthenticated, loading } = useAuth();
@@ -53,6 +62,8 @@ function AppContent() {
     <div className="flex min-h-dvh flex-col">
       {!isAuthPage && <Navbar />}
       <main id="main-content" className={`flex-1${isAuthPage || isMapPage ? "" : " pb-24 md:pb-0"}`}>
+        <ChunkErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<MapaGasolineras />} />
           <Route path="/info" element={<Home />} />
@@ -75,9 +86,17 @@ function AppContent() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
+        </ChunkErrorBoundary>
       </main>
       {!isAuthPage && !isMapPage && <Footer />}
-      {isAuthenticated && !isAuthPage && <VoiceAssistantWidget />}
+      {isAuthenticated && !isAuthPage && (
+        <ChunkErrorBoundary silent>
+          <Suspense fallback={null}>
+            <VoiceAssistantWidget />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
     </div>
   );
 }

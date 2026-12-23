@@ -17,7 +17,9 @@
     "previous": "Anterior",
     "showing": "Mostrando",
     "of": "de",
-    "total": "Total"
+    "total": "Total",
+    "chunkError": "No se pudo cargar esta parte de la app. Recarga la página para ver la versión nueva.",
+    "reload": "Recargar"
   },
   "nav": {
     "home": "Inicio",

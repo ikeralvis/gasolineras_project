@@ -3,11 +3,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
-import HistorialPrecios from "./HistorialPrecios";
+import { Suspense } from "react";
+import { lazyWithRetry } from "../lib/lazyWithRetry";
+import ChunkErrorBoundary from "./ChunkErrorBoundary";
 import FavoritoButton from "./FavoritoButton";
 import HorarioDisplay, { type HorarioParsed } from "./HorarioDisplay";
 import { getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
+
+const HistorialPrecios = lazyWithRetry(() => import("./HistorialPrecios"));
 
 // API URL
 const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -356,7 +360,11 @@ export default function GasolineraDetalle() {
         </div>
 
         {/* HISTORIAL DE PRECIOS */}
-        <HistorialPrecios ideess={gasolinera.IDEESS} />
+        <ChunkErrorBoundary>
+          <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+            <HistorialPrecios ideess={gasolinera.IDEESS} />
+          </Suspense>
+        </ChunkErrorBoundary>
 
         {/* GASOLINERAS CERCANAS */}
         {cercanas.length > 0 && (

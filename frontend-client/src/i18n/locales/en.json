@@ -10,6 +10,8 @@
     "sort": "Sort",
     "reset": "Reset",
     "noResults": "No results found",
+    "chunkError": "This part of the app could not be loaded. Reload the page to get the new version.",
+    "reload": "Reload",
     "seeMore": "See more",
     "seeLess": "See less",
     "viewDetails": "View details",

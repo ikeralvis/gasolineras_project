@@ -5,7 +5,11 @@ import { FaHeart, FaMapMarkerAlt, FaRoute } from 'react-icons/fa';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../contexts/AuthContext';
 import GasolinerasTable from '../components/GasolinerasTable';
-import PrediccionRepostaje from '../components/PrediccionRepostaje';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
+import ChunkErrorBoundary from '../components/ChunkErrorBoundary';
+
+const PrediccionRepostaje = lazyWithRetry(() => import('../components/PrediccionRepostaje'));
 
 const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -244,7 +248,11 @@ export default function Favoritos() {
             </div>
 
             {/* Predicción de precios próximos 7 días: primero, porque es el valor añadido frente a una lista simple */}
-            <PrediccionRepostaje gasolineras={gasolineras} />
+            <ChunkErrorBoundary>
+              <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+                <PrediccionRepostaje gasolineras={gasolineras} />
+              </Suspense>
+            </ChunkErrorBoundary>
 
             {/* Tabla de gasolineras favoritas */}
             <div className="mt-6">
