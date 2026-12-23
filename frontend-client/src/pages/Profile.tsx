@@ -95,12 +95,12 @@ export default function Profile() {
     }
   };
 
-  /** Combustible y modelo van en el mismo PATCH; el modelo solo se envía si lo hay. */
+  /** Combustible y modelo van en el mismo PATCH; el modelo solo se envía si lo hay. Devuelve false si no se guardó. */
   const guardarPerfil = async (cambios: { combustible?: string; modelo?: string }) => {
-    if (!perfil) return;
+    if (!perfil) return false;
     const combustible = cambios.combustible ?? perfil.combustible_favorito ?? DEFAULT_COMBUSTIBLE;
     const modelo = (cambios.modelo ?? perfil.modelo_coche ?? "").trim();
-    if (combustible === perfil.combustible_favorito && modelo === (perfil.modelo_coche ?? "")) return;
+    if (combustible === perfil.combustible_favorito && modelo === (perfil.modelo_coche ?? "")) return true;
 
     setGuardando(true);
     setSaveOk("");
@@ -117,14 +117,17 @@ export default function Profile() {
       const data = await res.json();
       if (!res.ok || data?.error) {
         setError(data?.error || t("profile.errorSavingPreference"));
-        return;
+        return false;
       }
       setPerfil({ ...perfil, combustible_favorito: combustible, modelo_coche: modelo });
       await refreshUser();
-      setSaveOk(t("profile.updateSuccess"));
+      // El coche confirma en su propio formulario; este aviso es solo del combustible.
+      if (cambios.combustible !== undefined) setSaveOk(t("profile.updateSuccess"));
       if (onboarding) navigate("/gasolineras", { replace: true });
+      return true;
     } catch {
       setError(t("profile.networkErrorSavingPreference"));
+      return false;
     } finally {
       setGuardando(false);
     }
