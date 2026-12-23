@@ -107,7 +107,7 @@ export default function RefuelForm({ prefill, defaultFuel, onSave }: Readonly<Pr
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-3" aria-labelledby={`${uid}-titulo`}>
-      <h3 id={`${uid}-titulo`} className="text-sm font-bold text-fg">
+      <h3 id={`${uid}-titulo`} className="sr-only">
         {t("profile.refuel.add")}
       </h3>
 

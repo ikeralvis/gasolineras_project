@@ -1,24 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FUELS, formatPrice, type FuelId } from "../../lib/stations";
-import { buildRefuelsCsv, round2, todayInMadrid, type NuevoRepostaje, type Repostaje } from "../../lib/refuels";
+import { buildRefuelsCsv, round2, todayInMadrid, type Repostaje } from "../../lib/refuels";
 import type { RepostajesEstado } from "../../hooks/useRepostajes";
-import RefuelForm, { type RefuelPrefill } from "./RefuelForm";
 import { UnavailableNotice } from "./ProfileCard";
 
 interface Props {
   repostajes: Repostaje[];
   estado: RepostajesEstado;
-  defaultFuel: FuelId;
-  prefill: RefuelPrefill | null;
-  anadir: (repostaje: NuevoRepostaje) => Promise<void>;
   borrar: (id: number) => Promise<void>;
 }
 
 const etiquetaCombustible = (id: FuelId) => FUELS.find((f) => f.id === id)?.label ?? id;
 
-/** Registro de repostajes: formulario, historial con borrado y exportación CSV. */
-export default function RefuelsSection({ repostajes, estado, defaultFuel, prefill, anadir, borrar }: Readonly<Props>) {
+/** Historial de repostajes con borrado y exportación CSV. */
+export default function RefuelsSection({ repostajes, estado, borrar }: Readonly<Props>) {
   const { t, i18n } = useTranslation();
   const [error, setError] = useState("");
 
@@ -50,17 +46,13 @@ export default function RefuelsSection({ repostajes, estado, defaultFuel, prefil
 
   return (
     <div className="space-y-5">
-      {estado === "ready" && (
-        <RefuelForm key={prefill ? `${prefill.ideess}-${prefill.precio}` : "manual"} prefill={prefill ?? {}} defaultFuel={defaultFuel} onSave={anadir} />
-      )}
-
       {error && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
       )}
 
       <div>
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-fg">{t("profile.refuel.history")}</h3>
+        <div className="mb-2 flex items-center justify-end gap-2">
+          <h3 className="sr-only">{t("profile.refuel.history")}</h3>
           {repostajes.length > 0 && (
             <button
               type="button"

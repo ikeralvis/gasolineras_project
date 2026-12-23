@@ -28,7 +28,7 @@
   },
   "theme": {
     "label": "Theme",
-    "system": "System",
+    "system": "Auto",
     "light": "Light",
     "dark": "Dark"
   },
@@ -169,7 +169,11 @@
     "changeDown": "▼ {{value}} cents since yesterday",
     "changeUp": "▲ {{value}} cents since yesterday",
     "guestNotice": "Without an account, your favorites are saved only on this device.",
-    "guestLogin": "Log in"
+    "guestLogin": "Log in",
+    "spread": "{{cents}} cents/L between cheapest and priciest",
+    "loadError": "Your favorites could not be loaded.",
+    "retry": "Retry",
+    "prediction": "Price forecast"
   },
   "profile": {
     "title": "My Profile",
@@ -230,7 +234,8 @@
       "refuels": "Refuels",
       "vehicle": "Vehicle",
       "preferences": "Preferences",
-      "account": "Account"
+      "account": "Account",
+      "spending": "Spending"
     },
     "sectionsNav": "Profile sections",
     "dismiss": "Dismiss",
@@ -298,7 +303,8 @@
       "delete": "Delete",
       "deleteConfirm": "Delete this refuel?",
       "deleteError": "The refuel could not be deleted."
-    }
+    },
+    "back": "Back"
   },
   "auth": {
     "welcomeBack": "Welcome back!",
@@ -374,7 +380,12 @@
     "loadingDetails": "Loading details...",
     "nearbyStations": "Nearby Stations ({{count}})",
     "sortByDistance": "By distance",
-    "sortByPrice": "By price"
+    "sortByPrice": "By price",
+    "nearbyByPrice": "Nearby, cheapest first",
+    "noPrices": "No published prices.",
+    "shareCopied": "Link copied",
+    "shareError": "Could not share",
+    "priceHistory": "Price history"
   },
   "horario": {
     "schedule": "Schedule",
@@ -446,7 +457,8 @@
     "extraMinutes": "Extra min",
     "openInGoogle": "Open in Google Maps",
     "openInGoogleWithStop": "Open in Google Maps with stop",
-    "selectStop": "Select stop"
+    "selectStop": "Select stop",
+    "netSaving": "Net saving {{euros}} (vs. the priciest, detour deducted)"
   },
   "accessibility": {
     "clear": "Clear",
@@ -753,6 +765,39 @@
     "tooFew": "Too few stations within {{km}} km to compare",
     "aboveMedian": "{{cents}} cents above the area median",
     "belowMedian": "{{cents}} cents below the area median",
-    "atMedian": "At the area median"
+    "atMedian": "At the area median",
+    "tankSaving": "You save {{euros}} filling {{liters}} L",
+    "tankExtra": "You pay {{euros}} extra filling {{liters}} L"
+  },
+  "compare": {
+    "add": "Compare",
+    "added": "In comparison",
+    "see": "See comparison ({{n}})",
+    "full": "You can compare {{max}} at most.",
+    "title": "Compare",
+    "subtitle": "Filling {{liters}} L plus the round trip at {{consumption}} L/100 km, straight line.",
+    "noLocation": "Filling {{liters}} L. Turn on location to include the trip.",
+    "empty": "Pick two or three stations with the Compare button on their page.",
+    "goFavorites": "See my favorites",
+    "error": "The comparison could not be loaded.",
+    "favorites": "Compare the cheapest",
+    "best": "Best deal",
+    "tank": "Tank",
+    "trip": "Trip",
+    "total": "Total",
+    "difference": "Versus the best",
+    "change": "Since yesterday",
+    "remove": "Remove"
+  },
+  "advice": {
+    "title": "Refuel today?",
+    "today": "Refuel today",
+    "wait": "You can wait",
+    "same": "No clear change",
+    "todayText": "Expected to rise: {{euros}} more for {{liters}} L around {{date}}.",
+    "waitText": "Expected to drop: {{euros}} less for {{liters}} L on {{date}}.",
+    "sameText": "No change above 1 cent expected in the coming days.",
+    "untrusted": "The forecast for this station is not yet accurate enough to advise.",
+    "computed": "Calculated on {{date}}"
   }
 }

@@ -5,13 +5,14 @@ import ThemeSelector from "../ThemeSelector";
 import { BRANDS } from "../../data/brands";
 import { FUELS, getFuel, type FuelId } from "../../lib/stations";
 
-export type BrandFilter = "all" | "mine" | string;
-
 interface FilterPanelProps {
   fuel: FuelId;
   onFuelChange: (fuel: FuelId) => void;
-  brand: BrandFilter;
-  onBrandChange: (brand: BrandFilter) => void;
+  /** Ids de marca elegidas, o ["mine"]. Vacío = todas. */
+  brands: string[];
+  onBrandsChange: (brands: string[]) => void;
+  maxText: string;
+  onMaxChange: (value: string) => void;
   /** Solo se ofrece "Mis marcas" si el usuario tiene alguna guardada. */
   hasMyBrands: boolean;
 }
@@ -20,12 +21,17 @@ interface FilterPanelProps {
  * Un único botón en la barra de búsqueda (combustible actual + punto si hay marca filtrada)
  * que abre un panel con todos los filtros. Sustituye a las dos filas de chips.
  */
-export default function FilterPanel({ fuel, onFuelChange, brand, onBrandChange, hasMyBrands }: Readonly<FilterPanelProps>) {
+export default function FilterPanel({ fuel, onFuelChange, brands, onBrandsChange, maxText, onMaxChange, hasMyBrands }: Readonly<FilterPanelProps>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const brandActive = brand !== "all";
+  const brandActive = brands.length > 0 || maxText !== "";
+  const mine = brands[0] === "mine";
+  const toggle = (id: string) => {
+    const current = mine ? [] : brands;
+    onBrandsChange(current.includes(id) ? current.filter((b) => b !== id) : [...current, id]);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -88,22 +94,34 @@ export default function FilterPanel({ fuel, onFuelChange, brand, onBrandChange, 
 
           <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.08em] text-fg-muted">{t("explore.brands")}</p>
           <div className="grid max-h-[40dvh] grid-cols-4 gap-2 overflow-y-auto overscroll-contain pb-1">
-            <BrandTile label={t("explore.allBrands")} active={brand === "all"} onClick={() => onBrandChange("all")}>
+            <BrandTile label={t("explore.allBrands")} active={brands.length === 0} onClick={() => onBrandsChange([])}>
               <span className="text-[15px] font-extrabold text-fg-2">∗</span>
             </BrandTile>
             {hasMyBrands && (
-              <BrandTile label={t("explore.myBrands")} active={brand === "mine"} onClick={() => onBrandChange(brand === "mine" ? "all" : "mine")} accent>
+              <BrandTile label={t("explore.myBrands")} active={mine} onClick={() => onBrandsChange(mine ? [] : ["mine"])} accent>
                 <LuStar className="h-5 w-5 fill-amber-400 text-amber-500" aria-hidden="true" />
               </BrandTile>
             )}
             {BRANDS.map((b) => (
-              <BrandTile key={b.id} label={b.label} active={brand === b.id} onClick={() => onBrandChange(brand === b.id ? "all" : b.id)}>
+              <BrandTile key={b.id} label={b.label} active={brands.includes(b.id)} onClick={() => toggle(b.id)}>
                 <img src={b.logo} alt="" className="h-7 w-7 object-contain" draggable={false} />
               </BrandTile>
             ))}
           </div>
 
-          <div className="mt-3 flex justify-center md:hidden">
+          <label className="mt-3 flex items-center justify-between gap-3 text-[13px] font-bold text-fg-2">
+            {t("gasStations.maxPrice")}
+            <input
+              type="text"
+              inputMode="decimal"
+              value={maxText}
+              onChange={(e) => onMaxChange(e.target.value)}
+              placeholder={t("gasStations.maxPricePlaceholder")}
+              className="h-11 w-28 rounded-xl border border-line bg-surface-2 px-3 text-right text-base tabular-nums text-fg focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+            />
+          </label>
+
+          <div className="mt-3 md:hidden">
             <ThemeSelector />
           </div>
 

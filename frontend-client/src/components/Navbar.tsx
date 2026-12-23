@@ -129,7 +129,7 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-3">
-              <ThemeSelector />
+              <ThemeSelector compact />
               <LanguageSelector />
               {isAuthenticated ? (
                 <div className="flex items-center gap-2">

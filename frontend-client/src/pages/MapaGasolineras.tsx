@@ -9,19 +9,19 @@ import type { GeocodingLocation } from "../api/geocoding";
 import MapSearchBox from "../components/MapSearchBox";
 import DataFreshness from "../components/DataFreshness";
 import BottomSheet from "../components/map/BottomSheet";
-import FilterPanel, { type BrandFilter } from "../components/map/FilterPanel";
+import FilterPanel from "../components/map/FilterPanel";
 import StationCard, { type StationCardData } from "../components/map/StationCard";
 import StationDetail, { StationDetailHeader } from "../components/map/StationDetail";
 import { clusterIcon, searchPinIcon, stationPinIcon, userLocationIcon } from "../components/map/mapIcons";
 import type { SheetSnap } from "../components/map/sheetSnap";
 import { BRANDS, getBrandByRotulo } from "../data/brands";
-import { useSearchParams } from "react-router-dom";
+import { useSharedFilters } from "../hooks/useSharedFilters";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import {
   brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
   stationRotulo, tierOf, usesClusterMarkers, zoomForStationCount, STATION_MIN_ZOOM, type FuelId,
 } from "../lib/stations";
-import { FUEL_STORAGE_KEY, parseBrandParam, parseFuelParam, readSavedFuel } from "../lib/filterParams";
+import { brandQuery, parsePriceParam, readSavedFuel } from "../lib/filterParams";
 import { isInsideBounds, visibleRect, type GeoBounds } from "../lib/visibleArea";
 
 const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
@@ -71,18 +71,19 @@ function ViewportLoader({
   onError,
   retrySeq,
   widenSeq,
-  fuel,
+  query,
 }: Readonly<{
   onMarkers: (markers: GasMarker[]) => void;
   onViewport: Dispatch<SetStateAction<ViewportState>>;
   onError: (failed: boolean) => void;
   retrySeq: number;
   widenSeq: number;
-  fuel: FuelId;
+  /** Combustible y filtros que aplica el servidor. Debe venir memorizado. */
+  query: { fuel: FuelId; marcas?: string; precio_max?: number };
 }>) {
   const map = useMap();
   const seqRef = useRef(0);
-  const fuelRef = useRef(fuel);
+  const queryRef = useRef(query);
 
   const load = useCallback(async () => {
     const seq = ++seqRef.current;
@@ -100,7 +101,7 @@ function ViewportLoader({
         lat_sw: Math.max(-90, sw.lat - latPad),
         lon_sw: Math.max(-180, sw.lng - lonPad),
         zoom,
-        fuel: fuelRef.current,
+        ...queryRef.current,
       });
       if (seq === seqRef.current) {
         onMarkers(markers);
@@ -126,12 +127,15 @@ function ViewportLoader({
     if (retrySeq > 0) void load();
   }, [retrySeq, load]);
 
-  // Cambiar de combustible pide otra vez: el servidor devuelve los precios de ese combustible.
+  // Cambiar combustible o filtros pide otra vez, sin una petición por cada tecla del precio.
   useEffect(() => {
-    if (fuelRef.current === fuel) return;
-    fuelRef.current = fuel;
-    void load();
-  }, [fuel, load]);
+    if (queryRef.current === query) return;
+    const timer = setTimeout(() => {
+      queryRef.current = query;
+      void load();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, load]);
 
   useEffect(() => {
     if (widenSeq > 0) map.setZoom(map.getZoom() - 1);
@@ -269,31 +273,26 @@ export default function MapaGasolineras() {
   const [widenSeq, setWidenSeq] = useState(0);
   const [viewport, setViewport] = useState<ViewportState>({ zoom: savedLocation ? START_ZOOM : 6, loading: false, loads: 0 });
 
-  // Filtros en la URL (?fuel=&brand=): la URL manda sobre la preferencia guardada.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [savedFuel, setSavedFuel] = useState<FuelId>(readSavedFuel);
-  const fuel: FuelId = parseFuelParam(searchParams.get("fuel")) ?? savedFuel;
-  const brand: BrandFilter = parseBrandParam(searchParams.get("brand")) ?? "all";
+  // Filtros compartidos con la lista (?fuel=&brand=&max=). El servidor los aplica.
+  const { fuel: chosenFuel, brands, maxText, setParams } = useSharedFilters();
+  const fuel: FuelId = chosenFuel ?? readSavedFuel();
+  const myBrandIds = useMemo(() => new Set(marcas.map((m) => m.marca)), [marcas]);
+  const marcasQuery = brandQuery(brands, marcas.map((m) => m.marca));
+  const precioMax = parsePriceParam(maxText);
+  const query = useMemo(
+    () => ({ fuel, marcas: marcasQuery || undefined, precio_max: precioMax ?? undefined }),
+    [fuel, marcasQuery, precioMax],
+  );
+  const filtered = brands.length > 0 || maxText !== "";
+  const clearFilters = useCallback(() => setParams({ brand: null, max: null }), [setParams]);
   const [area, setArea] = useState<GeoBounds | null>(null);
   const handleArea = useCallback((bounds: GeoBounds) => {
     setArea((prev) => (prev && prev.south === bounds.south && prev.west === bounds.west && prev.north === bounds.north && prev.east === bounds.east ? prev : bounds));
   }, []);
 
-  const writeParam = useCallback((key: "fuel" | "brand", value: string, isDefault: boolean) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (isDefault) next.delete(key);
-      else next.set(key, value);
-      return next;
-    }, { replace: true });
-  }, [setSearchParams]);
-
-  const setFuel = useCallback((next: FuelId) => {
-    localStorage.setItem(FUEL_STORAGE_KEY, next);
-    setSavedFuel(next);
-    writeParam("fuel", next, false);
-  }, [writeParam]);
-  const setBrand = useCallback((next: BrandFilter) => writeParam("brand", next, next === "all"), [writeParam]);
+  const setFuel = useCallback((next: FuelId) => setParams({ fuel: next }), [setParams]);
+  const setBrands = useCallback((next: string[]) => setParams({ brand: next.join(",") }), [setParams]);
+  const setMax = useCallback((next: string) => setParams({ max: next }), [setParams]);
   const [sort, setSort] = useState<SortMode>("price");
   const [snap, setSnap] = useState<SheetSnap>("peek");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -356,16 +355,10 @@ export default function MapaGasolineras() {
   }, [requestFly]);
 
   // ───────── Datos derivados ─────────
-  const myBrandIds = useMemo(() => new Set(marcas.map((m) => m.marca)), [marcas]);
-
-  const stations = useMemo(() => {
-    const all = (markers as unknown as Array<StationMarker | ClusterMarker>).filter((m): m is StationMarker => m.type === "station");
-    return all.filter(({ station }) => {
-      if (brand === "all") return true;
-      const id = brandIdOf(stationRotulo(station));
-      return brand === "mine" ? id !== null && myBrandIds.has(id) : id === brand;
-    });
-  }, [markers, brand, myBrandIds]);
+  const stations = useMemo(
+    () => (markers as unknown as Array<StationMarker | ClusterMarker>).filter((m): m is StationMarker => m.type === "station"),
+    [markers],
+  );
 
   const clusters = useMemo(
     () => (markers as unknown as Array<StationMarker | ClusterMarker>).filter((m): m is ClusterMarker => m.type === "cluster"),
@@ -491,7 +484,7 @@ export default function MapaGasolineras() {
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <SpainView enabled={!savedLocation && !userLocation} />
         <FlyController request={fly} />
-        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} fuel={fuel} />
+        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} query={query} />
         <VisibleAreaTracker onArea={handleArea} />
         <AdaptiveZoom armed={adaptArmed} stationCount={visibleCount} loading={viewport.loading} loads={viewport.loads} onDone={adaptDone} />
 
@@ -546,21 +539,26 @@ export default function MapaGasolineras() {
               <FilterPanel
                 fuel={fuel}
                 onFuelChange={setFuel}
-                brand={brand}
-                onBrandChange={setBrand}
+                brands={brands}
+                onBrandsChange={setBrands}
+                maxText={maxText}
+                onMaxChange={setMax}
                 hasMyBrands={marcas.length > 0}
               />
             }
           />
         </div>
-        {brand !== "all" && (
+        {filtered && (
           <button
             type="button"
-            onClick={() => setBrand("all")}
-            className="tg-press tg-glass pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-2 text-xs font-bold text-fg"
+            onClick={clearFilters}
+            className="tg-press tg-glass pointer-events-auto inline-flex h-11 items-center gap-1.5 rounded-full pl-3 pr-2 text-xs font-bold text-fg"
             aria-label={t("explore.clearFilters")}
           >
-            {brand === "mine" ? t("explore.myBrands") : (getBrandById(brand)?.label ?? brand)}
+            {[
+              brands[0] === "mine" ? t("explore.myBrands") : brands.map((id) => getBrandById(id)?.label ?? id).join(", "),
+              precioMax === null ? "" : `≤ ${formatPrice(precioMax)} €`,
+            ].filter(Boolean).join(" · ")}
             <LuX className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" />
           </button>
         )}
@@ -619,10 +617,10 @@ export default function MapaGasolineras() {
               <p className="text-sm text-fg-muted">{t("explore.noStations")}</p>
               <button
                 type="button"
-                onClick={() => (brand === "all" ? setWidenSeq((n) => n + 1) : setBrand("all"))}
+                onClick={() => (filtered ? clearFilters() : setWidenSeq((n) => n + 1))}
                 className="tg-press min-h-11 rounded-full bg-(--color-primary) px-4 py-2 text-sm font-bold text-white"
               >
-                {t(brand === "all" ? "explore.widenArea" : "explore.clearFilters")}
+                {t(filtered ? "explore.clearFilters" : "explore.widenArea")}
               </button>
             </div>
           )

@@ -19,3 +19,22 @@ export function readSavedFuel(): FuelId {
   const saved = localStorage.getItem(FUEL_STORAGE_KEY);
   return FUELS.some((f) => f.id === saved) ? (saved as FuelId) : DEFAULT_FUEL;
 }
+
+/** ?brand=: ids separados por comas, o "mine". Acepta las etiquetas antiguas ("Repsol"). */
+export function parseBrandsParam(value: string | null): string[] {
+  const ids = (value ?? "").toLowerCase().split(",");
+  if (ids.includes("mine")) return ["mine"];
+  return BRANDS.map((b) => b.id).filter((id) => ids.includes(id));
+}
+
+/** Precio máximo válido o null (también mientras se está escribiendo "1,"). */
+export function parsePriceParam(value: string | null): number | null {
+  const price = Number((value ?? "").replace(",", "."));
+  return price > 0 && price < 10 ? price : null;
+}
+
+/** Marcas elegidas como texto que el servidor busca en el rótulo. "mine" usa las del usuario. */
+export function brandQuery(brands: string[], mine: Iterable<string>): string {
+  const ids = brands[0] === "mine" ? new Set(mine) : new Set(brands);
+  return BRANDS.filter((b) => ids.has(b.id)).flatMap((b) => b.keywords).join(",");
+}

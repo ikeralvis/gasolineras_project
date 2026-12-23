@@ -22,6 +22,7 @@ const Login = lazyWithRetry(() => import("./pages/Login"));
 const Register = lazyWithRetry(() => import("./pages/Register"));
 const Profile = lazyWithRetry(() => import("./pages/Profile"));
 const Favoritos = lazyWithRetry(() => import("./pages/Favoritos"));
+const Comparar = lazyWithRetry(() => import("./pages/Comparar"));
 const Legal = lazyWithRetry(() => import("./pages/Legal"));
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
 const Accessibility = lazyWithRetry(() => import("./pages/Accessibility"));
@@ -74,6 +75,7 @@ function AppContent() {
 
           <Route path="/gasolineras" element={<Gasolineras />} />
           <Route path="/gasolinera/:id" element={<GasolineraDetalle />} />
+          <Route path="/comparar" element={<Comparar />} />
           <Route path="/mapa" element={<Navigate to="/" replace />} />
           <Route path="/recarga" element={<MapaRecarga />} />
           <Route path="/rutas" element={<RequireAuth><Rutas /></RequireAuth>} />

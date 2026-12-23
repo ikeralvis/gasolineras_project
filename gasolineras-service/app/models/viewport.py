@@ -13,3 +13,5 @@ class MarkersViewport(BaseModel):
     lon_sw: float = Field(..., ge=-180, le=180)
     zoom: int = Field(..., ge=0, le=22)
     fuel: Optional[FuelId] = None
+    marcas: Optional[str] = Field(None, max_length=400)
+    precio_max: Optional[float] = Field(None, gt=0)

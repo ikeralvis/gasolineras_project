@@ -23,7 +23,7 @@ import {
 } from "../api/recomendacion";
 import { reverseGeocode, searchLocations } from "../api/geocoding";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
-import { getVehiculo } from "../api/garage";
+import { useTank } from '../hooks/useTank';
 
 type RouteLocation = {
   name: string;
@@ -189,7 +189,7 @@ function MapPickMode({ pickMode, onPick }: { pickMode: PickMode; onPick: (lat: n
 }
 
 export default function Rutas() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const isMobileLayout = useIsMobileLayout();
 
@@ -218,11 +218,7 @@ export default function Rutas() {
   const [pickMode, setPickMode] = useState<PickMode>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
   // Depósito del vehículo del perfil; sin dato (o sin sesión) se usa 50 L.
-  const [tanqueLitros, setTanqueLitros] = useState<number | null>(null);
-  useEffect(() => {
-    if (!user) return;
-    getVehiculo().then((v) => setTanqueLitros(v.deposito_litros)).catch(() => setTanqueLitros(null));
-  }, [user]);
+  const { liters: tanqueLitros, consumption } = useTank();
   const [routeError, setRouteError] = useState<string | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][]>([]);
   const [routeInfo, setRouteInfo] = useState<{ distanceKm: number; durationMin: number } | null>(null);
@@ -376,7 +372,7 @@ export default function Rutas() {
         top_n: resultLimit,
         peso_precio: 0.6,
         peso_desvio: 0.4,
-        litros_deposito: tanqueLitros ?? 50,
+        litros_deposito: tanqueLitros,
         evitar_peajes: avoidTolls,
         avoid_tolls: avoidTolls,
       });
@@ -880,6 +876,15 @@ export default function Rutas() {
                               +{station.desvio_km.toFixed(1)} km · +{formatDurationShort(station.desvio_min_estimado)}
                             </span>
                           </div>
+                          {station.ahorro_vs_mas_cara_eur != null && (
+                            // Lo que se ahorra descontando el combustible que gasta el desvío.
+                            <p className="mt-0.5 text-[11px] font-semibold text-fg-2 tabular-nums">
+                              {t("routes.netSaving", {
+                                euros: (station.ahorro_vs_mas_cara_eur - (station.desvio_km * consumption / 100) * station.precio_litro)
+                                  .toLocaleString(i18n.language, { style: "currency", currency: "EUR" }),
+                              })}
+                            </p>
+                          )}
                         </button>
                       );
                     })}

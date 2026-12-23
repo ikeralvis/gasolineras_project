@@ -28,7 +28,7 @@
   },
   "theme": {
     "label": "Gaia",
-    "system": "Automatikoa",
+    "system": "Auto",
     "light": "Argia",
     "dark": "Iluna"
   },
@@ -168,7 +168,11 @@
     "changeDown": "▼ {{value}} zent atzotik",
     "changeUp": "▲ {{value}} zent atzotik",
     "guestNotice": "Konturik gabe, zure gogokoak gailu honetan bakarrik gordetzen dira.",
-    "guestLogin": "Hasi saioa"
+    "guestLogin": "Hasi saioa",
+    "spread": "{{cents}} zent/L merkeenaren eta garestienaren artean",
+    "loadError": "Ezin izan dira zure gogokoak kargatu.",
+    "retry": "Saiatu berriro",
+    "prediction": "Prezioen iragarpena"
   },
   "profile": {
     "title": "Nire Profila",
@@ -229,7 +233,8 @@
       "refuels": "Erregaketak",
       "vehicle": "Ibilgailua",
       "preferences": "Hobespenak",
-      "account": "Kontua"
+      "account": "Kontua",
+      "spending": "Gastua"
     },
     "sectionsNav": "Profilaren atalak",
     "dismiss": "Itxi",
@@ -297,7 +302,8 @@
       "delete": "Ezabatu",
       "deleteConfirm": "Ezabatu erregaketa hau?",
       "deleteError": "Ezin izan da erregaketa ezabatu."
-    }
+    },
+    "back": "Itzuli"
   },
   "auth": {
     "welcomeBack": "Ongi etorri berriro!",
@@ -373,7 +379,12 @@
     "loadingDetails": "Xehetasunak kargatzen...",
     "nearbyStations": "Hurbileko gasolindegiak ({{count}})",
     "sortByDistance": "Distantziaren arabera",
-    "sortByPrice": "Prezioaren arabera"
+    "sortByPrice": "Prezioaren arabera",
+    "nearbyByPrice": "Inguruan, merkeenetik hasita",
+    "noPrices": "Ez dago preziorik.",
+    "shareCopied": "Esteka kopiatuta",
+    "shareError": "Ezin izan da partekatu",
+    "priceHistory": "Prezioen historia"
   },
   "horario": {
     "schedule": "Ordutegia",
@@ -445,7 +456,8 @@
     "extraMinutes": "Min. gehigarri",
     "openInGoogle": "Ireki Google Maps-en",
     "openInGoogleWithStop": "Ireki Google Maps-en geldialdiarekin",
-    "selectStop": "Hautatu geldialdia"
+    "selectStop": "Hautatu geldialdia",
+    "netSaving": "Benetako aurrezpena {{euros}} (garestienaren aldean, desbideratzea kenduta)"
   },
   "accessibility": {
     "clear": "Garbitu",
@@ -752,6 +764,39 @@
     "tooFew": "{{km}} km-ko eremuan gasolindegi gutxiegi daude alderatzeko",
     "aboveMedian": "Eremuko medianatik {{cents}} zentimo gora",
     "belowMedian": "Eremuko medianatik {{cents}} zentimo behera",
-    "atMedian": "Eremuko medianan"
+    "atMedian": "Eremuko medianan",
+    "tankSaving": "{{euros}} aurrezten dituzu {{liters}} L betetzean",
+    "tankExtra": "{{euros}} gehiago ordaintzen dituzu {{liters}} L betetzean"
+  },
+  "compare": {
+    "add": "Alderatu",
+    "added": "Alderaketan",
+    "see": "Alderaketa ikusi ({{n}})",
+    "full": "Gehienez {{max}} alderatu ditzakezu.",
+    "title": "Alderatu",
+    "subtitle": "{{liters}} L betetzea gehi joan-etorria, {{consumption}} L/100 km, lerro zuzenean.",
+    "noLocation": "{{liters}} L betetzea. Aktibatu kokapena bidaia zenbatzeko.",
+    "empty": "Hautatu bi edo hiru gasolindegi haien fitxako Alderatu botoiarekin.",
+    "goFavorites": "Nire gogokoak ikusi",
+    "error": "Ezin izan da alderaketa kargatu.",
+    "favorites": "Merkeenak alderatu",
+    "best": "Komeni zaizuna",
+    "tank": "Depositua",
+    "trip": "Bidaia",
+    "total": "Guztira",
+    "difference": "Onenaren aldean",
+    "change": "Atzotik",
+    "remove": "Kendu"
+  },
+  "advice": {
+    "title": "Gaur bete?",
+    "today": "Bete gaur",
+    "wait": "Itxaron dezakezu",
+    "same": "Aldaketa argirik ez",
+    "todayText": "Igotzea espero da: {{euros}} gehiago {{liters}} L-ko, {{date}} inguruan.",
+    "waitText": "Jaistea espero da: {{euros}} gutxiago {{liters}} L-ko, {{date}}.",
+    "sameText": "Datozen egunetan ez da zentimo 1etik gorako aldaketarik espero.",
+    "untrusted": "Gasolindegi honen iragarpena ez da oraindik aholkatzeko bezain zehatza.",
+    "computed": "Kalkulua: {{date}}"
   }
 }

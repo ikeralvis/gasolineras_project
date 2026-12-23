@@ -68,7 +68,7 @@ El permiso de admin se lee de `users.is_admin` en cada petición (`hooks/authHoo
 
 ### Predicción, rutas y recarga
 
-- `GET /api/prediction/batch`, `/status`, `/health`.
+- `GET /api/prediction/batch`, `/status`, `/health`. `batch` devuelve solo la última ejecución de cada estación, con `fiable`.
 - `POST /recomendacion/ruta`, `GET /recomendacion/…` (cercanas, combustibles); `POST /routing/directions`, `/matrix`.
 - `POST /api/charging/markers`, `GET /api/charging/details/{id}`.
 
@@ -91,7 +91,7 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 
 **Sync.** Cloud Scheduler (`Sincronizacion_diaria`) llama a las 06:00 y 14:00 Europe/Madrid con `force_sync=true`. La llamada a `/daily-sync-export`: descarga del Ministerio (`GOBIERNO_API_URL`) → reemplaza `gasolineras` → poda el histórico → inserta el día (`HISTORICAL_SCOPE`, `all` por defecto) → exporta Parquet a GCS. Rechaza datos del Ministerio que no sean de hoy o una descarga de menos de la mitad de estaciones, y escribe el histórico antes que el snapshot. Si falla la escritura responde 503 y se conservan los datos anteriores; el **modo memoria** solo cubre lecturas con la BD caída y se reintenta Neon a los 60 s (`services/sync_service.py`).
 
-**Predicción.** `prediction-service/main.py` lee los Parquet, elige estaciones (`SOURCE_MODE`: lista o favoritas), entrena un LightGBM cuantílico por estación y combustible y escribe 7 días. Tiene una fuga de datos conocida (ver FEATURES `F5-0`).
+**Predicción.** `prediction-service/main.py` lee los Parquet, elige estaciones (`SOURCE_MODE`: lista o favoritas), entrena un LightGBM cuantílico por estación y combustible y escribe 7 días. Marca `fiable` si en las últimas semanas el modelo acertó más que suponer "sin cambios"; si no, la app no aconseja. El job añade esa columna él mismo.
 
 **Mapa.** `pages/MapaGasolineras.tsx` pide `/markers` por viewport y calcula en cliente los terciles de precio, la distancia y el orden; la lista muestra como máximo 80 tarjetas.
 
@@ -105,6 +105,7 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 | `/info` | `Home` | no |
 | `/gasolineras`, `/gasolinera/:id` | listado y ficha | no |
 | `/recarga` | `MapaRecarga` | no |
+| `/comparar?ids=` | `Comparar` (2–3 estaciones) | no |
 | `/rutas`, `/favoritos`, `/profile` | | sí |
 | `/admin` | `Admin` (carga diferida) | sí + `is_admin` |
 | `/login`, `/register`, `/faq`, `/legal`, `/privacy`, `/accessibility` | | no |
@@ -133,6 +134,11 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 - `GET /api/gasolineras/cerca?orden=distancia|precio&fuel=`: ordena antes de limitar.
 - `GET /api/gasolineras/{id}/comparacion?fuel=&radio_km=`: puesto y mediana de la zona (con menos de 5 estaciones no hay puesto).
 - `GET /api/gasolineras/lote?ids=` (hasta 50): favoritas con el cambio desde ayer.
+
+- `GET /api/gasolineras/cerca` y `POST /markers` admiten `marcas` y `precio_max`; `/cerca` además `provincia`, `municipio` y `nombre` (con provincia o municipio no se limita por radio).
+- `GET /api/gasolineras/localidades`: provincias y sus municipios.
+
+Mapa y lista comparten búsqueda en la URL y la sesión (`hooks/useSharedFilters.ts`).
 
 El frontend guarda sin conexión la última respuesta del mapa (`lib/offline.ts`) y el service worker cachea los GET de `/api/gasolineras`.
 

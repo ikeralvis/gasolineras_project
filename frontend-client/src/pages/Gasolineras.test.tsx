@@ -85,6 +85,8 @@ describe("Gasolineras: filtros desde la URL", () => {
   });
 
   it("restaura combustible, orden, radio, marca y provincia desde la URL", async () => {
+    // El servidor ya devuelve filtrado: el navegador no vuelve a recortar.
+    hoisted.apiFetch.mockResolvedValue({ ok: true, json: async () => ({ gasolineras: [estacion("1", "Repsol", "Madrid", "1,459")] }) });
     renderAt("/gasolineras?fuel=diesel&sort=distance&km=20&brand=Repsol&provincia=Madrid");
 
     await waitFor(() => expect(screen.getByText("Repsol")).toBeTruthy());
@@ -92,8 +94,9 @@ describe("Gasolineras: filtros desde la URL", () => {
     expect(url).toContain("fuel=diesel");
     expect(url).toContain("orden=distancia");
     expect(url).toContain("km=20");
-    // Marca y provincia se aplican en cliente: solo la Repsol de Madrid.
-    expect(screen.queryByText("Shell")).toBeNull();
+    // Marca y provincia las filtra el servidor: van en la petición.
+    expect(url).toContain("marcas=repsol");
+    expect(url).toContain("provincia=Madrid");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("Diésel")).toBeTruthy();
   });

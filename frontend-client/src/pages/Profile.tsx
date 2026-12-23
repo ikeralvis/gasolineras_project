@@ -1,74 +1,77 @@
-import { useEffect, useState } from "react";
-import { useTranslation } from 'react-i18next';
-import { useAuth } from "../contexts/AuthContext";
+import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { LuCar, LuChartColumn, LuChevronLeft, LuChevronRight, LuFuel, LuPlus, LuSettings2, LuUser } from "react-icons/lu";
+import { useAuth } from "../contexts/AuthContext";
 import { apiFetch } from "../api/http";
 import { useRepostajes } from "../hooks/useRepostajes";
 import { FUELS, type FuelId } from "../lib/stations";
-import type { RefuelPrefill } from "../components/profile/RefuelForm";
-import { DEFAULT_COMBUSTIBLE, deriveCarFuelType, fuelIdOfProfile } from "../components/profile/fuelOptions";
-import { ProfileCard } from "../components/profile/ProfileCard";
+import { todayInMadrid, ultimosMeses } from "../lib/refuels";
+import RefuelForm, { type RefuelPrefill } from "../components/profile/RefuelForm";
+import { COMBUSTIBLES, DEFAULT_COMBUSTIBLE, deriveCarFuelType, fuelIdOfProfile } from "../components/profile/fuelOptions";
 import SpendingSection from "../components/profile/SpendingSection";
 import RefuelsSection from "../components/profile/RefuelsSection";
 import VehicleSection from "../components/profile/VehicleSection";
 import PreferencesSection from "../components/profile/PreferencesSection";
 import AccountSection from "../components/profile/AccountSection";
+import { UnavailableNotice } from "../components/profile/ProfileCard";
 
 interface Usuario {
-  id: number;
   nombre: string;
   email: string;
   is_admin: boolean;
   combustible_favorito?: string;
   modelo_coche?: string;
-  tipo_combustible_coche?: 'gasolina' | 'diesel' | 'electrico' | 'hibrido';
 }
 
-type TabId = "resumen" | "repostajes" | "vehiculo" | "preferencias" | "cuenta";
-const TABS: TabId[] = ["resumen", "repostajes", "vehiculo", "preferencias", "cuenta"];
+const SECTIONS = [
+  { id: "gasto", label: "profile.tabs.spending", Icon: LuChartColumn },
+  { id: "repostajes", label: "profile.tabs.refuels", Icon: LuFuel },
+  { id: "vehiculo", label: "profile.tabs.vehicle", Icon: LuCar },
+  { id: "preferencias", label: "profile.tabs.preferences", Icon: LuSettings2 },
+  { id: "cuenta", label: "profile.tabs.account", Icon: LuUser },
+] as const;
 
-const TAB_LABEL_KEY: Record<TabId, string> = {
-  resumen: "profile.tabs.summary",
-  repostajes: "profile.tabs.refuels",
-  vehiculo: "profile.tabs.vehicle",
-  preferencias: "profile.tabs.preferences",
-  cuenta: "profile.tabs.account",
-};
+type SectionId = (typeof SECTIONS)[number]["id"] | "nuevo";
 
 export default function Profile() {
-  const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
   const { isAuthenticated, logout, refreshUser } = useAuth();
   const [perfil, setPerfil] = useState<Usuario | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>("");
-  const [combustible, setCombustible] = useState<string>(DEFAULT_COMBUSTIBLE);
-  const [modelo, setModelo] = useState<string>("");
+  const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
-  const [saveOkMessage, setSaveOkMessage] = useState<string>("");
+  const [saveOk, setSaveOk] = useState("");
   const navigate = useNavigate();
-  const onboardingMode = searchParams.get('onboarding') === '1';
-  const prefill = readPrefill(searchParams);
-  const [tab, setTab] = useState<TabId>(() => (prefill ? "repostajes" : onboardingMode ? "vehiculo" : "resumen"));
+  const onboarding = params.get("onboarding") === "1";
+  const prefill = readPrefill(params);
   const repos = useRepostajes();
+
+  // La sección va en la URL: "atrás" del móvil vuelve al inicio del perfil.
+  const requested = params.get("s");
+  const section: SectionId | null =
+    requested === "nuevo" || SECTIONS.some((s) => s.id === requested)
+      ? (requested as SectionId)
+      : prefill ? "nuevo" : onboarding ? "vehiculo" : null;
+  // En escritorio siempre hay contenido a la derecha.
+  const shown: SectionId = section ?? "gasto";
+
+  const go = (next: SectionId | null) => {
+    setSaveOk("");
+    setError("");
+    setParams(next ? { s: next } : {});
+  };
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/login");
       return;
     }
-    setLoading(true);
-    apiFetch('/api/usuarios/me')
+    apiFetch("/api/usuarios/me")
       .then((r) => r.json())
-      .then((perfilData) => {
-        if (perfilData.error) setError(perfilData.error);
-        else {
-          setPerfil(perfilData);
-          setCombustible(perfilData.combustible_favorito || DEFAULT_COMBUSTIBLE);
-          setModelo(perfilData.modelo_coche || "");
-        }
-      })
-      .catch(() => setError(t('profile.errorLoadingUserData')))
+      .then((data) => (data.error ? setError(data.error) : setPerfil(data)))
+      .catch(() => setError(t("profile.errorLoadingUserData")))
       .finally(() => setLoading(false));
   }, [isAuthenticated, navigate, t]);
 
@@ -78,214 +81,185 @@ export default function Profile() {
   };
 
   const handleDelete = async () => {
-    if (!globalThis.confirm(t('profile.deleteConfirm'))) return;
-    setLoading(true);
+    if (!globalThis.confirm(t("profile.deleteConfirm"))) return;
     try {
-      const res = await apiFetch('/api/usuarios/me', { method: "DELETE" });
+      const res = await apiFetch("/api/usuarios/me", { method: "DELETE" });
       if (res.ok) {
         logout();
         navigate("/register");
       } else {
-        const data = await res.json();
-        setError(data.error || t('profile.errorDeletingAccount'));
+        setError((await res.json()).error || t("profile.errorDeletingAccount"));
       }
     } catch {
-      setError(t('profile.networkErrorDeletingAccount'));
-    } finally {
-      setLoading(false);
+      setError(t("profile.networkErrorDeletingAccount"));
     }
   };
 
-  /** Guarda combustible y modelo juntos (el backend los recibe en el mismo PATCH). */
+  /** Combustible y modelo van en el mismo PATCH; el modelo solo se envía si lo hay. */
   const guardarPerfil = async (cambios: { combustible?: string; modelo?: string }) => {
     if (!perfil) return;
-    const combustibleNuevo = cambios.combustible ?? combustible;
-    const modeloNuevo = (cambios.modelo ?? modelo).trim();
-    if (!modeloNuevo) {
-      setError(t('profile.vehicleModelRequired'));
-      return;
-    }
-    const tipo = deriveCarFuelType(combustibleNuevo);
-    const sinCambios =
-      combustibleNuevo === perfil.combustible_favorito &&
-      modeloNuevo === (perfil.modelo_coche || "") &&
-      tipo === (perfil.tipo_combustible_coche || '');
-    if (sinCambios) return;
+    const combustible = cambios.combustible ?? perfil.combustible_favorito ?? DEFAULT_COMBUSTIBLE;
+    const modelo = (cambios.modelo ?? perfil.modelo_coche ?? "").trim();
+    if (combustible === perfil.combustible_favorito && modelo === (perfil.modelo_coche ?? "")) return;
 
     setGuardando(true);
-    setSaveOkMessage("");
+    setSaveOk("");
     setError("");
     try {
-      const res = await apiFetch('/api/usuarios/me', {
+      const res = await apiFetch("/api/usuarios/me", {
         method: "PATCH",
         body: JSON.stringify({
-          combustible_favorito: combustibleNuevo,
-          modelo_coche: modeloNuevo,
-          tipo_combustible_coche: tipo,
+          combustible_favorito: combustible,
+          tipo_combustible_coche: deriveCarFuelType(combustible),
+          ...(modelo && { modelo_coche: modelo }),
         }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error || t('profile.errorSavingPreference'));
+      const data = await res.json();
+      if (!res.ok || data?.error) {
+        setError(data?.error || t("profile.errorSavingPreference"));
         return;
       }
-      const patchedPerfil = await res.json();
-      if (patchedPerfil?.error) { setError(patchedPerfil.error); return; }
-      const updatedPerfil = await (await apiFetch('/api/usuarios/me')).json();
-      if (!updatedPerfil.error) {
-        setPerfil(updatedPerfil);
-        setCombustible(updatedPerfil.combustible_favorito || DEFAULT_COMBUSTIBLE);
-        setModelo(updatedPerfil.modelo_coche || "");
-        await refreshUser();
-        setSaveOkMessage(t('profile.updateSuccess'));
-      }
-      if (onboardingMode) navigate('/gasolineras', { replace: true });
+      setPerfil({ ...perfil, combustible_favorito: combustible, modelo_coche: modelo });
+      await refreshUser();
+      setSaveOk(t("profile.updateSuccess"));
+      if (onboarding) navigate("/gasolineras", { replace: true });
     } catch {
-      setError(t('profile.networkErrorSavingPreference'));
+      setError(t("profile.networkErrorSavingPreference"));
     } finally {
       setGuardando(false);
     }
   };
 
-  const initials = perfil?.nombre
-    ? perfil.nombre.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-    : '?';
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-(--color-primary) border-t-transparent rounded-full animate-spin" />
+      <div className="grid min-h-[60dvh] place-items-center" aria-busy="true">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-(--color-primary) border-t-transparent" />
       </div>
     );
   }
 
   if (!perfil) {
-    return (
-      <div className="min-h-screen bg-surface flex items-center justify-center px-4">
-        <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-r-xl max-w-md">
-          <p className="text-red-700 font-medium">{error || t('profile.errorLoadingProfile')}</p>
-        </div>
-      </div>
-    );
+    return <p role="alert" className="mx-auto max-w-md p-6 text-center text-red-700">{error || t("profile.errorLoadingProfile")}</p>;
   }
 
+  const mes = ultimosMeses(repos.repostajes, todayInMadrid(), 1)[0];
+  const euros = (n: number) => n.toLocaleString(i18n.language, { style: "currency", currency: "EUR" });
+  const initials = perfil.nombre.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const detail: Partial<Record<SectionId, string>> = {
+    repostajes: repos.estado === "ready" ? String(repos.repostajes.length) : "",
+    vehiculo: perfil.modelo_coche,
+    preferencias: COMBUSTIBLES.find((c) => c.value === perfil.combustible_favorito)?.label,
+  };
+  const title = shown === "nuevo" ? t("profile.refuel.add") : t(SECTIONS.find((s) => s.id === shown)!.label);
+
   return (
-    <div className="min-h-screen bg-surface">
-      <div className="bg-linear-to-br from-(--color-primary) to-[#2A36B8] px-4 pt-10 pb-24">
-        <div className="max-w-md md:max-w-2xl mx-auto text-center text-white">
-          <div className="w-20 h-20 rounded-full bg-surface/20 backdrop-blur-sm border-2 border-surface/30 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+    <div className="mx-auto w-full max-w-5xl px-4 py-5 md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:items-start md:gap-8 md:py-8">
+      <aside className={`${section ? "hidden md:block" : ""} space-y-4 md:sticky md:top-20`}>
+        <header className="flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-(--color-primary) text-base font-bold text-white" aria-hidden="true">
             {initials}
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold text-fg">{perfil.nombre}</h1>
+            <p className="truncate text-sm text-fg-muted">{perfil.email}</p>
           </div>
-          <h1 className="text-2xl font-bold">{perfil.nombre}</h1>
-          <p className="text-white/70 text-sm mt-1 break-all">{perfil.email}</p>
-          {perfil.is_admin && (
-            <Link to="/admin" className="inline-flex items-center gap-1 mt-3 px-3 py-1 bg-amber-400/20 text-amber-200 border border-amber-400/30 rounded-full text-xs font-semibold">
-              Admin
-            </Link>
-          )}
-        </div>
-      </div>
+        </header>
 
-      <div className="max-w-md md:max-w-2xl mx-auto px-4 -mt-16 pb-12 space-y-4">
-        {onboardingMode && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800 text-sm">
-            {t('profile.onboardingBanner')}
-          </div>
+        {repos.estado === "ready" && (
+          <button type="button" onClick={() => go("gasto")} className="tg-press block w-full rounded-2xl bg-surface p-4 text-left ring-1 ring-line md:hidden">
+            <span className="text-sm text-fg-muted">{t("profile.spending.thisMonth")}</span>
+            <span className="mt-0.5 block text-3xl font-extrabold tracking-tight text-fg tg-num">{euros(mes.euros)}</span>
+            <span className="text-sm text-fg-muted tg-num">
+              {mes.litros.toLocaleString(i18n.language)} L · {mes.repostajes} {t("profile.spending.refuels").toLowerCase()}
+            </span>
+          </button>
         )}
 
-        {error && (
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm flex items-start gap-2">
-            <span className="flex-1">{error}</span>
-            <button type="button" onClick={() => setError("")} className="min-h-11 min-w-11 -my-2 -mr-2 text-red-600 hover:text-red-800">
-              ×<span className="sr-only">{t('profile.dismiss')}</span>
-            </button>
-          </div>
-        )}
+        <button type="button" onClick={() => go("nuevo")} className="tg-press flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-(--color-primary) text-[15px] font-bold text-white">
+          <LuPlus className="h-5 w-5" aria-hidden="true" />
+          {t("profile.refuel.add")}
+        </button>
 
-        <nav aria-label={t('profile.sectionsNav')} className="sticky top-0 z-10 -mx-4 overflow-x-auto [scrollbar-width:none] bg-surface/95 px-4 py-2 backdrop-blur">
-          <div role="tablist" className="flex gap-1.5">
-            {TABS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`tab-${id}`}
-                aria-selected={tab === id}
-                aria-controls={`panel-${id}`}
-                onClick={() => setTab(id)}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                  tab === id
-                    ? "border-(--color-primary) bg-(--color-primary) text-white"
-                    : "border-line bg-surface text-fg-2 hover:bg-surface-2"
-                }`}
-              >
-                {t(TAB_LABEL_KEY[id])}
-              </button>
-            ))}
-          </div>
+        <nav aria-label={t("profile.sectionsNav")}>
+          <ul className="list-none divide-y divide-line overflow-hidden rounded-2xl bg-surface p-0 ring-1 ring-line">
+            {SECTIONS.map(({ id, label, Icon }) => {
+              const active = shown === id;
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => go(id)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-13 w-full items-center gap-3 px-4 text-left transition-[background-color] duration-150 hover:bg-surface-2 ${active ? "md:bg-surface-3" : ""}`}
+                  >
+                    <Icon className="h-5 w-5 shrink-0 text-(--color-primary)" aria-hidden="true" />
+                    <span className="flex-1 text-[15px] font-semibold text-fg">{t(label)}</span>
+                    <span className="max-w-[40%] truncate text-sm text-fg-muted">{detail[id]}</span>
+                    <LuChevronRight className="h-4 w-4 shrink-0 text-fg-muted md:hidden" aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-4">
-          {tab === "resumen" && (
-            <ProfileCard title={t('profile.spending.title')} description={t('profile.spending.description')}>
-              <SpendingSection repostajes={repos.repostajes} estado={repos.estado} />
-            </ProfileCard>
-          )}
+        {perfil.is_admin && (
+          <Link to="/admin" className="flex min-h-11 items-center justify-center text-sm font-semibold text-(--color-primary)">
+            Admin
+          </Link>
+        )}
+      </aside>
 
-          {tab === "repostajes" && (
-            <ProfileCard title={t('profile.refuel.title')} description={t('profile.refuel.description')}>
-              <RefuelsSection
-                repostajes={repos.repostajes}
-                estado={repos.estado}
-                defaultFuel={fuelIdOfProfile(perfil.combustible_favorito)}
-                prefill={prefill}
-                anadir={repos.anadir}
-                borrar={repos.borrar}
-              />
-            </ProfileCard>
-          )}
-
-          {tab === "vehiculo" && (
-            <ProfileCard title={t('profile.vehicleTitle')} description={t('profile.vehicleDescription')}>
-              <VehicleSection
-                modelo={perfil.modelo_coche || ""}
-                guardando={guardando}
-                onGuardarModelo={(m) => guardarPerfil({ modelo: m })}
-              />
-            </ProfileCard>
-          )}
-
-          {tab === "preferencias" && (
-            <ProfileCard title={t('profile.preferencesTitle')} description={t('profile.preferencesDescription')}>
-              <PreferencesSection
-                combustible={perfil.combustible_favorito || DEFAULT_COMBUSTIBLE}
-                guardando={guardando}
-                onGuardarCombustible={(c) => guardarPerfil({ combustible: c })}
-              />
-            </ProfileCard>
-          )}
-
-          {tab === "cuenta" && (
-            <ProfileCard title={t('profile.accountInfo')}>
-              <AccountSection
-                nombre={perfil.nombre}
-                email={perfil.email}
-                isAdmin={perfil.is_admin}
-                onLogout={handleLogout}
-                onDelete={handleDelete}
-              />
-            </ProfileCard>
-          )}
+      <section aria-label={title} className={`${section ? "" : "hidden md:block"} min-w-0 space-y-3`}>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => go(null)} aria-label={t("profile.back")} className="tg-press -ml-3 grid h-11 w-11 place-items-center rounded-full text-(--color-primary) md:hidden">
+            <LuChevronLeft className="h-6 w-6" aria-hidden="true" />
+          </button>
+          <h2 className="text-xl font-bold tracking-tight text-fg">{title}</h2>
         </div>
 
-        {saveOkMessage && (
-          <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
-            {saveOkMessage}
-          </p>
-        )}
-      </div>
+        {onboarding && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{t("profile.onboardingBanner")}</p>}
+        {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {saveOk && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{saveOk}</p>}
+
+        <Panel>
+          {shown === "gasto" && <SpendingSection repostajes={repos.repostajes} estado={repos.estado} />}
+          {shown === "repostajes" && <RefuelsSection repostajes={repos.repostajes} estado={repos.estado} borrar={repos.borrar} />}
+          {shown === "nuevo" &&
+            (repos.estado === "unavailable" ? (
+              <UnavailableNotice />
+            ) : (
+              <RefuelForm
+                key={prefill ? `${prefill.ideess}-${prefill.precio}` : "manual"}
+                prefill={prefill ?? {}}
+                defaultFuel={fuelIdOfProfile(perfil.combustible_favorito)}
+                onSave={async (repostaje) => {
+                  await repos.anadir(repostaje);
+                  go("repostajes");
+                }}
+              />
+            ))}
+          {shown === "vehiculo" && (
+            <VehicleSection modelo={perfil.modelo_coche || ""} guardando={guardando} onGuardarModelo={(m) => guardarPerfil({ modelo: m })} />
+          )}
+          {shown === "preferencias" && (
+            <PreferencesSection
+              combustible={perfil.combustible_favorito || DEFAULT_COMBUSTIBLE}
+              guardando={guardando}
+              onGuardarCombustible={(c) => guardarPerfil({ combustible: c })}
+            />
+          )}
+          {shown === "cuenta" && (
+            <AccountSection nombre={perfil.nombre} email={perfil.email} isAdmin={perfil.is_admin} onLogout={handleLogout} onDelete={handleDelete} />
+          )}
+        </Panel>
+      </section>
     </div>
   );
+}
+
+function Panel({ children }: Readonly<{ children: ReactNode }>) {
+  return <div className="rounded-2xl bg-surface p-4 ring-1 ring-line md:p-6">{children}</div>;
 }
 
 /** ?repostar=<ideess>&estacion=&fuel=&precio= abre el formulario de repostaje ya rellenado. */
