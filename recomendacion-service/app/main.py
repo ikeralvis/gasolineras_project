@@ -2,6 +2,7 @@
 Punto de entrada de la aplicación FastAPI – Servicio de Recomendación.
 """
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routes.recomendacion import router as recomendacion_router
 from app.routes.routing import router as routing_router
+from app.services.gasolineras_client import close_http_client
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Logging
@@ -22,7 +24,14 @@ logger = logging.getLogger(__name__)
 # ─────────────────────────────────────────────────────────────────────────────
 # FastAPI
 # ─────────────────────────────────────────────────────────────────────────────
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+    await close_http_client()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Recomendación de Gasolineras",
     description=(
         "Servicio independiente que, dada una ruta A→B, "

@@ -31,6 +31,7 @@ from app.services.postgis_candidates import (
     supports_postgis_fuel,
 )
 from app.services.recommender import build_recommendations
+from app.services.gasolineras_client import fetch_gasolineras, get_raw_stations
 from app.services.geo_math import build_route_corridor, haversine_km
 from shapely.geometry import Point
 from app.services.routing import get_route
@@ -43,50 +44,25 @@ def _parse_coord(raw) -> float:
     return float(str(raw or "").replace(",", "."))
 
 
-def _parse_station_items(data: object) -> list:
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        return data.get("gasolineras") or data.get("ListaEESSPrecio") or data.get("data") or []
-    return []
-
-
 async def _fetch_stations_from_api(
     combustible: str,
     route_coordinates: list,
     buffer_km: float,
-    client: httpx.AsyncClient,
 ) -> list[GasolineraInternal]:
-    """Descarga gasolineras filtrando en memoria por corredor de ruta.
+    """Filtra en memoria por corredor de ruta las gasolineras de la caché compartida.
 
-    Intenta primero GASOLINERAS_API_URL (gateway/interno); si falla, cae a
-    GOBIERNO_API_URL (Ministerio de España, ~11 000 registros, sin límite).
+    La descarga (gateway con fallback al Ministerio) la hace get_raw_stations().
     """
     precio_field = COMBUSTIBLE_FIELD_MAP.get(combustible)
     if not precio_field:
         return []
 
-    urls_to_try: list[tuple[str, str]] = [
-        (settings.GASOLINERAS_API_URL, "gateway"),
-    ]
-    if settings.GOBIERNO_API_URL and settings.GOBIERNO_API_URL != settings.GASOLINERAS_API_URL:
-        urls_to_try.append((settings.GOBIERNO_API_URL, "ministerio"))
-
-    data = None
-    for url, source_name in urls_to_try:
-        try:
-            resp = await client.get(url, timeout=settings.GASOLINERAS_TIMEOUT_S)
-            resp.raise_for_status()
-            data = resp.json()
-            logger.info("Gasolineras obtenidas de %s", source_name)
-            break
-        except Exception as exc:
-            logger.warning("Error al obtener gasolineras de %s (%s): %s", source_name, url[:80], exc)
-
-    if data is None:
+    try:
+        items = await get_raw_stations()
+    except Exception as exc:
+        logger.warning("No se pudieron obtener gasolineras: %s", exc)
         return []
 
-    items = _parse_station_items(data)
     corridor = build_route_corridor(route_coordinates, buffer_km)
 
     result: list[GasolineraInternal] = []
@@ -267,7 +243,6 @@ async def recomendar_ruta(body: RecomendacionRequest) -> RecomendacionResponse:
                     combustible=body.combustible,
                     route_coordinates=route.coordinates,
                     buffer_km=route_buffer_km,
-                    client=client,
                 )
                 station_source = "api"
 
