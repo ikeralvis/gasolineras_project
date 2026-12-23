@@ -124,3 +124,14 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 ## 7. Cómo explorar sin gastar contexto
 
 `graphify query "…"` para preguntas amplias; `graphify def|callers|importers|tests NOMBRE` para búsquedas concretas; `graphify update .` tras cambiar código.
+
+## Precios por combustible, zona y lote
+
+`fuel` es `g95` (por defecto), `g98`, `diesel` o `dieselPlus`.
+
+- `POST /api/gasolineras/markers`: `fuel` opcional.
+- `GET /api/gasolineras/cerca?orden=distancia|precio&fuel=`: ordena antes de limitar.
+- `GET /api/gasolineras/{id}/comparacion?fuel=&radio_km=`: puesto y mediana de la zona (con menos de 5 estaciones no hay puesto).
+- `GET /api/gasolineras/lote?ids=` (hasta 50): favoritas con el cambio desde ayer.
+
+El frontend guarda sin conexión la última respuesta del mapa (`lib/offline.ts`) y el service worker cachea los GET de `/api/gasolineras`.

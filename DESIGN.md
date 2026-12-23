@@ -29,7 +29,7 @@ Colores de marca de las gasolineras: `src/data/brands.ts`, único registro de lo
 
 **Color de marca.** Uno solo: `var(--color-primary)` (`#22307a`). El manifiesto PWA (`vite.config.ts`) lo repite como literal porque no lee variables CSS.
 
-No hay tema oscuro.
+Tema oscuro: sigue al sistema, con elección en la barra (escritorio), en el pie y en los filtros del mapa (móvil). Tokens en `src/theme/tokens.css`; no uses colores fijos en componentes.
 
 ## Tipografía
 
