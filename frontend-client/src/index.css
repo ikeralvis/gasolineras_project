@@ -365,7 +365,7 @@ input, textarea, select {
 
 .leaflet-container { font-family: inherit; background: #e8edf3; }
 /* Teselas de OpenStreetMap algo más calmadas para que los precios destaquen */
-.leaflet-tile-pane { filter: saturate(0.7) contrast(0.94) brightness(1.04); }
+.leaflet-tile-pane { filter: saturate(0.35) contrast(0.9) brightness(1.06); }
 .leaflet-control-attribution { font-size: 10px; background: rgba(255, 255, 255, 0.7) !important; border-radius: 8px 0 0 0; }
 /* En móvil la hoja en posición peek (188 px) tapa la esquina inferior: la atribución se eleva justo encima. */
 @media (max-width: 767px) {
@@ -392,6 +392,10 @@ input, textarea, select {
 	-webkit-backdrop-filter: blur(22px) saturate(1.5);
 	backdrop-filter: blur(22px) saturate(1.5);
 	box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
+}
+/* Prolonga la hoja por debajo para que al estirarla no asome el mapa. */
+@media (max-width: 767px) {
+	.tg-sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 8rem; background: #fff; }
 }
 @media (min-width: 768px) {
 	.tg-sheet { border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16); }
@@ -420,5 +424,8 @@ input, textarea, select {
 @media (prefers-reduced-motion: reduce) {
 	.tg-user__pulse { animation: none; }
 	.tg-pin, .tg-cluster, .tg-press { transition: none; }
+	.tg-press:active { transform: none; }
+	.tg-sheet { transition: none !important; }
 	.tg-panel { animation: none; }
 }
+

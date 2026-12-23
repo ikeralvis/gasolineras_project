@@ -1,4 +1,5 @@
 import { Suspense, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import type { ReactElement } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -135,7 +136,10 @@ function App() {
   return (
     <AuthProvider>
       <LocationProvider>
-        <AppContent />
+        {/* framer-motion no respeta "reducir movimiento" si no se le pide. */}
+        <MotionConfig reducedMotion="user">
+          <AppContent />
+        </MotionConfig>
       </LocationProvider>
     </AuthProvider>
   );

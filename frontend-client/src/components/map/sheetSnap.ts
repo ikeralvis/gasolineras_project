@@ -27,3 +27,11 @@ export function pickSnap(visible: number, velocityUp: number, heights: Record<Sh
   }
   return best;
 }
+
+/** Resistencia progresiva fuera de los topes: cuanto más se tira, menos sigue la hoja. */
+export function rubberband(visible: number, min: number, max: number, reach = 120): number {
+  if (visible >= min && visible <= max) return visible;
+  const bound = visible < min ? min : max;
+  const overshoot = visible - bound;
+  return bound + (overshoot * reach * 0.55) / (reach + 0.55 * Math.abs(overshoot));
+}

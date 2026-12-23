@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { pickSnap, snapHeights, type SheetSnap } from "./sheetSnap";
+import { pickSnap, rubberband, snapHeights, type SheetSnap } from "./sheetSnap";
 
 interface BottomSheetProps {
   snap: SheetSnap;
@@ -19,6 +19,7 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
   const sheetRef = useRef<HTMLDivElement>(null);
   const [total, setTotal] = useState(480);
   const [dragVisible, setDragVisible] = useState<number | null>(null);
+  const visibleRef = useRef(0);
   const dragRef = useRef<{ startY: number; startVisible: number; lastY: number; lastT: number; velocity: number } | null>(null);
 
   useLayoutEffect(() => {
@@ -33,18 +34,26 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
 
   const heights = snapHeights(total);
   const visible = dragVisible ?? heights[snap];
-  const offsetY = Math.max(0, total - visible);
+  // Negativo solo al estirar por encima del tope; en reposo nunca baja de cero.
+  const offsetY = dragVisible === null ? Math.max(0, total - visible) : total - visible;
 
   const onPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     (event.currentTarget as HTMLDivElement).setPointerCapture(event.pointerId);
+    // Se parte de donde está la hoja en pantalla, no del destino: así se puede agarrar a mitad de animación.
+    const el = sheetRef.current;
+    const onScreen = el && typeof DOMMatrixReadOnly !== "undefined"
+      ? total - new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
+      : heights[snap];
+    visibleRef.current = onScreen;
+    setDragVisible(onScreen);
     dragRef.current = {
       startY: event.clientY,
-      startVisible: heights[snap],
+      startVisible: onScreen,
       lastY: event.clientY,
       lastT: event.timeStamp,
       velocity: 0,
     };
-  }, [heights, snap]);
+  }, [heights, snap, total]);
 
   const onPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
@@ -55,17 +64,16 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
     drag.lastY = event.clientY;
     drag.lastT = event.timeStamp;
     const next = drag.startVisible + (drag.startY - event.clientY);
-    setDragVisible(Math.min(heights.full, Math.max(heights.peek * 0.6, next)));
+    visibleRef.current = rubberband(next, heights.peek, heights.full);
+    setDragVisible(visibleRef.current);
   }, [heights]);
 
   const endDrag = useCallback(() => {
     const drag = dragRef.current;
     dragRef.current = null;
     if (!drag) return;
-    setDragVisible((current) => {
-      if (current !== null) onSnapChange(pickSnap(current, drag.velocity, heights));
-      return null;
-    });
+    onSnapChange(pickSnap(visibleRef.current, drag.velocity, heights));
+    setDragVisible(null);
   }, [heights, onSnapChange]);
 
   useEffect(() => () => { dragRef.current = null; }, []);
@@ -98,7 +106,7 @@ export default function BottomSheet({ snap, onSnapChange, header, children, labe
       <div
         className={`min-h-0 flex-1 overscroll-contain px-3 md:!pb-4 ${snap === "peek" ? "overflow-hidden md:overflow-y-auto" : "overflow-y-auto"}`}
         // La parte de la hoja que queda fuera de pantalla se compensa para poder llegar al final del contenido.
-        style={{ paddingBottom: offsetY + 16 }}
+        style={{ paddingBottom: Math.max(0, offsetY) + 16 }}
       >
         {children}
       </div>
