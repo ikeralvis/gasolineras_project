@@ -10,7 +10,7 @@
     "sort": "Ordenatu",
     "reset": "Berrezarri",
     "noResults": "Ez da emaitzarik aurkitu",
-    "chunkError": "Aplikazioaren zati hau ezin izan da kargatu. Berritu orria bertsio berria ikusteko.",
+    "chunkError": "Zerbaitek huts egin du aplikazioaren zati hau erakustean. Kargatu orria berriro.",
     "reload": "Berritu",
     "seeMore": "Ikusi gehiago",
     "seeLess": "Ikusi gutxiago",
@@ -130,7 +130,14 @@
     "location": "Kokapena",
     "favorite": "Gog",
     "actions": "Ekintzak",
-    "highlightedForYou": "Zuretzat nabarmenduta"
+    "highlightedForYou": "Zuretzat nabarmenduta",
+    "yourFavorites": "Zure gogokoak",
+    "favoritesShort": "Gogokoak",
+    "stationFallback": "Gasolindegia",
+    "showResults": "Ikusi {{count}} gasolindegi",
+    "openStation": "Ireki {{name}}, {{place}}",
+    "widenSearch": "Zabaldu erradioa {{km}} km-ra",
+    "noResultsHint": "Saiatu iragazki bat kentzen edo bilaketa zabaltzen."
   },
   "favorites": {
     "title": "Nire Gogokoak",

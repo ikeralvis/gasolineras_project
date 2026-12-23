@@ -10,7 +10,7 @@
     "sort": "Sort",
     "reset": "Reset",
     "noResults": "No results found",
-    "chunkError": "This part of the app could not be loaded. Reload the page to get the new version.",
+    "chunkError": "Something went wrong showing this part of the app. Reload the page.",
     "reload": "Reload",
     "seeMore": "See more",
     "seeLess": "See less",
@@ -131,7 +131,14 @@
     "location": "Location",
     "favorite": "Fav",
     "actions": "Actions",
-    "highlightedForYou": "Highlighted for you"
+    "highlightedForYou": "Highlighted for you",
+    "yourFavorites": "Your favorites",
+    "favoritesShort": "Favorites",
+    "stationFallback": "Gas station",
+    "showResults": "View {{count}} gas stations",
+    "openStation": "Open {{name}}, {{place}}",
+    "widenSearch": "Widen radius to {{km}} km",
+    "noResultsHint": "Try removing a filter or widening the search."
   },
   "favorites": {
     "title": "My Favorites",

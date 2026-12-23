@@ -18,7 +18,7 @@
     "showing": "Mostrando",
     "of": "de",
     "total": "Total",
-    "chunkError": "No se pudo cargar esta parte de la app. Recarga la página para ver la versión nueva.",
+    "chunkError": "Algo ha fallado al mostrar esta parte de la app. Recarga la página.",
     "reload": "Recargar"
   },
   "nav": {
@@ -131,7 +131,14 @@
     "location": "Ubicación",
     "favorite": "Fav",
     "actions": "Acciones",
-    "highlightedForYou": "Destacadas para ti"
+    "highlightedForYou": "Destacadas para ti",
+    "yourFavorites": "Tus favoritas",
+    "favoritesShort": "Favoritas",
+    "stationFallback": "Gasolinera",
+    "showResults": "Ver {{count}} gasolineras",
+    "openStation": "Abrir {{name}}, {{place}}",
+    "widenSearch": "Ampliar radio a {{km}} km",
+    "noResultsHint": "Prueba a quitar algún filtro o a ampliar la búsqueda."
   },
   "favorites": {
     "title": "Mis Favoritos",

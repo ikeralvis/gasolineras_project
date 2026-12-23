@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
 import DataFreshness from '../components/DataFreshness';
-import GasolinerasTable from "../components/GasolinerasTable";
-import FavoritoButton from "../components/FavoritoButton";
+import StationList from "../components/StationList";
+import StationListCard from "../components/StationListCard";
+import type { StationCardData } from "../components/map/StationCard";
 import { getGasolinerasCerca } from "../api/gasolineras";
 import { useAuth } from "../contexts/AuthContext";
 import { useLocationContext } from "../contexts/LocationContext";
 import { BRANDS, getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
+import { computeTiers, parsePrice, tierOf } from "../lib/stations";
 
 const MARCAS_POPULARES = BRANDS.map(b => ({ nombre: b.label, color: b.color }));
 
@@ -50,7 +52,6 @@ const normalizeGasolinera = (g: any) => {
 
 export default function Gasolineras() {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { user, isAuthenticated } = useAuth();
     const { location: ctxLocation } = useLocationContext();
     const { marcas: marcasFavoritas, esMarcaFavorita, getSocio } = useBrandPreferences();
@@ -94,7 +95,7 @@ export default function Gasolineras() {
             .filter(Boolean)
     )].sort((a, b) => a.localeCompare(b));
 
-    const getDistanceKm = (g: any): number | null => {
+    const getDistanceKm = useCallback((g: any): number | null => {
         const direct = asNumber(g?.distancia_km);
         if (direct !== null) return direct;
         if (!userLocation) return null;
@@ -102,7 +103,7 @@ export default function Gasolineras() {
         const lon = asNumber(g?.Longitud ?? g?.longitud);
         if (lat === null || lon === null) return null;
         return calcDistanceKm(userLocation.lat, userLocation.lon, lat, lon);
-    };
+    }, [userLocation]);
 
     const cargarTodasLasGasolineras = async () => {
         try {
@@ -259,7 +260,7 @@ export default function Gasolineras() {
         }
 
         setFiltered(resultado);
-    }, [provincia, municipio, nombre, precioMax, combustibleSeleccionado, gasolineras, marcasSeleccionadas, soloConPrecio, usarCercania, userLocation, radioKm, modoOrden, ordenAsc]);
+    }, [provincia, municipio, nombre, precioMax, combustibleSeleccionado, gasolineras, marcasSeleccionadas, soloConPrecio, usarCercania, userLocation, radioKm, modoOrden, ordenAsc, getDistanceKm]);
 
     useEffect(() => {
         if (!usarCercania || !userLocation) return;
@@ -313,24 +314,40 @@ export default function Gasolineras() {
 
     const activeFiltersCount = [provincia, municipio, nombre, precioMax].filter(Boolean).length + marcasSeleccionadas.length + (usarCercania ? 1 : 0);
 
-    // Gasolineras de marcas favoritas del usuario dentro de los resultados actuales,
-    // destacadas arriba de la lista (socios primero) sin alterar el orden elegido por el usuario.
-    const destacadas = useMemo(() => {
-        if (!isAuthenticated || marcasFavoritas.length === 0) return [];
-        return filtered
-            .filter(g => {
-                const brand = getBrandByRotulo(asText(g["Rótulo"] ?? g.Rotulo));
-                return brand !== null && esMarcaFavorita(brand.id);
-            })
-            .sort((a, b) => {
-                const brandA = getBrandByRotulo(asText(a["Rótulo"] ?? a.Rotulo));
-                const brandB = getBrandByRotulo(asText(b["Rótulo"] ?? b.Rotulo));
-                const socioA = brandA ? getSocio(brandA.id) : false;
-                const socioB = brandB ? getSocio(brandB.id) : false;
-                return socioA === socioB ? 0 : (socioA ? -1 : 1);
-            })
-            .slice(0, 4);
-    }, [filtered, marcasFavoritas, isAuthenticated, esMarcaFavorita, getSocio]);
+    // Tarjetas de la lista (mismo nivel de precio que el mapa: terciles de lo visible).
+    // Destacadas: marcas favoritas del usuario, socios primero, sin alterar el orden elegido.
+    const { cards, destacadas } = useMemo(() => {
+        const prices = filtered.map(g => parsePrice(g[combustibleSeleccionado])).filter((p): p is number => p !== null);
+        const tiers = computeTiers(prices);
+        const toCard = (g: any): StationCardData => {
+            const name = asText(g["Rótulo"] ?? g.Rotulo);
+            const price = parsePrice(g[combustibleSeleccionado]);
+            const brandId = getBrandByRotulo(name)?.id;
+            return {
+                id: String(g.IDEESS),
+                name,
+                place: [asText(g.Municipio), asText(g.Provincia)].filter(Boolean).join(", "),
+                price,
+                tier: tierOf(price, tiers),
+                distanceKm: getDistanceKm(g),
+                cheapest: false,
+                member: brandId && getSocio(brandId) ? "partner" : brandId && esMarcaFavorita(brandId) ? "favorite" : "none",
+            };
+        };
+        const list = filtered.map(toCard);
+        let cheapest: StationCardData | null = null;
+        for (const card of list) {
+            if (card.price !== null && (cheapest === null || card.price < (cheapest.price ?? Infinity))) cheapest = card;
+        }
+        if (cheapest) cheapest.cheapest = true;
+        const destacadasList = isAuthenticated && marcasFavoritas.length > 0
+            ? list
+                .filter(card => card.member !== "none")
+                .sort((a, b) => Number(b.member === "partner") - Number(a.member === "partner"))
+                .slice(0, 4)
+            : [];
+        return { cards: list, destacadas: destacadasList };
+    }, [filtered, combustibleSeleccionado, getDistanceKm, isAuthenticated, marcasFavoritas, esMarcaFavorita, getSocio]);
 
     const renderTableContent = () => {
         if (loading) {
@@ -348,13 +365,37 @@ export default function Gasolineras() {
             );
         }
         if (filtered.length === 0) {
+            const widerKm = Math.min(200, radioKm * 2);
             return (
-                <div className="text-center py-12">
-                    <p className="text-lg text-gray-600">{t('gasStations.noStationsWithFuel', { fuel: combustibleSeleccionado.replace("Precio ", "") })}</p>
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-10 text-center">
+                    <p className="text-lg font-semibold text-slate-900">
+                        {t('gasStations.noStationsWithFuel', { fuel: combustibleSeleccionado.replace("Precio ", "") })}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500">{t('gasStations.noResultsHint')}</p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2">
+                        {activeFiltersCount > 0 && (
+                            <button
+                                type="button"
+                                onClick={limpiarFiltros}
+                                className="min-h-11 rounded-xl bg-(--color-primary) px-4 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-(--tg-ease) hover:bg-(--color-primary-strong) active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                            >
+                                {t('gasStations.clearFilters')}
+                            </button>
+                        )}
+                        {usarCercania && radioKm < 200 && (
+                            <button
+                                type="button"
+                                onClick={() => setRadioKm(widerKm)}
+                                className="min-h-11 rounded-xl border border-[#C8CAEE] px-4 text-sm font-semibold text-(--color-primary) transition-[background-color,transform] duration-150 ease-(--tg-ease) hover:bg-[#F8F9FF] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                            >
+                                {t('gasStations.widenSearch', { km: widerKm })}
+                            </button>
+                        )}
+                    </div>
                 </div>
             );
         }
-        return <GasolinerasTable gasolineras={filtered} combustibleSeleccionado={combustibleSeleccionado} />;
+        return <StationList cards={cards} fuelField={combustibleSeleccionado} />;
     };
 
     return (
@@ -373,13 +414,13 @@ export default function Gasolineras() {
                 </div>
                 <Link
                     to="/favoritos"
-                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-all whitespace-nowrap"
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-red-50 hover:border-red-200 hover:text-red-600 transition-[color,background-color,border-color] duration-150 ease-(--tg-ease) whitespace-nowrap"
                 >
                     <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
                     </svg>
-                    <span className="hidden sm:inline">Tus favoritas</span>
-                    <span className="sm:hidden">Favoritas</span>
+                    <span className="hidden sm:inline">{t('gasStations.yourFavorites')}</span>
+                    <span className="sm:hidden">{t('gasStations.favoritesShort')}</span>
                 </Link>
             </div>
 
@@ -455,51 +496,15 @@ export default function Gasolineras() {
                         <svg className="w-4 h-4 text-[#000C74]" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 00-.363 1.118l1.287 3.957c.3.922-.755 1.688-1.538 1.118l-3.367-2.445a1 1 0 00-1.176 0l-3.367 2.445c-.783.57-1.838-.196-1.538-1.118l1.287-3.957a1 1 0 00-.363-1.118L2.063 9.385c-.784-.57-.38-1.81.588-1.81h4.162a1 1 0 00.951-.69l1.285-3.958z" />
                         </svg>
-                        {t('gasStations.highlightedForYou', { defaultValue: 'Destacadas para ti' })}
+                        {t('gasStations.highlightedForYou')}
                     </p>
-                    <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
-                        {destacadas.map((g) => {
-                            const stationName = asText(g["Rótulo"] ?? g.Rotulo) || "Gasolinera";
-                            const brand = getBrandByRotulo(stationName);
-                            const isSocio = brand ? getSocio(brand.id) : false;
-                            const precio = g[combustibleSeleccionado];
-                            return (
-                                <button
-                                    key={g.IDEESS}
-                                    type="button"
-                                    onClick={() => navigate(`/gasolinera/${g.IDEESS}`)}
-                                    className="shrink-0 w-56 sm:w-auto text-left rounded-xl border-2 border-[#000C74]/20 bg-[#F7F8FF] hover:border-[#000C74] transition-all p-3"
-                                >
-                                    <div className="flex items-start justify-between gap-2 mb-2">
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            {brand ? (
-                                                <img src={brand.logo} alt="" className="w-8 h-8 object-contain rounded-md bg-white shadow-sm p-1 shrink-0" />
-                                            ) : (
-                                                <div className="w-8 h-8 rounded-md bg-[#000C74] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-                                                    {stationName.slice(0, 2).toUpperCase()}
-                                                </div>
-                                            )}
-                                            <span className="text-sm font-semibold text-gray-900 truncate">{stationName}</span>
-                                        </div>
-                                        <div onClick={(e) => e.stopPropagation()}>
-                                            <FavoritoButton ideess={g.IDEESS} size="sm" />
-                                        </div>
-                                    </div>
-                                    <p className="text-xs text-gray-500 truncate mb-1.5">{g.Municipio}, {g.Provincia}</p>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-base font-bold text-gray-900">
-                                            {precio || "N/D"} <span className="text-xs font-normal text-gray-500">€/L</span>
-                                        </span>
-                                        {isSocio && (
-                                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                                                {t('table.member', { defaultValue: 'Socio' })}
-                                            </span>
-                                        )}
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <ul className="-mx-1 flex list-none gap-3 overflow-x-auto p-0 px-1 pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
+                        {destacadas.map((card) => (
+                            <li key={card.id} className="w-64 shrink-0 sm:w-auto">
+                                <StationListCard data={card} />
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
 
@@ -771,7 +776,7 @@ export default function Gasolineras() {
                                                 type="button"
                                                 onClick={() => toggleMarca(marca.nombre)}
                                                 aria-pressed={selected}
-                                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-(--tg-ease) ${
                                                     selected
                                                         ? 'bg-[#000C74] text-white shadow-sm'
                                                         : 'bg-white border border-gray-300 text-gray-700 hover:border-[#000C74] hover:text-[#000C74]'
@@ -807,7 +812,7 @@ export default function Gasolineras() {
                                 onClick={() => setFiltrosAbiertos(false)}
                                 className="w-full py-3 bg-[#000C74] text-white rounded-xl font-semibold text-sm hover:bg-[#001A8A] transition"
                             >
-                                Ver {filtered.length} {t('nav.gasStations').toLowerCase()}
+                                {t('gasStations.showResults', { count: filtered.length })}
                             </button>
                         </div>
                     </div>
