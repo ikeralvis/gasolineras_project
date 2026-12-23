@@ -89,7 +89,7 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 
 ## 4. Flujos
 
-**Sync diario.** El scheduler llama a `/daily-sync-export`: descarga del Ministerio (`GOBIERNO_API_URL`) → reemplaza `gasolineras` → poda el histórico → inserta el día (`HISTORICAL_SCOPE`, `all` por defecto) → exporta Parquet a GCS. Rechaza datos del Ministerio que no sean de hoy o una descarga de menos de la mitad de estaciones, y escribe el histórico antes que el snapshot. Si falla la escritura responde 503 y se conservan los datos anteriores; el **modo memoria** solo cubre lecturas con la BD caída y se reintenta Neon a los 60 s (`services/sync_service.py`).
+**Sync diario.** Solo descarga si el snapshot no es de hoy, salvo `force_sync=true`; a 23-12-2026 la descarga real la dispara el temporizador del gateway poco después de medianoche y la ejecución del scheduler de las 06:10 no descarga nada. La llamada a `/daily-sync-export`: descarga del Ministerio (`GOBIERNO_API_URL`) → reemplaza `gasolineras` → poda el histórico → inserta el día (`HISTORICAL_SCOPE`, `all` por defecto) → exporta Parquet a GCS. Rechaza datos del Ministerio que no sean de hoy o una descarga de menos de la mitad de estaciones, y escribe el histórico antes que el snapshot. Si falla la escritura responde 503 y se conservan los datos anteriores; el **modo memoria** solo cubre lecturas con la BD caída y se reintenta Neon a los 60 s (`services/sync_service.py`).
 
 **Predicción.** `prediction-service/main.py` lee los Parquet, elige estaciones (`SOURCE_MODE`: lista o favoritas), entrena un LightGBM cuantílico por estación y combustible y escribe 7 días. Tiene una fuga de datos conocida (ver FEATURES `F5-0`).
 
