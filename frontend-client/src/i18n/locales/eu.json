@@ -447,6 +447,8 @@
     "stale": "Datuak zaharkituta: azken prezioak {{date}}"
   },
   "explore": {
+    "loadError": "Ezin izan da mapa eguneratu.",
+    "retry": "Saiatu berriro",
     "member": "Bazkidea",
     "yourBrand": "Zure marka",
     "cheapestHere": "Hemengo merkeena",

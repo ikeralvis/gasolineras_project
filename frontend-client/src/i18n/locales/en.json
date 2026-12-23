@@ -448,6 +448,8 @@
     "stale": "Outdated data: latest prices from {{date}}"
   },
   "explore": {
+    "loadError": "Couldn't update the map.",
+    "retry": "Retry",
     "member": "Member",
     "yourBrand": "Your brand",
     "cheapestHere": "Cheapest here",

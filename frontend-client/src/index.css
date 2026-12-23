@@ -367,6 +367,10 @@ input, textarea, select {
 /* Teselas de OpenStreetMap algo más calmadas para que los precios destaquen */
 .leaflet-tile-pane { filter: saturate(0.7) contrast(0.94) brightness(1.04); }
 .leaflet-control-attribution { font-size: 10px; background: rgba(255, 255, 255, 0.7) !important; border-radius: 8px 0 0 0; }
+/* En móvil la hoja en posición peek (188 px) tapa la esquina inferior: la atribución se eleva justo encima. */
+@media (max-width: 767px) {
+  .tg-map-explore .leaflet-bottom.leaflet-right { bottom: calc(var(--tg-nav-space) + 196px); }
+}
 
 /* ───────────── Mapa: chrome flotante ───────────── */
 .tg-glass {
