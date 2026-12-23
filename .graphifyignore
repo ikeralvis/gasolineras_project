@@ -1,0 +1,12 @@
+.venv/
+venv/
+node_modules/
+dist/
+build/
+coverage/
+graphify-out/
+*.min.js
+pnpm-lock.yaml
+package-lock.json
+frontend-client/public/
+.claude/skills/
