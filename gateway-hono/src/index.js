@@ -8,7 +8,7 @@ import { registerHealthRoute } from "./modules/health.js";
 import { registerUsuariosRoutes } from "./modules/proxyUsuarios.js";
 import { fetchWithCloudRunAuth, getCloudRunIdTokenForUrl } from "./modules/cloudRunAuthFetch.js";
 import { WebSocketServer, WebSocket } from "ws";
-import { isSafeProxyPath, sanitizeForLog } from "./modules/requestSafety.js";
+import { isPublicGasRequest, isSafeProxyPath, sanitizeForLog } from "./modules/requestSafety.js";
 import { upstreamFailure } from "./modules/upstreamErrors.js";
 import { registerGasolinerasListRoute } from "./modules/gasolinerasList.js";
 
@@ -605,13 +605,12 @@ app.post("/api/routing/matrix", proxyRouting);
 app.all("/api/gasolineras/*", async (c) => {
   try {
     const gasPath = c.req.path.replace('/api/gasolineras', '');
-    const internalGasPostPaths = new Set(['/sync', '/ensure-fresh', '/export-raw-parquet', '/daily-sync-export']);
-    const isInternalMaintenanceCall = c.req.method === 'POST' && internalGasPostPaths.has(gasPath);
+    const isInternalMaintenanceCall = !isPublicGasRequest(c.req.method, gasPath);
 
     // Proteger endpoint de sincronización para uso interno únicamente.
     if (isInternalMaintenanceCall) {
       const incomingSecret = c.req.header('X-Internal-Secret');
-      if (incomingSecret !== INTERNAL_SECRET) {
+      if (!INTERNAL_API_SECRET || incomingSecret !== INTERNAL_API_SECRET) {
         return c.json({ error: 'Forbidden' }, 403);
       }
     }
