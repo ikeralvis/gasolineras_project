@@ -102,13 +102,16 @@ class GasolinerasRepository:
 
         return total, rows
 
-    def cluster_markers(self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, grid_size: float) -> list[dict]:
+    def cluster_markers(
+        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, grid_size: float, price_col: str = "precio_95_e5"
+    ) -> list[dict]:
+        # price_col viene de la whitelist FUEL_PRICE_COLUMNS, nunca del usuario.
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
-                    """
+                    f"""
                     WITH filtered AS (
-                        SELECT geom, precio_95_e5
+                        SELECT geom, {price_col} AS precio
                         FROM gasolineras
                         WHERE geom IS NOT NULL
                           AND ST_Intersects(
@@ -119,8 +122,8 @@ class GasolinerasRepository:
                         SELECT
                             ST_SnapToGrid(geom::geometry, %s, %s) AS grid_geom,
                             COUNT(*)::int AS total,
-                            MIN(precio_95_e5) AS min_precio_95_e5,
-                            (ARRAY_AGG(geom::geometry ORDER BY precio_95_e5 ASC NULLS LAST))[1] AS representative_geom
+                            MIN(precio) AS min_precio,
+                            (ARRAY_AGG(geom::geometry ORDER BY precio ASC NULLS LAST))[1] AS representative_geom
                         FROM filtered
                         GROUP BY grid_geom
                     )
@@ -128,7 +131,7 @@ class GasolinerasRepository:
                         ST_Y(representative_geom) AS latitude,
                         ST_X(representative_geom) AS longitude,
                         total,
-                        min_precio_95_e5
+                        min_precio
                     FROM grouped
                     ORDER BY total DESC
                     LIMIT 1500
@@ -137,11 +140,14 @@ class GasolinerasRepository:
                 )
                 return [dict(r) for r in cur.fetchall()]
 
-    def station_markers(self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float) -> list[dict]:
+    def station_markers(
+        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, price_col: str = "precio_95_e5"
+    ) -> list[dict]:
+        # price_col viene de la whitelist FUEL_PRICE_COLUMNS, nunca del usuario.
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         ideess, rotulo, municipio, provincia, direccion,
                         precio_95_e5, precio_95_e5_premium, precio_98_e5,
@@ -154,18 +160,27 @@ class GasolinerasRepository:
                           geom::geometry,
                           ST_MakeEnvelope(%s, %s, %s, %s, 4326)
                       )
-                    ORDER BY precio_95_e5 NULLS LAST, ideess
+                    ORDER BY {price_col} NULLS LAST, ideess
                     LIMIT 2000
                     """,
                     [lon_sw, lat_sw, lon_ne, lat_ne],
                 )
                 return [dict(r) for r in cur.fetchall()]
 
-    def nearby_rows(self, lat: float, lon: float, km: float, limit: int) -> list[dict]:
+    def nearby_rows(
+        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", price_col: str = "precio_95_e5"
+    ) -> list[dict]:
+        # Orden y columna vienen de valores validados por el servicio (whitelist).
+        if orden == "precio":
+            where_price = f"AND {price_col} IS NOT NULL"
+            order_by = f"{price_col} ASC, distancia_km ASC"
+        else:
+            where_price = ""
+            order_by = "distancia_km"
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         ideess, rotulo, municipio, provincia, direccion,
                         precio_95_e5, precio_95_e5_premium, precio_98_e5,
@@ -176,10 +191,47 @@ class GasolinerasRepository:
                     FROM gasolineras
                     WHERE geom IS NOT NULL
                       AND ST_DWithin(geom, ST_MakePoint(%s, %s)::geography, %s)
-                    ORDER BY distancia_km
+                      {where_price}
+                    ORDER BY {order_by}
                     LIMIT %s
                     """,
                     [lon, lat, lon, lat, km * 1000, limit],
+                )
+                return [dict(r) for r in cur.fetchall()]
+
+    def zone_prices(self, ideess: str, radio_km: float, price_col: str) -> list[float]:
+        # Precios de la zona (incluida la propia estación si tiene precio). price_col: whitelist.
+        with get_db_conn() as conn:
+            with get_cursor(conn) as cur:
+                cur.execute(
+                    f"""
+                    SELECT g.{price_col} AS precio
+                    FROM gasolineras g, gasolineras ref
+                    WHERE ref.ideess = %s
+                      AND g.geom IS NOT NULL
+                      AND ref.geom IS NOT NULL
+                      AND g.{price_col} IS NOT NULL
+                      AND ST_DWithin(g.geom, ref.geom, %s)
+                    """,
+                    [ideess, radio_km * 1000],
+                )
+                return [float(r["precio"]) for r in cur.fetchall()]
+
+    def lote_rows(self, ideess_list: list[str]) -> list[dict]:
+        with get_db_conn() as conn:
+            with get_cursor(conn) as cur:
+                cur.execute(
+                    """
+                    SELECT
+                        ideess, rotulo, municipio, provincia, direccion,
+                        precio_95_e5, precio_95_e5_premium, precio_98_e5,
+                        precio_gasoleo_a, precio_gasoleo_b,
+                        precio_gasoleo_premium, precio_diesel_renovable,
+                        latitud, longitud, horario, horario_parsed
+                    FROM gasolineras
+                    WHERE ideess = ANY(%s)
+                    """,
+                    [ideess_list],
                 )
                 return [dict(r) for r in cur.fetchall()]
 

@@ -45,6 +45,19 @@ class HistoryRepository:
                 )
         return len(rows)
 
+    def get_day_prices(self, ideess_list: list[str], fecha: date) -> list[dict]:
+        with get_db_conn() as conn:
+            with get_cursor(conn) as cur:
+                cur.execute(
+                    """
+                    SELECT ideess, fecha, p95, p98, pa, pp
+                    FROM precios_historicos
+                    WHERE ideess = ANY(%s) AND fecha = %s
+                    """,
+                    [ideess_list, fecha],
+                )
+                return [dict(r) for r in cur.fetchall()]
+
     def get_history(self, ideess: str, fecha_desde: date, fecha_hasta: date) -> list[dict]:
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
