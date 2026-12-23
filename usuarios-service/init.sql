@@ -44,3 +44,27 @@ CREATE INDEX IF NOT EXISTS idx_user_brand_preferences_user_id ON user_brand_pref
 -- Descuento y saldo de socio por marca (ver migrations/001_socios_descuentos.sql)
 ALTER TABLE user_brand_preferences ADD COLUMN IF NOT EXISTS descuento_cent_litro NUMERIC(4,1) NOT NULL DEFAULT 0;
 ALTER TABLE user_brand_preferences ADD COLUMN IF NOT EXISTS saldo_pct NUMERIC(4,1) NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS user_vehicle (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    deposito_litros NUMERIC(5,1) CHECK (deposito_litros BETWEEN 5 AND 200),
+    consumo_l100 NUMERIC(4,1) CHECK (consumo_l100 BETWEEN 1 AND 40),
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS refuels (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL,
+    combustible VARCHAR(12) NOT NULL CHECK (combustible IN ('g95', 'g98', 'diesel', 'dieselPlus')),
+    litros NUMERIC(6,2) NOT NULL CHECK (litros > 0),
+    precio_litro NUMERIC(5,3) NOT NULL CHECK (precio_litro > 0),
+    km INTEGER CHECK (km >= 0),
+    lleno BOOLEAN NOT NULL DEFAULT TRUE,
+    ideess VARCHAR(50),
+    estacion VARCHAR(120),
+    mediana_zona NUMERIC(5,3),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_refuels_user_fecha ON refuels (user_id, fecha DESC);
