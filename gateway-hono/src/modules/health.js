@@ -30,7 +30,7 @@ async function probeServiceHealth(serviceConfig, healthTimeoutMs) {
     return {
       status: "DOWN",
       url: serviceConfig.url,
-      error: error?.message || "Health probe failed",
+      error: "Health probe failed",
     };
   }
 }

@@ -76,10 +76,30 @@ export async function getCloudRunIdTokenForUrl(url) {
   return fetchIdTokenFromMetadata(audience);
 }
 
+// Timeout por defecto según la ruta upstream; el llamador puede pasar `timeoutMs`.
+export function upstreamTimeoutMs(url) {
+  let pathname;
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    return 15_000;
+  }
+  if (/^\/gasolineras\/(sync|ensure-fresh|export-raw-parquet|daily-sync-export)(\/|$)/.test(pathname)) {
+    return 300_000;
+  }
+  if (/^\/(routing|recomendacion|voice)(\/|$)/.test(pathname)) {
+    return 60_000;
+  }
+  return 15_000;
+}
+
 export async function fetchWithCloudRunAuth(url, options = {}) {
-  const headers = await buildHeadersWithCloudRunAuth(url, options.headers || {});
+  const { timeoutMs, signal: callerSignal, ...init } = options;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs ?? upstreamTimeoutMs(url));
+  const headers = await buildHeadersWithCloudRunAuth(url, init.headers || {});
   return fetch(url, {
-    ...options,
+    ...init,
     headers,
+    signal: callerSignal ? AbortSignal.any([callerSignal, timeoutSignal]) : timeoutSignal,
   });
 }

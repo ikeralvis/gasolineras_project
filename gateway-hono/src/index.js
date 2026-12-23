@@ -9,6 +9,8 @@ import { registerUsuariosRoutes } from "./modules/proxyUsuarios.js";
 import { fetchWithCloudRunAuth, getCloudRunIdTokenForUrl } from "./modules/cloudRunAuthFetch.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { isSafeProxyPath, sanitizeForLog } from "./modules/requestSafety.js";
+import { upstreamFailure } from "./modules/upstreamErrors.js";
+import { registerGasolinerasListRoute } from "./modules/gasolinerasList.js";
 
 // ========================================
 // 🔧 CONFIGURACIÓN
@@ -423,14 +425,7 @@ app.get("/api/geocoding/search", async (c) => {
     const data = await fetchGeocodingJson(url.toString());
     return c.json(Array.isArray(data) ? data : []);
   } catch (error) {
-    console.error("Error geocoding search:", error);
-    return c.json(
-      {
-        error: "Geocoding search failed",
-        message: error.message,
-      },
-      503
-    );
+    return upstreamFailure(c, error, "Geocoding search failed");
   }
 });
 
@@ -451,14 +446,7 @@ app.get("/api/geocoding/reverse", async (c) => {
     const data = await fetchGeocodingJson(url.toString());
     return c.json(data || {});
   } catch (error) {
-    console.error("Error geocoding reverse:", error);
-    return c.json(
-      {
-        error: "Geocoding reverse failed",
-        message: error.message,
-      },
-      503
-    );
+    return upstreamFailure(c, error, "Geocoding reverse failed");
   }
 });
 
@@ -604,13 +592,7 @@ async function proxyRouting(c) {
     }
     return c.text(await response.text(), response.status);
   } catch (error) {
-    return c.json(
-      {
-        error: "routing-proxy-failed",
-        message: error?.message || "No se pudo comunicar con el servicio de routing",
-      },
-      503,
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio de routing");
   }
 }
 
@@ -678,41 +660,12 @@ app.all("/api/gasolineras/*", async (c) => {
     const text = await response.text();
     return c.text(text, response.status);
   } catch (error) {
-    console.error("Error en proxy de gasolineras:", error);
-    return c.json(
-      {
-        error: "Error al comunicarse con el servicio de gasolineras",
-        message: error.message,
-      },
-      503
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio de gasolineras");
   }
 });
 
 // Ruta específica para obtener todas las gasolineras
-app.get("/api/gasolineras", async (c) => {
-  try {
-    // Obtener query parameters
-    const searchParams = new URL(c.req.url).searchParams;
-    const queryString = searchParams.toString();
-    
-    const url = `${GASOLINERAS_SERVICE}/gasolineras${queryString ? '?' + queryString : ''}`;
-    console.log(`🔄 Proxy gasolineras list: GET ${url}`);
-    
-    const response = await fetchWithCloudRunAuth(url);
-    const data = await response.json();
-    return c.json(data);
-  } catch (error) {
-    console.error("Error al obtener gasolineras:", error);
-    return c.json(
-      {
-        error: "Error al obtener gasolineras",
-        message: error.message,
-      },
-      503
-    );
-  }
-});
+registerGasolinerasListRoute(app, { gasolinerasService: GASOLINERAS_SERVICE });
 
 // ========================================
 // 🗺️  PROXY: MICROSERVICIO DE RECOMENDACIÓN
@@ -748,11 +701,7 @@ async function proxyRecomendacion(c, publicPrefix) {
     }
     return c.text(await response.text(), response.status);
   } catch (error) {
-    console.error("Error en proxy de recomendacion:", error);
-    return c.json(
-      { error: "Error al comunicarse con el servicio de recomendación", message: error.message },
-      503
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio de recomendación");
   }
 }
 
@@ -799,11 +748,7 @@ async function proxyPrediction(c) {
     }
     return c.text(await response.text(), response.status);
   } catch (error) {
-    console.error("Error en proxy de prediction:", error);
-    return c.json(
-      { error: "Error al comunicarse con el servicio de predicción", message: error.message },
-      503
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio de predicción");
   }
 }
 
@@ -844,11 +789,7 @@ async function proxyCharging(c) {
     }
     return c.text(await response.text(), response.status);
   } catch (error) {
-    console.error("Error en proxy de ev-charging:", error);
-    return c.json(
-      { error: "Error al comunicarse con el servicio EV Charging", message: error.message },
-      503
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio EV Charging");
   }
 }
 
@@ -893,14 +834,7 @@ async function proxyVoice(c) {
 
     return c.text(await response.text(), response.status);
   } catch (error) {
-    console.error("Error en proxy de voice assistant:", error);
-    return c.json(
-      {
-        error: "Error al comunicarse con el servicio de voz",
-        message: error.message,
-      },
-      503
-    );
+    return upstreamFailure(c, error, "Error al comunicarse con el servicio de voz");
   }
 }
 
@@ -927,13 +861,7 @@ app.notFound((c) => {
 // ========================================
 app.onError((err, c) => {
   console.error("Error global:", err);
-  return c.json(
-    {
-      error: "Error interno del servidor",
-      message: err.message,
-    },
-    500
-  );
+  return c.json({ error: "Error interno del servidor" }, 500);
 });
 
 async function ensureGasolinerasFresh(reason = "scheduler") {

@@ -1,5 +1,6 @@
 import { setCookie } from "hono/cookie";
 import { fetchWithCloudRunAuth } from "./cloudRunAuthFetch.js";
+import { upstreamFailure } from "./upstreamErrors.js";
 
 function buildForwardHeaders(c) {
   const headers = {};
@@ -83,13 +84,7 @@ export function registerUsuariosRoutes(app, {
 
       return c.text(await response.text(), response.status);
     } catch (error) {
-      return c.json(
-        {
-          error: "Error al comunicarse con el servicio de usuarios",
-          message: error.message,
-        },
-        503
-      );
+      return upstreamFailure(c, error, "Error al comunicarse con el servicio de usuarios");
     }
   }
 
@@ -120,14 +115,7 @@ export function registerUsuariosRoutes(app, {
       const response = await fetchWithCloudRunAuth(url, options);
       return buildProxyResponse(c, response, cookieConfig);
     } catch (error) {
-      console.error("Error en proxy de usuarios:", error);
-      return c.json(
-        {
-          error: "Error al comunicarse con el servicio de usuarios",
-          message: error.message,
-        },
-        503
-      );
+      return upstreamFailure(c, error, "Error al comunicarse con el servicio de usuarios");
     }
   });
 }
