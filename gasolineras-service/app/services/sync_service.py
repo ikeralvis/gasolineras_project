@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from app.clients.gobierno_client import GobiernoClient, parse_float
 from app.clients.usuarios_client import UsuariosClient
 from app.config import Settings
+from app.db.connection import is_db_configured
 from app.repositories.gasolineras_repository import GasolinerasRepository
 from app.repositories.history_repository import HistoryRepository
 from app.services.constants import (
@@ -27,6 +28,9 @@ from app.services.constants import (
 from app.services.memory_store import MemoryStore
 
 logger = logging.getLogger(__name__)
+
+# Tras un fallo de BD se sirve de memoria este rato y después se vuelve a probar Neon.
+MEMORY_FALLBACK_SECONDS = 60
 
 try:
     from psycopg2.extras import Json as PgJson
@@ -53,7 +57,7 @@ class SyncService:
         self.usuarios_client = usuarios_client
         self.memory_store = memory_store
 
-        self._memory_mode = settings.force_memory_mode
+        self._memory_until: Optional[datetime] = None
         self._sync_lock = threading.Lock()
         self._last_auto_sync_attempt: Optional[datetime] = None
 
@@ -63,19 +67,25 @@ class SyncService:
 
     @property
     def memory_mode(self) -> bool:
-        return self._memory_mode
+        if self.settings.force_memory_mode:
+            return True
+        return self._memory_until is not None and datetime.now(timezone.utc) < self._memory_until
 
     def activate_memory_mode(self, reason: str) -> None:
-        if not self._memory_mode:
+        if not self.memory_mode:
             logger.warning("⚠️ Activando modo fallback en memoria: %s", reason)
-        self._memory_mode = True
+        self._memory_until = datetime.now(timezone.utc) + timedelta(seconds=MEMORY_FALLBACK_SECONDS)
 
     def ensure_memory_snapshot_loaded(self, reason: str = "read") -> None:
-        if self.memory_store.has_snapshot():
+        last = self.memory_store.last_sync_at
+        is_today = last is not None and last.astimezone(SPAIN_TZ).date() == datetime.now(SPAIN_TZ).date()
+        if self.memory_store.has_snapshot() and is_today:
             return
         logger.info("ℹ️ Cargando snapshot en memoria (%s)", reason)
         try:
-            self.perform_sync(trigger=f"memory-bootstrap:{reason}")
+            fecha_sync = datetime.now(timezone.utc)
+            datos_validos, _ = self._prepare_sync_rows(self.gobierno_client.fetch_gasolineras(), fecha_sync)
+            self.memory_store.replace_snapshot(datos_validos, fecha_sync)
         except Exception as exc:
             logger.warning("⚠️ No se pudo bootstrapear snapshot en memoria (%s): %s", reason, exc)
             self.memory_store.last_sync_at = datetime.now(timezone.utc)
@@ -83,7 +93,7 @@ class SyncService:
     def get_snapshot_state(self) -> dict:
         today_local = datetime.now(SPAIN_TZ).date()
 
-        if self._memory_mode:
+        if self.memory_mode:
             total = len(self.memory_store.snapshot_rows)
             last_sync_at = self.memory_store.last_sync_at
         else:
@@ -178,7 +188,6 @@ class SyncService:
         fecha_sync: datetime,
         inserted_count: int,
         historico_count: int,
-        warning: Optional[str] = None,
     ) -> dict:
         body = {
             "registros_eliminados": 0,
@@ -188,16 +197,18 @@ class SyncService:
             "historico_scope": self.settings.historical_scope,
             "retention_days": self.settings.history_retention_days,
             "favoritas_totales": 0,
-            "fecha_snapshot": fecha_sync.date().isoformat(),
+            "fecha_snapshot": fecha_sync.astimezone(SPAIN_TZ).date().isoformat(),
             "total": inserted_count,
             "trigger": trigger,
             "storage_mode": "memory-fallback",
             "mensaje": "Datos sincronizados correctamente 🚀",
         }
-        if warning:
-            body["warning"] = warning
-            body["mensaje"] = "Datos sincronizados con fallback en memoria 🚀"
         return body
+
+    def _sync_to_memory(self, trigger: str, datos_validos: list[dict], fecha_sync: datetime) -> dict:
+        inserted_count = self.memory_store.replace_snapshot(datos_validos, fecha_sync)
+        historico_count = self.memory_store.update_history(fecha_sync, self.settings.history_retention_days)
+        return self._memory_sync_result(trigger, fecha_sync, inserted_count, historico_count)
 
     def perform_sync(self, trigger: str = "manual") -> dict:
         logger.info("🔄 Iniciando sincronización (trigger=%s)", trigger)
@@ -206,23 +217,33 @@ class SyncService:
         fecha_sync = datetime.now(timezone.utc)
         datos_validos, rows = self._prepare_sync_rows(datos, fecha_sync)
 
-        if self._memory_mode:
-            inserted_count = self.memory_store.replace_snapshot(datos_validos, fecha_sync)
-            historico_count = self.memory_store.update_history(fecha_sync, self.settings.history_retention_days)
-            return self._memory_sync_result(trigger, fecha_sync, inserted_count, historico_count)
+        fecha_hoy = fecha_sync.astimezone(SPAIN_TZ).date()
+
+        if self.settings.force_memory_mode:
+            return self._sync_to_memory(trigger, datos_validos, fecha_sync)
 
         try:
+            previous_total = self.gas_repo.get_snapshot_state()["total"]
+            if len(rows) < previous_total / 2:
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"Descarga incompleta ({len(rows)} de {previous_total}); se conservan los datos anteriores",
+                )
+            favoritas_ids = self._fetch_favoritas_ids()
+            # El histórico va antes: si falla, el snapshot sigue sin vigencia y se reintenta.
+            historico_rows = self._build_historical_rows(datos_validos, fecha_hoy, favoritas_ids)
+            historico_count = self.history_repo.upsert_daily_prices(historico_rows)
             deleted_count, inserted_count = self.gas_repo.replace_snapshot(rows)
-            retention_cutoff = fecha_sync.date() - timedelta(days=self.settings.history_retention_days)
+            retention_cutoff = fecha_hoy - timedelta(days=self.settings.history_retention_days)
             pruned_count = self.history_repo.prune_before(retention_cutoff)
+        except HTTPException:
+            raise
         except Exception as exc:
-            self.activate_memory_mode(f"sync-db-write-failed: {exc}")
-            inserted_count = self.memory_store.replace_snapshot(datos_validos, fecha_sync)
-            return self._memory_sync_result(trigger, fecha_sync, inserted_count, 0, warning=str(exc))
-
-        favoritas_ids = self._fetch_favoritas_ids()
-        historico_rows = self._build_historical_rows(datos_validos, fecha_sync.date(), favoritas_ids)
-        historico_count = self.history_repo.upsert_daily_prices(historico_rows)
+            if not is_db_configured():
+                self.activate_memory_mode(f"sync-sin-bd: {exc}")
+                return self._sync_to_memory(trigger, datos_validos, fecha_sync)
+            logger.exception("❌ No se pudieron guardar los datos en la base de datos")
+            raise HTTPException(status_code=503, detail="No se pudieron guardar los datos en la base de datos") from exc
 
         return {
             "mensaje": "Datos sincronizados correctamente 🚀",
@@ -233,7 +254,7 @@ class SyncService:
             "historico_scope": self.settings.historical_scope,
             "retention_days": self.settings.history_retention_days,
             "favoritas_totales": len(favoritas_ids),
-            "fecha_snapshot": fecha_sync.date().isoformat(),
+            "fecha_snapshot": fecha_hoy.isoformat(),
             "total": inserted_count,
             "trigger": trigger,
             "storage_mode": "postgres",
@@ -262,4 +283,8 @@ class SyncService:
                 state["today_local"],
                 reason,
             )
-            self.perform_sync(trigger=f"auto-read:{reason}")
+            try:
+                self.perform_sync(trigger=f"auto-read:{reason}")
+            except Exception as exc:
+                # La lectura sigue con los datos que haya; se reintenta tras el cooldown.
+                logger.warning("⚠️ Autosync fallido (%s): %s", reason, exc)

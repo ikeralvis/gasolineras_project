@@ -5,6 +5,7 @@ import os
 import re
 import logging
 import httpx
+from datetime import datetime
 from typing import List, Dict, Optional
 
 from app.services.constants import (
@@ -15,6 +16,7 @@ from app.services.constants import (
     KEY_P95,
     KEY_P95_PREMIUM,
     KEY_P98,
+    SPAIN_TZ,
 )
 
 logger = logging.getLogger(__name__)
@@ -221,6 +223,17 @@ def parse_gasolinera(raw_data: Dict) -> Optional[Dict]:
         logger.warning(f"⚠️ Error procesando registro {ideess}: {e}")
         return None
 
+def _check_is_today(fecha: Optional[str]) -> None:
+    """Rechaza una respuesta del Ministerio que no sea de hoy ("23/12/2026 9:00:00")."""
+    if not fecha:
+        logger.warning("⚠️ La API no indica la fecha de los datos")
+        return
+    fecha_datos = datetime.strptime(fecha.split()[0], "%d/%m/%Y").date()
+    hoy = datetime.now(SPAIN_TZ).date()
+    if fecha_datos < hoy:
+        raise ValueError(f"Datos del Ministerio desactualizados: {fecha_datos} (hoy {hoy})")
+
+
 def fetch_data_gobierno() -> List[Dict]:
     """
     Obtiene datos actualizados de gasolineras desde la API del gobierno
@@ -237,6 +250,7 @@ def fetch_data_gobierno() -> List[Dict]:
         if not isinstance(json_data, dict):
             raise ValueError("La respuesta de la API no es un objeto JSON válido")
         
+        _check_is_today(json_data.get("Fecha"))
         raw_list = json_data.get("ListaEESSPrecio", [])
         
         if not raw_list:

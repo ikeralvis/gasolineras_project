@@ -36,6 +36,8 @@ class GasolinerasRepository:
 
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
+                # Serializa syncs simultáneos de varias instancias.
+                cur.execute("SELECT pg_advisory_xact_lock(hashtext('gasolineras_sync'))")
                 cur.execute("DELETE FROM gasolineras")
                 deleted_count = cur.rowcount
 
@@ -93,7 +95,7 @@ class GasolinerasRepository:
                 total = int(count_row["total"])
 
                 cur.execute(
-                    f"SELECT * FROM gasolineras {where} OFFSET %s LIMIT %s",
+                    f"SELECT * FROM gasolineras {where} ORDER BY ideess OFFSET %s LIMIT %s",
                     params + [skip, limit],
                 )
                 rows = [dict(r) for r in cur.fetchall()]

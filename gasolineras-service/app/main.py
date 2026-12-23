@@ -142,5 +142,4 @@ def health_check():
             "status": "healthy",
             "database": "disconnected",
             "storage_mode": "memory-fallback",
-            "warning": str(e),
         }
