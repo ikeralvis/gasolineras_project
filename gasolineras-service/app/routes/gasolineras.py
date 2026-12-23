@@ -1,4 +1,5 @@
 """Rutas HTTP ligeras para gasolineras (orquestadores)."""
+import hmac
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Header, HTTPException, Query
@@ -65,7 +66,7 @@ def _validate_internal_secret(x_internal_secret: Optional[str]) -> None:
         return
     if not settings.internal_api_secret:
         raise HTTPException(status_code=500, detail="INTERNAL_API_SECRET no configurado")
-    if x_internal_secret != settings.internal_api_secret:
+    if not hmac.compare_digest((x_internal_secret or "").encode(), settings.internal_api_secret.encode()):
         raise HTTPException(status_code=403, detail="Forbidden")
 
 

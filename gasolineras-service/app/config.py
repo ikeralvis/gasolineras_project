@@ -43,7 +43,7 @@ class Settings:
             app_env=(os.getenv("APP_ENV") or "development").strip().lower(),
             port=int(os.getenv("PORT", "8080")),
             cors_origins=[item.strip() for item in cors.split(",") if item.strip()],
-            use_internal_api_secret=_as_bool(os.getenv("USE_INTERNAL_API_SECRET", "false"), default=False),
+            use_internal_api_secret=_as_bool(os.getenv("USE_INTERNAL_API_SECRET", "true"), default=True),
             internal_api_secret=(os.getenv("INTERNAL_API_SECRET") or "").strip(),
             usuarios_service_url=(os.getenv("USUARIOS_SERVICE_URL") or "http://usuarios:3001").strip(),
             gobierno_api_url=(

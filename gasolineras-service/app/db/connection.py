@@ -34,6 +34,11 @@ def is_db_configured() -> bool:
 _pool: Any | None = None
 _pool_lock = threading.RLock()
 
+# psycopg2 lanza PoolError en vez de esperar cuando el pool está lleno: aquí se hace cola.
+POOL_MAX = 10
+POOL_WAIT_SECONDS = 10
+_slots = threading.BoundedSemaphore(POOL_MAX)
+
 
 def _with_default_query_params(dsn: str, required: dict[str, str]) -> str:
     lower_dsn = dsn.lower()
@@ -70,7 +75,7 @@ def _build_pool():
     logger.info("🔌 Creando pool de conexiones PostgreSQL...")
     return psycopg2.pool.ThreadedConnectionPool(
         minconn=1,
-        maxconn=10,
+        maxconn=POOL_MAX,
         dsn=dsn,
     )
 
@@ -143,6 +148,17 @@ def get_db_conn():
     Hace commit automático al salir; rollback si hay excepción.
     Siempre devuelve la conexión al pool del que salió.
     """
+    if not _slots.acquire(timeout=POOL_WAIT_SECONDS):
+        raise RuntimeError("No hay conexiones libres en el pool de PostgreSQL")
+    try:
+        with _pooled_conn() as conn:
+            yield conn
+    finally:
+        _slots.release()
+
+
+@contextmanager
+def _pooled_conn():
     pool, conn = _acquire_connection()
     try:
         yield conn
