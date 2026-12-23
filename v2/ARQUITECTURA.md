@@ -135,3 +135,9 @@ Nombres de combustible en la API: claves del Ministerio (`Precio Gasolina 95 E5`
 - `GET /api/gasolineras/lote?ids=` (hasta 50): favoritas con el cambio desde ayer.
 
 El frontend guarda sin conexión la última respuesta del mapa (`lib/offline.ts`) y el service worker cachea los GET de `/api/gasolineras`.
+
+## Vehículo y repostajes
+
+`usuarios-service`: `GET/PUT /api/usuarios/vehiculo` y `GET/POST /api/usuarios/repostajes`, `DELETE /api/usuarios/repostajes/{id}`. Tablas `user_vehicle` y `refuels`.
+
+La base de datos no se migra al desplegar: hay que ejecutar `usuarios-service/migrations/002_perfil_repostajes.sql`. Sin ella, estas rutas responden 503 y el resto funciona.
