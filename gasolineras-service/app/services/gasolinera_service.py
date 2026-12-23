@@ -11,6 +11,7 @@ from app.decorators.with_memory_fallback import with_memory_fallback
 from app.models.viewport import MarkersViewport
 from app.repositories.gasolineras_repository import GasolinerasRepository
 from app.repositories.history_repository import HistoryRepository
+from app.services.station_filters import StationFilters
 from app.services.constants import (
     DEFAULT_FUEL,
     FUEL_HISTORY_COLUMNS,
@@ -68,6 +69,39 @@ class GasolineraService:
         if column is None:
             raise HTTPException(status_code=422, detail="fuel no soportado")
         return column
+
+    def _station_filters(
+        self, provincia: Optional[str] = None, municipio: Optional[str] = None, nombre: Optional[str] = None,
+        marcas: Optional[str] = None, precio_max: Optional[float] = None,
+    ) -> StationFilters:
+        names = [m for m in (marcas or "").split(",") if m.strip()]
+        if len(names) > 20:
+            raise HTTPException(status_code=422, detail="Máximo 20 marcas")
+        if precio_max is not None and not (isfinite(precio_max) and precio_max > 0):
+            raise HTTPException(status_code=422, detail="precio_max debe ser un número positivo")
+        return StationFilters(
+            provincia=self._validate_text_filter("provincia", provincia),
+            municipio=self._validate_text_filter("municipio", municipio),
+            nombre=self._validate_text_filter("nombre", nombre),
+            marcas=tuple(self._validate_text_filter("marcas", m) for m in names),
+            precio_max=precio_max,
+        )
+
+    def localidades(self) -> dict:
+        self.sync_service.maybe_auto_sync_on_read("localidades")
+        if self.sync_service.memory_mode:
+            self.sync_service.ensure_memory_snapshot_loaded("localidades")
+            pairs = sorted({
+                (r.get("provincia"), r.get("municipio"))
+                for r in self.memory_store.snapshot_rows
+                if r.get("provincia") and r.get("municipio")
+            })
+        else:
+            pairs = [(r["provincia"], r["municipio"]) for r in self.gas_repo.localidades()]
+        provincias: dict[str, list[str]] = {}
+        for provincia, municipio in pairs:
+            provincias.setdefault(provincia, []).append(municipio)
+        return {"provincias": provincias}
 
     def row_to_api(self, row: dict) -> dict:
         rotulo = row.get("rotulo") or ""
@@ -232,10 +266,11 @@ class GasolineraService:
         self._validate_viewport(viewport)
         grid_size = self._grid_size_for_zoom(viewport.zoom)
         price_col = self._price_column(viewport.fuel)
+        filters = self._station_filters(marcas=viewport.marcas, precio_max=viewport.precio_max)
 
         if self.sync_service.memory_mode:
             self.sync_service.ensure_memory_snapshot_loaded("markers")
-            filtered = self._memory_rows_in_viewport(viewport)
+            filtered = [r for r in self._memory_rows_in_viewport(viewport) if filters.matches(r, price_col)]
             if grid_size is not None:
                 return self._markers_response(
                     "cluster", viewport.zoom, self._memory_cluster_markers(filtered, grid_size, price_col), viewport
@@ -250,6 +285,7 @@ class GasolineraService:
                 lat_ne=viewport.lat_ne,
                 grid_size=grid_size,
                 price_col=price_col,
+                filters=filters,
             )
             markers = [
                 {
@@ -269,7 +305,7 @@ class GasolineraService:
             lat_sw=viewport.lat_sw,
             lon_ne=viewport.lon_ne,
             lat_ne=viewport.lat_ne,
-            price_col=price_col,
+            price_col=price_col, filters=filters
         )
         markers = [{"type": "station", "station": self.row_to_api(row)} for row in rows]
         return self._markers_response("station", viewport.zoom, markers, viewport)
@@ -316,13 +352,16 @@ class GasolineraService:
 
     @with_memory_fallback("nearby")
     def nearby(
-        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", fuel: Optional[str] = None
+        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", fuel: Optional[str] = None,
+        provincia: Optional[str] = None, municipio: Optional[str] = None, nombre: Optional[str] = None,
+        marcas: Optional[str] = None, precio_max: Optional[float] = None,
     ) -> dict:
         self.sync_service.maybe_auto_sync_on_read("nearby")
         self._validate_geo_query_inputs(lat, lon, km, limit)
         if orden not in ("distancia", "precio"):
             raise HTTPException(status_code=422, detail="orden debe ser distancia o precio")
         price_col = self._price_column(fuel)
+        filters = self._station_filters(provincia, municipio, nombre, marcas, precio_max)
 
         if self.sync_service.memory_mode:
             self.sync_service.ensure_memory_snapshot_loaded("nearby")
@@ -330,10 +369,10 @@ class GasolineraService:
             for row in self.memory_store.snapshot_rows:
                 row_lat = row.get("latitud")
                 row_lon = row.get("longitud")
-                if row_lat is None or row_lon is None:
+                if row_lat is None or row_lon is None or not filters.matches(row, price_col):
                     continue
                 dist = self._haversine_km(lat, lon, float(row_lat), float(row_lon))
-                if dist <= km:
+                if filters.por_zona or dist <= km:
                     copy_row = dict(row)
                     copy_row["distancia_km"] = dist
                     rows.append(copy_row)
@@ -345,7 +384,9 @@ class GasolineraService:
             rows = rows[:limit]
             storage_mode = "memory-fallback"
         else:
-            rows = self.gas_repo.nearby_rows(lat, lon, km, limit, orden=orden, price_col=price_col)
+            rows = self.gas_repo.nearby_rows(
+                lat, lon, km, limit, orden=orden, price_col=price_col, filters=filters
+            )
             storage_mode = "postgres"
 
         payload = []

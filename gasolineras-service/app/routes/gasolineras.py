@@ -124,8 +124,21 @@ def gasolineras_cerca(
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     orden: Annotated[Literal["distancia", "precio"], Query(description="Orden de resultados")] = "distancia",
     fuel: Annotated[FuelId, Query(description="Combustible para el orden por precio")] = DEFAULT_FUEL,
+    provincia: Annotated[Optional[str], Query()] = None,
+    municipio: Annotated[Optional[str], Query()] = None,
+    nombre: Annotated[Optional[str], Query()] = None,
+    marcas: Annotated[Optional[str], Query(max_length=400, description="Marcas separadas por comas")] = None,
+    precio_max: Annotated[Optional[float], Query(gt=0, description="Precio máximo del combustible elegido")] = None,
 ):
-    return _gas_service.nearby(lat, lon, km, limit, orden=orden, fuel=fuel)
+    return _gas_service.nearby(
+        lat, lon, km, limit, orden=orden, fuel=fuel, provincia=provincia, municipio=municipio,
+        nombre=nombre, marcas=marcas, precio_max=precio_max,
+    )
+
+
+@router.get("/localidades", summary="Provincias y sus municipios con gasolineras")
+def gasolineras_localidades():
+    return _gas_service.localidades()
 
 
 @router.get(

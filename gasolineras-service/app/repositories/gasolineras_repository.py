@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Optional
 
 from app.db.connection import get_db_conn, get_cursor
+from app.services.station_filters import StationFilters
 
 try:
     _psycopg2_extras = importlib.import_module("psycopg2.extras")
@@ -103,9 +104,11 @@ class GasolinerasRepository:
         return total, rows
 
     def cluster_markers(
-        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, grid_size: float, price_col: str = "precio_95_e5"
+        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, grid_size: float, price_col: str = "precio_95_e5",
+        filters: StationFilters = StationFilters(),
     ) -> list[dict]:
         # price_col viene de la whitelist FUEL_PRICE_COLUMNS, nunca del usuario.
+        extra, extra_params = filters.sql(price_col)
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
@@ -117,7 +120,7 @@ class GasolinerasRepository:
                           AND ST_Intersects(
                               geom::geometry,
                               ST_MakeEnvelope(%s, %s, %s, %s, 4326)
-                          )
+                          ){extra}
                     ), grouped AS (
                         SELECT
                             ST_SnapToGrid(geom::geometry, %s, %s) AS grid_geom,
@@ -136,14 +139,16 @@ class GasolinerasRepository:
                     ORDER BY total DESC
                     LIMIT 1500
                     """,
-                    [lon_sw, lat_sw, lon_ne, lat_ne, grid_size, grid_size],
+                    [lon_sw, lat_sw, lon_ne, lat_ne, *extra_params, grid_size, grid_size],
                 )
                 return [dict(r) for r in cur.fetchall()]
 
     def station_markers(
-        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, price_col: str = "precio_95_e5"
+        self, lon_sw: float, lat_sw: float, lon_ne: float, lat_ne: float, price_col: str = "precio_95_e5",
+        filters: StationFilters = StationFilters(),
     ) -> list[dict]:
         # price_col viene de la whitelist FUEL_PRICE_COLUMNS, nunca del usuario.
+        extra, extra_params = filters.sql(price_col)
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
@@ -159,16 +164,17 @@ class GasolinerasRepository:
                       AND ST_Intersects(
                           geom::geometry,
                           ST_MakeEnvelope(%s, %s, %s, %s, 4326)
-                      )
+                      ){extra}
                     ORDER BY {price_col} NULLS LAST, ideess
                     LIMIT 2000
                     """,
-                    [lon_sw, lat_sw, lon_ne, lat_ne],
+                    [lon_sw, lat_sw, lon_ne, lat_ne, *extra_params],
                 )
                 return [dict(r) for r in cur.fetchall()]
 
     def nearby_rows(
-        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", price_col: str = "precio_95_e5"
+        self, lat: float, lon: float, km: float, limit: int, orden: str = "distancia", price_col: str = "precio_95_e5",
+        filters: StationFilters = StationFilters(),
     ) -> list[dict]:
         # Orden y columna vienen de valores validados por el servicio (whitelist).
         if orden == "precio":
@@ -177,6 +183,10 @@ class GasolinerasRepository:
         else:
             where_price = ""
             order_by = "distancia_km"
+        extra, extra_params = filters.sql(price_col)
+        radius, radius_params = "", []
+        if not filters.por_zona:
+            radius, radius_params = "AND ST_DWithin(geom, ST_MakePoint(%s, %s)::geography, %s)", [lon, lat, km * 1000]
         with get_db_conn() as conn:
             with get_cursor(conn) as cur:
                 cur.execute(
@@ -190,12 +200,12 @@ class GasolinerasRepository:
                         ST_Distance(geom, ST_MakePoint(%s, %s)::geography) / 1000.0 AS distancia_km
                     FROM gasolineras
                     WHERE geom IS NOT NULL
-                      AND ST_DWithin(geom, ST_MakePoint(%s, %s)::geography, %s)
-                      {where_price}
+                      {radius}
+                      {where_price}{extra}
                     ORDER BY {order_by}
                     LIMIT %s
                     """,
-                    [lon, lat, lon, lat, km * 1000, limit],
+                    [lon, lat, *radius_params, *extra_params, limit],
                 )
                 return [dict(r) for r in cur.fetchall()]
 
@@ -232,6 +242,15 @@ class GasolinerasRepository:
                     WHERE ideess = ANY(%s)
                     """,
                     [ideess_list],
+                )
+                return [dict(r) for r in cur.fetchall()]
+
+    def localidades(self) -> list[dict]:
+        with get_db_conn() as conn:
+            with get_cursor(conn) as cur:
+                cur.execute(
+                    "SELECT DISTINCT provincia, municipio FROM gasolineras "
+                    "WHERE provincia <> '' AND municipio <> '' ORDER BY provincia, municipio"
                 )
                 return [dict(r) for r in cur.fetchall()]
 
