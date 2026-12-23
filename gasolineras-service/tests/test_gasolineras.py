@@ -37,6 +37,17 @@ def _patch_db(cursor_mock):
     return mock_get_db_conn, mock_get_cursor
 
 
+@contextmanager
+def _db(cursor_mock):
+    """Sustituye la conexión en los repositorios (la capa donde vive el acceso a BD)."""
+    mock_conn, mock_cursor_fn = _patch_db(cursor_mock)
+    with patch('app.repositories.gasolineras_repository.get_db_conn', mock_conn), \
+         patch('app.repositories.gasolineras_repository.get_cursor', mock_cursor_fn), \
+         patch('app.repositories.history_repository.get_db_conn', mock_conn), \
+         patch('app.repositories.history_repository.get_cursor', mock_cursor_fn):
+        yield
+
+
 class TestHealthCheck:
     """Tests para el endpoint de health check"""
 
@@ -73,10 +84,7 @@ class TestGasolinerasEndpoint:
                  "longitud": -3.6, "horario": None, "horario_parsed": None},
             ],
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/")
 
         assert response.status_code == 200
@@ -99,10 +107,7 @@ class TestGasolinerasEndpoint:
                  "longitud": 2.1, "horario": None, "horario_parsed": None},
             ],
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/?provincia=Barcelona&limit=10")
 
         assert response.status_code == 200
@@ -110,10 +115,7 @@ class TestGasolinerasEndpoint:
     def test_get_gasolineras_pagination(self):
         """La paginación debería funcionar correctamente"""
         mock_cur = _make_cursor(fetchone={"total": 100}, fetchall=[])
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/?skip=50&limit=25")
 
         assert response.status_code == 200
@@ -145,10 +147,7 @@ class TestGasolineraById:
                 "horario_parsed": None,
             }
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/12345")
 
         assert response.status_code == 200
@@ -159,10 +158,7 @@ class TestGasolineraById:
     def test_get_gasolinera_no_existente(self):
         """GET /gasolineras/{id} debería retornar 404 si no existe"""
         mock_cur = _make_cursor(fetchone=None)
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/99999")
 
         assert response.status_code == 404
@@ -190,10 +186,7 @@ class TestGasolinerasCerca:
                  "distancia_km": 2.5},
             ]
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/cerca?lat=40.4168&lon=-3.7038&km=10")
 
         assert response.status_code == 200
@@ -219,10 +212,7 @@ class TestEstadisticas:
                  "precio_gasoleo_b": None, "precio_gasoleo_premium": None},
             ]
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/estadisticas")
 
         assert response.status_code == 200
@@ -233,10 +223,7 @@ class TestEstadisticas:
     def test_estadisticas_sin_datos(self):
         """Estadísticas sin datos debería retornar 404"""
         mock_cur = _make_cursor(fetchall=[])
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/estadisticas")
 
         assert response.status_code == 404
@@ -248,10 +235,7 @@ class TestCount:
     def test_count_gasolineras(self):
         """GET /gasolineras/count debería retornar el total"""
         mock_cur = _make_cursor(fetchone={"total": 12345})
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/count")
 
         assert response.status_code == 200
@@ -272,10 +256,7 @@ class TestHistorial:
                  "p95": 1.46, "p98": None, "pa": 1.36, "pb": None, "pp": None},
             ]
         )
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/12345/historial?dias=30")
 
         assert response.status_code == 200
@@ -287,10 +268,7 @@ class TestHistorial:
         """Historial de gasolinera inexistente debería retornar 404"""
         # fetchall returns [] (no history), fetchone returns None (no gasolinera)
         mock_cur = _make_cursor(fetchall=[], fetchone=None)
-        mock_conn, mock_cursor_fn = _patch_db(mock_cur)
-
-        with patch('app.routes.gasolineras.get_db_conn', mock_conn), \
-             patch('app.routes.gasolineras.get_cursor', mock_cursor_fn):
+        with _db(mock_cur):
             response = client.get("/gasolineras/99999/historial")
 
         assert response.status_code == 404
