@@ -22,7 +22,9 @@
     "total": "Guztira",
     "showPassword": "Erakutsi pasahitza",
     "hidePassword": "Ezkutatu pasahitza",
-    "or": "edo"
+    "or": "edo",
+    "offline": "Konexiorik gabe",
+    "offlineSince": "Konexiorik gabe. Gordetako prezioak: {{when}}"
   },
   "nav": {
     "home": "Hasiera",

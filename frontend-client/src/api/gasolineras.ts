@@ -1,5 +1,6 @@
 import { Gasolinera } from "./types";
 import { apiFetch } from "./http";
+import { readSavedMarkers, saveMarkers } from "../lib/offline";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -99,7 +100,20 @@ export async function getGasolinerasCerca(lat: number, lon: number, km: number):
   }
 }
 
+/** Sin conexión devuelve la última respuesta guardada; un error del servidor sigue siendo un error. */
 export async function fetchGasMarkers(viewport: GasolinerasBoundingBox): Promise<GasMarker[]> {
+  try {
+    const markers = await requestGasMarkers(viewport);
+    if (markers.length > 0) saveMarkers(markers);
+    return markers;
+  } catch (error) {
+    const saved = navigator.onLine === false ? readSavedMarkers<GasMarker>() : null;
+    if (saved) return saved.markers;
+    throw error;
+  }
+}
+
+async function requestGasMarkers(viewport: GasolinerasBoundingBox): Promise<GasMarker[]> {
   const res = await apiFetch(`${API_BASE_URL}/api/gasolineras/markers`, {
     method: 'POST',
     headers: {

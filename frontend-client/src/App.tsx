@@ -10,6 +10,7 @@ import ChunkErrorBoundary from "./components/ChunkErrorBoundary";
 import Navbar from "./components/Navbar";
 import MapaGasolineras from "./pages/MapaGasolineras";
 import Footer from "./components/Footer";
+import OfflineBanner from "./components/OfflineBanner";
 
 // Mapa de inicio sin lazy: es la pantalla principal. El resto de rutas y widgets van en chunks propios.
 const Home = lazyWithRetry(() => import("./pages/Home"));
@@ -91,6 +92,7 @@ function AppContent() {
         </ChunkErrorBoundary>
       </main>
       {!isAuthPage && !isMapPage && <Footer />}
+      <OfflineBanner />
       {isAuthenticated && !isAuthPage && (
         <ChunkErrorBoundary silent>
           <Suspense fallback={null}>

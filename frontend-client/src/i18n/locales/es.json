@@ -22,7 +22,9 @@
     "reload": "Recargar",
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
-    "or": "o"
+    "or": "o",
+    "offline": "Sin conexión",
+    "offlineSince": "Sin conexión. Precios guardados el {{when}}"
   },
   "nav": {
     "home": "Inicio",

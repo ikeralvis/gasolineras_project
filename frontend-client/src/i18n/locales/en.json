@@ -22,7 +22,9 @@
     "total": "Total",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "or": "or"
+    "or": "or",
+    "offline": "You are offline",
+    "offlineSince": "Offline. Prices saved on {{when}}"
   },
   "nav": {
     "home": "Home",
