@@ -23,7 +23,7 @@
 }
 
 /* Tema oscuro: lo activa la clase .dark en <html> (src/theme). Solo cambian variables. */
-.dark {
+:root.dark {
 	--color-bg: #0b1020;
 	--color-text: #e6ebf7;
 	--color-text-muted: #aab6cc;
