@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
@@ -12,6 +12,8 @@ import { getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import PriceComparison from "./PriceComparison";
 import { readSavedFuel } from "../lib/filterParams";
+import { priceOf } from "../lib/stations";
+import { useAuth } from "../contexts/AuthContext";
 
 const HistorialPrecios = lazyWithRetry(() => import("./HistorialPrecios"));
 
@@ -68,6 +70,7 @@ export default function GasolineraDetalle() {
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [mostrarCombustiblesExtra, setMostrarCombustiblesExtra] = useState(false);
   const { esMarcaFavorita, getSocio } = useBrandPreferences();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     globalThis.scrollTo({ top: 0, behavior: "auto" });
@@ -94,6 +97,8 @@ export default function GasolineraDetalle() {
     );
   }
 
+  const fuelRepostaje = readSavedFuel();
+  const precioRepostaje = priceOf(gasolinera as unknown as Record<string, unknown>, fuelRepostaje);
   const logo = getBrandLogo(gasolinera["Rótulo"]);
   const brand = getBrandByRotulo(gasolinera["Rótulo"]);
   const isFavBrand = brand ? esMarcaFavorita(brand.id) : false;
@@ -218,6 +223,20 @@ export default function GasolineraDetalle() {
               <FavoritoButton ideess={gasolinera.IDEESS} size="lg" showLabel />
             </div>
           </div>
+
+          {isAuthenticated && (
+            <Link
+              to={`/profile?${new URLSearchParams({
+                repostar: gasolinera.IDEESS,
+                estacion: gasolinera["Rótulo"] ?? "",
+                fuel: fuelRepostaje,
+                precio: precioRepostaje === null ? "" : String(precioRepostaje),
+              })}`}
+              className="mt-3 flex min-h-11 items-center justify-center rounded-xl border border-(--color-primary) px-4 text-sm font-semibold text-(--color-primary)"
+            >
+              {t("profile.refuel.logRefuel")}
+            </Link>
+          )}
 
           {/* RESUMEN RÁPIDO (primer fold) */}
           <div className="mt-4 grid grid-cols-2 gap-2">

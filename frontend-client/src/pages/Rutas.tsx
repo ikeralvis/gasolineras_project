@@ -23,6 +23,7 @@ import {
 } from "../api/recomendacion";
 import { reverseGeocode, searchLocations } from "../api/geocoding";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { getVehiculo } from "../api/garage";
 
 type RouteLocation = {
   name: string;
@@ -216,6 +217,12 @@ export default function Rutas() {
   const [showFilters, setShowFilters] = useState(false);
   const [pickMode, setPickMode] = useState<PickMode>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
+  // Depósito del vehículo del perfil; sin dato (o sin sesión) se usa 50 L.
+  const [tanqueLitros, setTanqueLitros] = useState<number | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    getVehiculo().then((v) => setTanqueLitros(v.deposito_litros)).catch(() => setTanqueLitros(null));
+  }, [user]);
   const [routeError, setRouteError] = useState<string | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<[number, number][]>([]);
   const [routeInfo, setRouteInfo] = useState<{ distanceKm: number; durationMin: number } | null>(null);
@@ -369,7 +376,7 @@ export default function Rutas() {
         top_n: resultLimit,
         peso_precio: 0.6,
         peso_desvio: 0.4,
-        litros_deposito: 50,
+        litros_deposito: tanqueLitros ?? 50,
         evitar_peajes: avoidTolls,
         avoid_tolls: avoidTolls,
       });

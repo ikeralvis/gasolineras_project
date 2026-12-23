@@ -13,6 +13,9 @@ export default function Privacy() {
                 Recopilamos datos de cuenta (correo, nombre) cuando el usuario se registra, asi como datos tecnicos
                 anonimos para mejorar el rendimiento (por ejemplo, informacion de navegacion).
               </p>
+              <p>
+                Los datos de tu vehiculo y tu registro de repostajes se guardan con tu cuenta y se borran al eliminarla.
+              </p>
             </div>
 
             <div>
