@@ -39,9 +39,9 @@ export default function SpendingSection({ repostajes, estado }: Readonly<Props>)
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-(--color-primary) p-4 text-white">
-        <p className="text-xs font-semibold uppercase tracking-wide text-white/80">{t("profile.spending.thisMonth")}</p>
-        <p className="mt-1 text-3xl font-extrabold tabular-nums">{euros(actual.euros)}</p>
+      <div>
+        <p className="text-sm text-fg-muted">{t("profile.spending.thisMonth")}</p>
+        <p className="text-4xl font-extrabold tracking-tight tabular-nums text-fg">{euros(actual.euros)}</p>
         <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
           <Dato etiqueta={t("profile.spending.liters")} valor={`${actual.litros.toLocaleString(i18n.language)} L`} />
           <Dato etiqueta={t("profile.spending.avgPrice")} valor={actual.precioMedio === null ? "—" : `${formatPrice(actual.precioMedio)} €/L`} />
@@ -85,9 +85,9 @@ export default function SpendingSection({ repostajes, estado }: Readonly<Props>)
 
 function Dato({ etiqueta, valor }: Readonly<{ etiqueta: string; valor: string }>) {
   return (
-    <div className="rounded-xl bg-surface/15 px-2 py-2">
-      <dt className="text-[10px] font-semibold uppercase tracking-wide text-white/70">{etiqueta}</dt>
-      <dd className="mt-0.5 font-bold tabular-nums">{valor}</dd>
+    <div className="rounded-xl bg-surface-2 px-2 py-2">
+      <dt className="text-[11px] text-fg-muted">{etiqueta}</dt>
+      <dd className="mt-0.5 font-bold tabular-nums text-fg">{valor}</dd>
     </div>
   );
 }

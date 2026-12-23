@@ -28,7 +28,7 @@
   },
   "theme": {
     "label": "Theme",
-    "system": "System",
+    "system": "Auto",
     "light": "Light",
     "dark": "Dark"
   },
@@ -169,7 +169,11 @@
     "changeDown": "▼ {{value}} cents since yesterday",
     "changeUp": "▲ {{value}} cents since yesterday",
     "guestNotice": "Without an account, your favorites are saved only on this device.",
-    "guestLogin": "Log in"
+    "guestLogin": "Log in",
+    "spread": "{{cents}} cents/L between cheapest and priciest",
+    "loadError": "Your favorites could not be loaded.",
+    "retry": "Retry",
+    "prediction": "Price forecast"
   },
   "profile": {
     "title": "My Profile",
@@ -230,7 +234,8 @@
       "refuels": "Refuels",
       "vehicle": "Vehicle",
       "preferences": "Preferences",
-      "account": "Account"
+      "account": "Account",
+      "spending": "Spending"
     },
     "sectionsNav": "Profile sections",
     "dismiss": "Dismiss",
@@ -298,7 +303,8 @@
       "delete": "Delete",
       "deleteConfirm": "Delete this refuel?",
       "deleteError": "The refuel could not be deleted."
-    }
+    },
+    "back": "Back"
   },
   "auth": {
     "welcomeBack": "Welcome back!",

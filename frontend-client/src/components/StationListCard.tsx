@@ -47,7 +47,7 @@ export default function StationListCard({ data }: Readonly<{ data: StationListIt
         className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
       />
 
-      <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-3">
+      <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-3 max-[359px]:hidden">
         {brand ? (
           <img src={brand.logo} alt="" className="h-9 w-9 object-contain" draggable={false} />
         ) : (
@@ -98,7 +98,7 @@ export default function StationListCard({ data }: Readonly<{ data: StationListIt
           </span>
         </span>
       </span>
-      <LuChevronRight className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
+      <LuChevronRight className="max-[359px]:hidden h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
     </article>
   );
 }

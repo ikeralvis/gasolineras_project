@@ -103,7 +103,7 @@ export default function FilterPanel({ fuel, onFuelChange, brand, onBrandChange, 
             ))}
           </div>
 
-          <div className="mt-3 flex justify-center md:hidden">
+          <div className="mt-3 md:hidden">
             <ThemeSelector />
           </div>
 

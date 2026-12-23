@@ -28,7 +28,7 @@
   },
   "theme": {
     "label": "Gaia",
-    "system": "Automatikoa",
+    "system": "Auto",
     "light": "Argia",
     "dark": "Iluna"
   },
@@ -168,7 +168,11 @@
     "changeDown": "▼ {{value}} zent atzotik",
     "changeUp": "▲ {{value}} zent atzotik",
     "guestNotice": "Konturik gabe, zure gogokoak gailu honetan bakarrik gordetzen dira.",
-    "guestLogin": "Hasi saioa"
+    "guestLogin": "Hasi saioa",
+    "spread": "{{cents}} zent/L merkeenaren eta garestienaren artean",
+    "loadError": "Ezin izan dira zure gogokoak kargatu.",
+    "retry": "Saiatu berriro",
+    "prediction": "Prezioen iragarpena"
   },
   "profile": {
     "title": "Nire Profila",
@@ -229,7 +233,8 @@
       "refuels": "Erregaketak",
       "vehicle": "Ibilgailua",
       "preferences": "Hobespenak",
-      "account": "Kontua"
+      "account": "Kontua",
+      "spending": "Gastua"
     },
     "sectionsNav": "Profilaren atalak",
     "dismiss": "Itxi",
@@ -297,7 +302,8 @@
       "delete": "Ezabatu",
       "deleteConfirm": "Ezabatu erregaketa hau?",
       "deleteError": "Ezin izan da erregaketa ezabatu."
-    }
+    },
+    "back": "Itzuli"
   },
   "auth": {
     "welcomeBack": "Ongi etorri berriro!",

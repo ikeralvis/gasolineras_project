@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { COMBUSTIBLES } from "./fuelOptions";
 import BrandPreferences from "./BrandPreferences";
+import ThemeSelector from "../ThemeSelector";
 
 interface Props {
   combustible: string;
@@ -12,8 +12,6 @@ interface Props {
 /** Combustible habitual (perfil) y marcas favoritas con descuento de socio. */
 export default function PreferencesSection({ combustible, guardando, onGuardarCombustible }: Readonly<Props>) {
   const { t } = useTranslation();
-  const [seleccion, setSeleccion] = useState(combustible);
-  const cambiado = seleccion !== combustible;
 
   return (
     <div className="space-y-6">
@@ -23,14 +21,15 @@ export default function PreferencesSection({ combustible, guardando, onGuardarCo
         </p>
         <div role="radiogroup" aria-labelledby="combustible-label" className="grid grid-cols-2 gap-2">
           {COMBUSTIBLES.map((c) => {
-            const activo = seleccion === c.value;
+            const activo = combustible === c.value;
             return (
               <button
                 key={c.value}
                 type="button"
                 role="radio"
                 aria-checked={activo}
-                onClick={() => setSeleccion(c.value)}
+                disabled={guardando}
+                onClick={() => void onGuardarCombustible(c.value)}
                 className={`relative flex min-h-11 items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left transition-all ${
                   activo
                     ? "border-(--color-primary) bg-tg-b-f0f2ff text-(--color-primary)"
@@ -43,14 +42,11 @@ export default function PreferencesSection({ combustible, guardando, onGuardarCo
             );
           })}
         </div>
-        <button
-          type="button"
-          disabled={!cambiado || guardando}
-          onClick={() => onGuardarCombustible(seleccion)}
-          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-(--color-primary) px-4 text-sm font-semibold text-white disabled:bg-line disabled:text-fg-muted"
-        >
-          {guardando ? t("profile.saving") : t("profile.savePreference")}
-        </button>
+      </div>
+
+      <div className="border-t border-line pt-5">
+        <h3 className="mb-2 text-sm font-bold text-fg">{t("theme.label")}</h3>
+        <ThemeSelector />
       </div>
 
       <div className="border-t border-line pt-5">

@@ -25,7 +25,7 @@ export default function Footer() {
 
         <div className="mt-6 flex flex-col gap-2 text-xs text-fg-muted md:flex-row md:items-center md:justify-between">
           {/* El móvil no tiene barra superior. */}
-          <div className="md:hidden">
+          <div className="max-w-xs md:hidden">
             <ThemeSelector />
           </div>
           <span>{t("footer.rights", { year: CURRENT_YEAR })}</span>

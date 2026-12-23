@@ -28,7 +28,7 @@
   },
   "theme": {
     "label": "Tema",
-    "system": "Automático",
+    "system": "Auto",
     "light": "Claro",
     "dark": "Oscuro"
   },
@@ -169,7 +169,11 @@
     "changeDown": "▼ {{value}} cts desde ayer",
     "changeUp": "▲ {{value}} cts desde ayer",
     "guestNotice": "Sin cuenta, tus favoritas se guardan solo en este dispositivo.",
-    "guestLogin": "Inicia sesión"
+    "guestLogin": "Inicia sesión",
+    "spread": "{{cents}} cts/L entre la más barata y la más cara",
+    "loadError": "No se han podido cargar tus favoritas.",
+    "retry": "Reintentar",
+    "prediction": "Predicción de precios"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -230,7 +234,8 @@
       "refuels": "Repostajes",
       "vehicle": "Vehículo",
       "preferences": "Preferencias",
-      "account": "Cuenta"
+      "account": "Cuenta",
+      "spending": "Gasto"
     },
     "sectionsNav": "Secciones del perfil",
     "dismiss": "Cerrar",
@@ -298,7 +303,8 @@
       "delete": "Eliminar",
       "deleteConfirm": "¿Eliminar este repostaje?",
       "deleteError": "No se pudo eliminar el repostaje."
-    }
+    },
+    "back": "Volver"
   },
   "auth": {
     "welcomeBack": "¡Bienvenido de nuevo!",
