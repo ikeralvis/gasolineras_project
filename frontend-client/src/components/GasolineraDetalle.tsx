@@ -10,6 +10,8 @@ import FavoritoButton from "./FavoritoButton";
 import HorarioDisplay, { type HorarioParsed } from "./HorarioDisplay";
 import { getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
+import PriceComparison from "./PriceComparison";
+import { readSavedFuel } from "../lib/filterParams";
 
 const HistorialPrecios = lazyWithRetry(() => import("./HistorialPrecios"));
 
@@ -308,6 +310,8 @@ export default function GasolineraDetalle() {
             </div>
           )}
         </div>
+
+        <PriceComparison ideess={id ?? ""} fuel={readSavedFuel()} />
 
         {/* HORARIO */}
         {(gasolinera.Horario || gasolinera.horario_parsed) && (

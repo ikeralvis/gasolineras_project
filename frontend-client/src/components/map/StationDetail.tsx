@@ -7,6 +7,7 @@ import { apiFetch } from "../../api/http";
 import { normalizeStationKeys } from "../../api/gasolineras";
 import HorarioDisplay, { type HorarioParsed } from "../HorarioDisplay";
 import { getBrandByRotulo } from "../../data/brands";
+import PriceComparison from "../PriceComparison";
 import { FUELS, formatPrice, priceOf, type FuelId } from "../../lib/stations";
 
 interface Detail extends Record<string, unknown> {
@@ -111,6 +112,8 @@ export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: strin
           </div>
         ))}
       </div>
+
+      <PriceComparison ideess={ideess} fuel={fuel} />
 
       {(detail.Horario || detail.horario_parsed) && (
         <div className="rounded-2xl bg-white/80 p-3 ring-1 ring-slate-200">

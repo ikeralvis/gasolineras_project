@@ -9,6 +9,8 @@ export interface GasolinerasBoundingBox {
   lat_sw: number;
   lon_sw: number;
   zoom: number;
+  /** g95 | g98 | diesel | dieselPlus: el precio de clusters y pines depende de él. */
+  fuel: string;
 }
 
 export interface GasClusterMarker {
@@ -16,6 +18,7 @@ export interface GasClusterMarker {
   latitude: number;
   longitude: number;
   count: number;
+  min_precio?: string;
   min_precio_95_e5?: string;
 }
 

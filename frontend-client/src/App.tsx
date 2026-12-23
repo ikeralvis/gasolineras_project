@@ -78,7 +78,7 @@ function AppContent() {
           <Route path="/rutas" element={<RequireAuth><Rutas /></RequireAuth>} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Suspense fallback={<div className="min-h-screen" />}><Admin /></Suspense></RequireAuth>} />
-          <Route path="/favoritos" element={<RequireAuth><Favoritos /></RequireAuth>} />
+          <Route path="/favoritos" element={<Favoritos />} />
 
           <Route path="/legal" element={<Legal />} />
           <Route path="/privacy" element={<Privacy />} />

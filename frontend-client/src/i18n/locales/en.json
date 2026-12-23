@@ -157,7 +157,11 @@
     "exploreStations": "Explore Gas Stations",
     "averagePrice95": "Avg Price G95",
     "averagePriceDiesel": "Avg Price Diesel",
-    "totalFavorites": "Total Favorites"
+    "totalFavorites": "Total Favorites",
+    "changeDown": "▼ {{value}} cents since yesterday",
+    "changeUp": "▲ {{value}} cents since yesterday",
+    "guestNotice": "Without an account, your favorites are saved only on this device.",
+    "guestLogin": "Log in"
   },
   "profile": {
     "title": "My Profile",
@@ -660,5 +664,13 @@
     "closingText": "Clear interface, good contrast, touch controls and smooth micro-interactions.",
     "goToMap": "Go to map",
     "createFree": "Create free account"
+  },
+  "comparison": {
+    "title": "Compared with nearby",
+    "rank": "#{{position}} of {{total}} within {{km}} km",
+    "tooFew": "Too few stations within {{km}} km to compare",
+    "aboveMedian": "{{cents}} cents above the area median",
+    "belowMedian": "{{cents}} cents below the area median",
+    "atMedian": "At the area median"
   }
 }

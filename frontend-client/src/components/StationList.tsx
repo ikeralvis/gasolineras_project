@@ -2,15 +2,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuChevronDown } from "react-icons/lu";
 import { useEstadisticas } from "../hooks/useEstadisticas";
-import type { StationCardData } from "./map/StationCard";
-import StationListCard from "./StationListCard";
+import StationListCard, { type StationListItem } from "./StationListCard";
 
 const PAGE_SIZE = 12;
 
 /** Gasolinas 95 y gasóleo A tienen estadística propia; el resto usa gasóleo A (como antes). */
 const statsKeyOf = (fuelField: string) => (fuelField.includes("Gasolina 95") ? "gasolina_95" : "gasoleo_a");
 
-export default function StationList({ cards, fuelField }: Readonly<{ cards: StationCardData[]; fuelField: string }>) {
+export default function StationList({ cards, fuelField }: Readonly<{ cards: StationListItem[]; fuelField: string }>) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const { estadisticas, loading: loadingStats } = useEstadisticas({ autoLoad: true });

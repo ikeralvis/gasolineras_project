@@ -15,13 +15,16 @@ import StationDetail, { StationDetailHeader } from "../components/map/StationDet
 import { clusterIcon, searchPinIcon, stationPinIcon, userLocationIcon } from "../components/map/mapIcons";
 import type { SheetSnap } from "../components/map/sheetSnap";
 import { BRANDS, getBrandByRotulo } from "../data/brands";
-
-const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
+import { useSearchParams } from "react-router-dom";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import {
-  DEFAULT_FUEL, FUELS, brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
+  brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
   stationRotulo, tierOf, usesClusterMarkers, zoomForStationCount, STATION_MIN_ZOOM, type FuelId,
 } from "../lib/stations";
+import { FUEL_STORAGE_KEY, parseBrandParam, parseFuelParam, readSavedFuel } from "../lib/filterParams";
+import { isInsideBounds, visibleRect, type GeoBounds } from "../lib/visibleArea";
+
+const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
 
 const TILE_URL =
   import.meta.env.VITE_MAP_TILE_URL
@@ -36,11 +39,13 @@ const PIN_FULL_ZOOM = 15;
 const START_ZOOM = 14;
 
 const GEO_STORAGE_KEY = "gas_last_location";
-const FUEL_STORAGE_KEY = "tg_fuel";
 
 type StationRecord = Record<string, unknown> & { IDEESS: string; Latitud: number; Longitud: number };
 type StationMarker = { type: "station"; station: StationRecord };
-type ClusterMarker = { type: "cluster"; latitude: number; longitude: number; count: number; min_precio_95_e5?: string };
+type ClusterMarker = { type: "cluster"; latitude: number; longitude: number; count: number; min_precio?: string; min_precio_95_e5?: string };
+
+/** Precio mínimo de un cluster; min_precio_95_e5 solo como respaldo de respuestas antiguas. */
+const clusterPrice = (c: ClusterMarker) => parsePrice(c.min_precio) ?? parsePrice(c.min_precio_95_e5);
 
 function readSavedLocation(): [number, number] | null {
   try {
@@ -50,11 +55,6 @@ function readSavedLocation(): [number, number] | null {
     }
   } catch { /* sin ubicación guardada */ }
   return null;
-}
-
-function readSavedFuel(): FuelId {
-  const saved = localStorage.getItem(FUEL_STORAGE_KEY);
-  return FUELS.some((f) => f.id === saved) ? (saved as FuelId) : DEFAULT_FUEL;
 }
 
 interface ViewportState {
@@ -71,15 +71,18 @@ function ViewportLoader({
   onError,
   retrySeq,
   widenSeq,
+  fuel,
 }: Readonly<{
   onMarkers: (markers: GasMarker[]) => void;
   onViewport: Dispatch<SetStateAction<ViewportState>>;
   onError: (failed: boolean) => void;
   retrySeq: number;
   widenSeq: number;
+  fuel: FuelId;
 }>) {
   const map = useMap();
   const seqRef = useRef(0);
+  const fuelRef = useRef(fuel);
 
   const load = useCallback(async () => {
     const seq = ++seqRef.current;
@@ -97,6 +100,7 @@ function ViewportLoader({
         lat_sw: Math.max(-90, sw.lat - latPad),
         lon_sw: Math.max(-180, sw.lng - lonPad),
         zoom,
+        fuel: fuelRef.current,
       });
       if (seq === seqRef.current) {
         onMarkers(markers);
@@ -121,6 +125,13 @@ function ViewportLoader({
   useEffect(() => {
     if (retrySeq > 0) void load();
   }, [retrySeq, load]);
+
+  // Cambiar de combustible pide otra vez: el servidor devuelve los precios de ese combustible.
+  useEffect(() => {
+    if (fuelRef.current === fuel) return;
+    fuelRef.current = fuel;
+    void load();
+  }, [fuel, load]);
 
   useEffect(() => {
     if (widenSeq > 0) map.setZoom(map.getZoom() - 1);
@@ -205,6 +216,43 @@ function AdaptiveZoom({
   return null;
 }
 
+/**
+ * Informa de los límites geográficos de lo que se ve sin tapar (sin la hoja ni el panel lateral).
+ * Se recalcula al mover o hacer zoom, al redimensionar y mientras la hoja se mueve.
+ */
+function VisibleAreaTracker({ onArea }: Readonly<{ onArea: (bounds: GeoBounds) => void }>) {
+  const map = useMap();
+  useEffect(() => {
+    const sheet = map.getContainer().parentElement?.querySelector<HTMLElement>("section.tg-sheet") ?? null;
+    const measure = () => {
+      const box = map.getContainer().getBoundingClientRect();
+      const sheetBox = sheet?.getBoundingClientRect() ?? null;
+      const size = map.getSize();
+      const rect = visibleRect(
+        size.x,
+        size.y,
+        sheetBox && { top: sheetBox.top - box.top, right: sheetBox.right - box.left },
+        globalThis.matchMedia("(min-width: 768px)").matches,
+      );
+      const sw = map.containerPointToLatLng(L.point(rect.left, rect.bottom));
+      const ne = map.containerPointToLatLng(L.point(rect.right, rect.top));
+      onArea({ south: sw.lat, west: sw.lng, north: ne.lat, east: ne.lng });
+    };
+    measure();
+    map.on("moveend zoomend", measure);
+    globalThis.addEventListener("resize", measure);
+    sheet?.addEventListener("transitionend", measure);
+    sheet?.addEventListener("pointermove", measure);
+    return () => {
+      map.off("moveend zoomend", measure);
+      globalThis.removeEventListener("resize", measure);
+      sheet?.removeEventListener("transitionend", measure);
+      sheet?.removeEventListener("pointermove", measure);
+    };
+  }, [map, onArea]);
+  return null;
+}
+
 type SortMode = "price" | "distance";
 
 export default function MapaGasolineras() {
@@ -221,8 +269,31 @@ export default function MapaGasolineras() {
   const [widenSeq, setWidenSeq] = useState(0);
   const [viewport, setViewport] = useState<ViewportState>({ zoom: savedLocation ? START_ZOOM : 6, loading: false, loads: 0 });
 
-  const [fuel, setFuel] = useState<FuelId>(readSavedFuel);
-  const [brand, setBrand] = useState<BrandFilter>("all");
+  // Filtros en la URL (?fuel=&brand=): la URL manda sobre la preferencia guardada.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [savedFuel, setSavedFuel] = useState<FuelId>(readSavedFuel);
+  const fuel: FuelId = parseFuelParam(searchParams.get("fuel")) ?? savedFuel;
+  const brand: BrandFilter = parseBrandParam(searchParams.get("brand")) ?? "all";
+  const [area, setArea] = useState<GeoBounds | null>(null);
+  const handleArea = useCallback((bounds: GeoBounds) => {
+    setArea((prev) => (prev && prev.south === bounds.south && prev.west === bounds.west && prev.north === bounds.north && prev.east === bounds.east ? prev : bounds));
+  }, []);
+
+  const writeParam = useCallback((key: "fuel" | "brand", value: string, isDefault: boolean) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (isDefault) next.delete(key);
+      else next.set(key, value);
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  const setFuel = useCallback((next: FuelId) => {
+    localStorage.setItem(FUEL_STORAGE_KEY, next);
+    setSavedFuel(next);
+    writeParam("fuel", next, false);
+  }, [writeParam]);
+  const setBrand = useCallback((next: BrandFilter) => writeParam("brand", next, next === "all"), [writeParam]);
   const [sort, setSort] = useState<SortMode>("price");
   const [snap, setSnap] = useState<SheetSnap>("peek");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -235,10 +306,6 @@ export default function MapaGasolineras() {
   const requestFly = useCallback((coords: [number, number], zoom?: number, avoidSheet = false) => {
     setFly({ coords, zoom, avoidSheet, seq: ++flySeq.current });
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem(FUEL_STORAGE_KEY, fuel);
-  }, [fuel]);
 
   // Ubicación: una lectura rápida al abrir y un seguimiento que solo actualiza si te mueves >100 m.
   useEffect(() => {
@@ -305,17 +372,23 @@ export default function MapaGasolineras() {
     [markers],
   );
 
+  // Solo cuentan las gasolineras cuyo pin se ve: lista, contador, "más barata" y tramos de precio.
+  const visibleStations = useMemo(
+    () => (area ? stations.filter(({ station }) => isInsideBounds(area, station.Latitud, station.Longitud)) : stations),
+    [stations, area],
+  );
+
   const tiers = useMemo(
-    () => computeTiers(stations.map(({ station }) => priceOf(station, fuel)).filter((p): p is number => p !== null)),
-    [stations, fuel],
+    () => computeTiers(visibleStations.map(({ station }) => priceOf(station, fuel)).filter((p): p is number => p !== null)),
+    [visibleStations, fuel],
   );
   const clusterTiers = useMemo(
-    () => computeTiers(clusters.map((c) => parsePrice(c.min_precio_95_e5)).filter((p): p is number => p !== null)),
+    () => computeTiers(clusters.map(clusterPrice).filter((p): p is number => p !== null)),
     [clusters],
   );
 
   const cards = useMemo(() => {
-    const priced = stations.map(({ station }) => {
+    const priced = visibleStations.map(({ station }) => {
       const price = priceOf(station, fuel);
       const id = brandIdOf(stationRotulo(station));
       const member: StationCardData["member"] = id && getSocio(id) ? "partner" : id && esMarcaFavorita(id) ? "favorite" : "none";
@@ -337,7 +410,13 @@ export default function MapaGasolineras() {
       ? [...priced].sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0))
       : byPrice;
     return sorted.slice(0, 80);
-  }, [stations, fuel, tiers, sort, userLocation, esMarcaFavorita, getSocio]);
+  }, [visibleStations, fuel, tiers, sort, userLocation, esMarcaFavorita, getSocio]);
+
+  // Contador sin el tope de 80 de la lista.
+  const visibleCount = useMemo(
+    () => visibleStations.filter(({ station }) => priceOf(station, fuel) !== null).length,
+    [visibleStations, fuel],
+  );
 
   const selected = useMemo(
     () => stations.find(({ station }) => station.IDEESS === selectedId)?.station ?? null,
@@ -372,7 +451,7 @@ export default function MapaGasolineras() {
         <h2 className="flex items-center gap-2 text-[17px] font-extrabold leading-tight text-slate-900">
           {viewport.loading && <LuLoaderCircle className="h-4 w-4 shrink-0 animate-spin text-slate-400" aria-label={t("map.loadingMap")} />}
           {stationLevel
-            ? t("explore.stationsHere", { count: cards.length })
+            ? t("explore.stationsHere", { count: visibleCount })
             : t("explore.zoomedOut")}
         </h2>
         {stationLevel && cheapestHere ? (
@@ -412,20 +491,21 @@ export default function MapaGasolineras() {
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <SpainView enabled={!savedLocation && !userLocation} />
         <FlyController request={fly} />
-        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} />
-        <AdaptiveZoom armed={adaptArmed} stationCount={stations.length} loading={viewport.loading} loads={viewport.loads} onDone={adaptDone} />
+        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} fuel={fuel} />
+        <VisibleAreaTracker onArea={handleArea} />
+        <AdaptiveZoom armed={adaptArmed} stationCount={visibleCount} loading={viewport.loading} loads={viewport.loads} onDone={adaptDone} />
 
         {userLocation && <Marker position={userLocation} icon={userLocationIcon} interactive={false} keyboard={false} />}
         {searchPin && <Marker position={[searchPin.lat, searchPin.lng]} icon={searchPinIcon} interactive={false} keyboard={false} />}
 
         {!stationLevel && clusters.map((cluster) => {
-          const price = fuel === "g95" ? parsePrice(cluster.min_precio_95_e5) : null;
+          const price = clusterPrice(cluster);
           return (
             <ClusterMarkerView
               key={`${cluster.latitude}-${cluster.longitude}-${cluster.count}`}
               cluster={cluster}
               price={price}
-              tier={tierOf(parsePrice(cluster.min_precio_95_e5), clusterTiers)}
+              tier={tierOf(price, clusterTiers)}
             />
           );
         })}

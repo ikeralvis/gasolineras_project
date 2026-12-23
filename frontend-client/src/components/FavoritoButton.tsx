@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { useFavorites } from '../hooks/useFavorites';
-import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
 
 interface FavoritoButtonProps {
   ideess: string;
@@ -11,17 +9,14 @@ interface FavoritoButtonProps {
   className?: string;
 }
 
-export default function FavoritoButton({ 
-  ideess, 
-  size = 'md', 
+export default function FavoritoButton({
+  ideess,
+  size = 'md',
   showLabel = false,
   className = ''
 }: FavoritoButtonProps) {
-  const { isAuthenticated } = useAuth();
   const { esFavorito, toggleFavorito } = useFavorites();
   const [loading, setLoading] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const navigate = useNavigate();
 
   const isFav = esFavorito(ideess);
 
@@ -41,11 +36,6 @@ export default function FavoritoButton({
     e.preventDefault();
     e.stopPropagation();
 
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-
     setLoading(true);
     try {
       await toggleFavorito(ideess);
@@ -62,12 +52,10 @@ export default function FavoritoButton({
         <button
           onClick={handleClick}
           disabled={loading}
-          onMouseEnter={() => setShowTooltip(true)}
-          onMouseLeave={() => setShowTooltip(false)}
           className={`
             ${sizeClasses[size]}
-            ${isFav 
-              ? 'text-red-500 hover:text-red-600' 
+            ${isFav
+              ? 'text-red-500 hover:text-red-600'
               : 'text-gray-500 hover:text-red-500'
             }
             transition-all duration-200
@@ -99,13 +87,6 @@ export default function FavoritoButton({
           </span>
         )}
       </div>
-
-      {showTooltip && !isAuthenticated && (
-        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs rounded-lg whitespace-nowrap z-50">
-          Inicia sesión para guardar favoritos
-          <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-800"></div>
-        </div>
-      )}
     </div>
   );
 }

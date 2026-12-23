@@ -157,7 +157,11 @@
     "exploreStations": "Explorar Gasolineras",
     "averagePrice95": "Precio Medio G95",
     "averagePriceDiesel": "Precio Medio Diésel",
-    "totalFavorites": "Total Favoritos"
+    "totalFavorites": "Total Favoritos",
+    "changeDown": "▼ {{value}} cts desde ayer",
+    "changeUp": "▲ {{value}} cts desde ayer",
+    "guestNotice": "Sin cuenta, tus favoritas se guardan solo en este dispositivo.",
+    "guestLogin": "Inicia sesión"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -660,5 +664,13 @@
     "closingText": "Interfaz clara, buen contraste, controles táctiles y microinteracciones suaves.",
     "goToMap": "Ir al mapa",
     "createFree": "Crear cuenta gratis"
+  },
+  "comparison": {
+    "title": "Frente a la zona",
+    "rank": "{{position}}.ª de {{total}} en {{km}} km",
+    "tooFew": "Hay pocas gasolineras en {{km}} km para comparar",
+    "aboveMedian": "{{cents}} céntimos por encima de la mediana de la zona",
+    "belowMedian": "{{cents}} céntimos por debajo de la mediana de la zona",
+    "atMedian": "En la mediana de la zona"
   }
 }

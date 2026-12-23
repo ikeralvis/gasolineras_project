@@ -14,14 +14,24 @@ const TIER_STYLE: Record<PriceTier, string> = {
   high: "bg-(--tg-high-soft) text-(--tg-high)",
 };
 
+/** Cambio de precio desde ayer en €/L (negativo = bajó). null o 0 = no se muestra. */
+export type StationListItem = StationCardData & { cambioAyer?: number | null };
+
 /**
  * Tarjeta de la lista. Todo el área es un enlace (un único <a> que cubre la tarjeta);
  * el corazón va por encima y no lo activa, así no hay controles anidados.
  */
-export default function StationListCard({ data }: Readonly<{ data: StationCardData }>) {
-  const { t } = useTranslation();
+export default function StationListCard({ data }: Readonly<{ data: StationListItem }>) {
+  const { t, i18n } = useTranslation();
   const brand = getBrandByRotulo(data.name);
   const place = data.place || t("gasStations.stationFallback");
+  const cambio = data.cambioAyer ?? 0;
+  const cents = Math.round(Math.abs(cambio) * 1000) / 10;
+  const cambioTexto = cents === 0
+    ? null
+    : t(cambio < 0 ? "favorites.changeDown" : "favorites.changeUp", {
+        value: cents.toLocaleString(i18n?.language, { maximumFractionDigits: 1 }),
+      });
 
   return (
     <article
@@ -76,6 +86,9 @@ export default function StationListCard({ data }: Readonly<{ data: StationCardDa
           {formatPrice(data.price)}
           <span className="ml-0.5 text-[10px] font-semibold text-slate-500">€/L</span>
         </span>
+        {cambioTexto && (
+          <span className="text-[10px] font-semibold text-slate-600">{cambioTexto}</span>
+        )}
         <span className="flex items-center gap-1">
           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${TIER_STYLE[data.tier]}`}>
             {t(`explore.tier.${data.tier}`)}

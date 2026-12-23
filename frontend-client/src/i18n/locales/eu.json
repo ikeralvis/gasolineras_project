@@ -156,7 +156,11 @@
     "exploreStations": "Gasolindegiak Arakatu",
     "averagePrice95": "Batez Besteko Prezioa G95",
     "averagePriceDiesel": "Batez Besteko Prezioa Gasolioa",
-    "totalFavorites": "Gogoko Guztira"
+    "totalFavorites": "Gogoko Guztira",
+    "changeDown": "▼ {{value}} zent atzotik",
+    "changeUp": "▲ {{value}} zent atzotik",
+    "guestNotice": "Konturik gabe, zure gogokoak gailu honetan bakarrik gordetzen dira.",
+    "guestLogin": "Hasi saioa"
   },
   "profile": {
     "title": "Nire Profila",
@@ -659,5 +663,13 @@
     "closingText": "Interfaze argia, kontraste ona, ukipen-kontrolak eta mikroelkarrekintza leunak.",
     "goToMap": "Joan mapara",
     "createFree": "Sortu doako kontua"
+  },
+  "comparison": {
+    "title": "Inguruarekin alderatuta",
+    "rank": "{{km}} km-ko eremuan {{position}}.a, {{total}} artean",
+    "tooFew": "{{km}} km-ko eremuan gasolindegi gutxiegi daude alderatzeko",
+    "aboveMedian": "Eremuko medianatik {{cents}} zentimo gora",
+    "belowMedian": "Eremuko medianatik {{cents}} zentimo behera",
+    "atMedian": "Eremuko medianan"
   }
 }

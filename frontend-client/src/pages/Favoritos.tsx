@@ -1,40 +1,36 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaHeart, FaMapMarkerAlt, FaRoute } from 'react-icons/fa';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../contexts/AuthContext';
+import { useLocationContext } from '../contexts/LocationContext';
 import StationList from '../components/StationList';
-import type { StationCardData } from '../components/map/StationCard';
+import type { StationListItem } from '../components/StationListCard';
 import { getBrandByRotulo } from '../data/brands';
 import { useBrandPreferences } from '../hooks/useBrandPreferences';
-import { computeTiers, parsePrice, tierOf } from '../lib/stations';
+import { computeTiers, distanceKm, parsePrice, tierOf } from '../lib/stations';
 import { Suspense } from 'react';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import ChunkErrorBoundary from '../components/ChunkErrorBoundary';
+import { fetchGasolinerasLote, type CambioAyer, type GasolineraLote } from '../api/favorites';
 
 const PrediccionRepostaje = lazyWithRetry(() => import('../components/PrediccionRepostaje'));
 
-const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
-
-interface Gasolinera {
-  IDEESS: string;
-  Rótulo: string;
-  Municipio: string;
-  Provincia: string;
-  'Precio Gasolina 95 E5': string;
-  'Precio Gasolina 98 E5'?: string;
-  'Precio Gasoleo A': string;
-  'Precio Gasoleo B'?: string;
-  'Precio Gasoleo Premium'?: string;
-  [key: string]: string | undefined;
-}
+// Campo de precio de la gasolinera -> clave de cambio_ayer del lote
+const CAMBIO_POR_COMBUSTIBLE: Record<string, keyof CambioAyer> = {
+  'Precio Gasolina 95 E5': 'g95',
+  'Precio Gasolina 98 E5': 'g98',
+  'Precio Gasoleo A': 'diesel',
+  'Precio Gasoleo Premium': 'dieselPlus',
+};
 
 export default function Favoritos() {
   const { t } = useTranslation();
   const { isAuthenticated, user } = useAuth();
   const { favoritos, loading: favLoading } = useFavorites();
-  const [gasolineras, setGasolineras] = useState<Gasolinera[]>([]);
+  const { location } = useLocationContext();
+  const [gasolineras, setGasolineras] = useState<GasolineraLote[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const inflightRef = useRef<Promise<void> | null>(null);
@@ -60,18 +56,7 @@ export default function Favoritos() {
     setLoading(true);
     setError(null);
 
-    const request = (async () => {
-      const promesas = uniqueIds.map(ideess =>
-        fetch(`${API_URL}/api/gasolineras/${ideess}`)
-          .then(res => res.ok ? res.json() : null)
-          .catch(() => null)
-      );
-
-      const resultados = await Promise.all(promesas);
-      const gasolinerasValidas = resultados.filter(g => g !== null) as Gasolinera[];
-
-      setGasolineras(gasolinerasValidas);
-    })();
+    const request = fetchGasolinerasLote(uniqueIds).then(setGasolineras);
 
     inflightRef.current = request;
 
@@ -88,45 +73,53 @@ export default function Favoritos() {
     }
   }, []);
 
+  // Sin sesión también: las favoritas viven en este dispositivo.
   useEffect(() => {
-    if (!isAuthenticated) return;
-
-    if (favoritos.length === 0 && !favLoading) {
-      setLoading(false);
+    if (favoritos.length === 0) {
+      setGasolineras([]);
+      if (!favLoading) setLoading(false);
       return;
     }
+    void cargarGasolinerasFavoritas(favoritos);
+  }, [favoritos, favLoading, cargarGasolinerasFavoritas]);
 
-    if (favoritos.length > 0) {
-      void cargarGasolinerasFavoritas(favoritos);
-    }
-  }, [favoritos, favLoading, isAuthenticated, cargarGasolinerasFavoritas]);
-
-  // Tarjetas de la lista general (mismo nivel de precio), sin distancia: aquí no hay ubicación de referencia.
-  const favoriteCards = useMemo<StationCardData[]>(() => {
+  // Tarjetas de la lista general (mismo nivel de precio). Distancia solo si la ubicación ya es conocida.
+  const favoriteCards = useMemo<StationListItem[]>(() => {
     const prices = gasolineras.map((g) => parsePrice(g[combustibleSeleccionado])).filter((p): p is number => p !== null);
     const tiers = computeTiers(prices);
-    const cards: StationCardData[] = gasolineras.map((g) => {
+    const campoCambio = CAMBIO_POR_COMBUSTIBLE[combustibleSeleccionado];
+    const cards: StationListItem[] = gasolineras.map((g) => {
       const name = g['Rótulo'] ?? '';
       const price = parsePrice(g[combustibleSeleccionado]);
       const brandId = getBrandByRotulo(name)?.id;
+      const lat = Number(g.Latitud);
+      const lon = Number(g.Longitud);
       return {
         id: String(g.IDEESS),
         name,
         place: [g.Municipio, g.Provincia].filter(Boolean).join(', '),
         price,
         tier: tierOf(price, tiers),
-        distanceKm: null,
+        distanceKm: location && Number.isFinite(lat) && Number.isFinite(lon)
+          ? distanceKm(location.lat, location.lon, lat, lon)
+          : null,
         cheapest: false,
         member: brandId && getSocio(brandId) ? 'partner' : brandId && esMarcaFavorita(brandId) ? 'favorite' : 'none',
+        cambioAyer: campoCambio ? (g.cambio_ayer?.[campoCambio] ?? null) : null,
       };
     });
-    let cheapest: StationCardData | null = null;
+    let cheapest: StationListItem | null = null;
     for (const card of cards) {
       if (card.price !== null && (cheapest === null || card.price < (cheapest.price ?? Infinity))) cheapest = card;
     }
     if (cheapest) cheapest.cheapest = true;
     return cards;
-  }, [gasolineras, combustibleSeleccionado, esMarcaFavorita, getSocio]);
+  }, [gasolineras, combustibleSeleccionado, esMarcaFavorita, getSocio, location]);
+
+  const mediaPrecio = (campo: string) => {
+    const precios = gasolineras.map((g) => parsePrice(g[campo])).filter((p): p is number => p !== null);
+    return precios.length ? precios.reduce((acc, p) => acc + p, 0) / precios.length : 0;
+  };
 
   if (loading || favLoading) {
     return (
@@ -181,6 +174,15 @@ export default function Favoritos() {
             </button>
           </div>
         </div>
+
+        {!isAuthenticated && (
+          <p className="mb-6 rounded-xl border border-[#D9DBF2] bg-white/80 px-4 py-3 text-sm text-gray-600">
+            {t('favorites.guestNotice')}{' '}
+            <Link to="/login" className="font-semibold text-(--color-primary) underline">
+              {t('favorites.guestLogin')}
+            </Link>
+          </p>
+        )}
 
         {/* Contenido */}
         {gasolineras.length === 0 ? (
@@ -241,10 +243,7 @@ export default function Favoritos() {
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePrice95')}</p>
                   <p className="text-base sm:text-xl font-bold text-(--color-primary)">
-                    {(gasolineras.reduce((acc, g) => {
-                      const precio = Number.parseFloat(g['Precio Gasolina 95 E5'].replace(',', '.'));
-                      return acc + (Number.isNaN(precio) ? 0 : precio);
-                    }, 0) / gasolineras.length).toFixed(3)}€
+                    {mediaPrecio('Precio Gasolina 95 E5').toFixed(3)}€
                   </p>
                 </div>
               </div>
@@ -258,10 +257,7 @@ export default function Favoritos() {
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePriceDiesel')}</p>
                   <p className="text-base sm:text-xl font-bold text-(--color-primary)">
-                    {(gasolineras.reduce((acc, g) => {
-                      const precio = Number.parseFloat(g['Precio Gasoleo A'].replace(',', '.'));
-                      return acc + (Number.isNaN(precio) ? 0 : precio);
-                    }, 0) / gasolineras.length).toFixed(3)}€
+                    {mediaPrecio('Precio Gasoleo A').toFixed(3)}€
                   </p>
                 </div>
               </div>
