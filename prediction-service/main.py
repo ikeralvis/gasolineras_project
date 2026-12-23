@@ -230,6 +230,7 @@ def ensure_prediction_table():
                 );
                 """
             )
+            cur.execute(f"ALTER TABLE {PREDICTION_TABLE} ADD COLUMN IF NOT EXISTS fiable BOOLEAN;")
             cur.execute(
                 f"""
                 CREATE INDEX IF NOT EXISTS idx_{PREDICTION_TABLE}_ideess_run
@@ -274,6 +275,7 @@ def persist_predictions_to_db(pred_df: pd.DataFrame):
                 float(row["margen_min"]),
                 float(row["margen_max"]),
                 favorites_count,
+                bool(row.get("fiable", False)),
             )
         )
 
@@ -283,7 +285,7 @@ def persist_predictions_to_db(pred_df: pd.DataFrame):
                 cur,
                 f"""
                 INSERT INTO {PREDICTION_TABLE}
-                    (ideess, fuel, forecast_date, run_date, precio_predicho, margen_min, margen_max, favorites_count)
+                    (ideess, fuel, forecast_date, run_date, precio_predicho, margen_min, margen_max, favorites_count, fiable)
                 VALUES %s
                 ON CONFLICT (ideess, fuel, forecast_date, run_date)
                 DO UPDATE SET
@@ -291,6 +293,7 @@ def persist_predictions_to_db(pred_df: pd.DataFrame):
                     margen_min = EXCLUDED.margen_min,
                     margen_max = EXCLUDED.margen_max,
                     favorites_count = EXCLUDED.favorites_count,
+                    fiable = EXCLUDED.fiable,
                     updated_at = NOW();
                 """,
                 rows,
@@ -795,8 +798,9 @@ def add_features(ts, brent_df=None):
         df_feat[f"roll_mean_{w}"] = df_feat["y"].shift(1).rolling(w).mean()
     df_feat["roll_std_7"] = df_feat["y"].shift(1).rolling(7).std()
 
-    df_feat["diff_1d"] = df_feat["y"].diff(1)
-    df_feat["diff_7d"] = df_feat["y"].diff(7)
+    # Nada de la fila t puede depender de y[t], que es lo que se predice.
+    df_feat["diff_1d"] = df_feat["y"].shift(1).diff(1)
+    df_feat["diff_7d"] = df_feat["y"].shift(1).diff(7)
 
     if brent_df is not None:
         df_feat = df_feat.merge(brent_df[["fecha", "brent"]], on="fecha", how="left")
@@ -853,17 +857,13 @@ LGBM_BASE = {
 }
 
 
-def train_lgbm(ts, brent_df=None):
+def train_lgbm(ts, brent_df=None, quantiles=None):
     df_feat = add_features(ts, brent_df).dropna()
     feature_cols = [c for c in get_feature_cols(brent_df) if c in df_feat.columns]
     X, y = df_feat[feature_cols], df_feat["y"]
 
     models = {}
-    for quantile, label in [
-        (QUANTILE_LOW, "low"),
-        (0.50, "mid"),
-        (QUANTILE_HIGH, "high"),
-    ]:
+    for quantile, label in quantiles or ((QUANTILE_LOW, "low"), (0.50, "mid"), (QUANTILE_HIGH, "high")):
         model = lgb.LGBMRegressor(**{**LGBM_BASE, "objective": "quantile", "alpha": quantile})
         model.fit(X, y)
         models[label] = model
@@ -871,66 +871,45 @@ def train_lgbm(ts, brent_df=None):
     return models, df_feat, feature_cols
 
 
-def forecast_7d(models, ts, df_feat, feature_cols, brent_df=None):
-    last_date = ts["fecha"].max()
-    all_y = list(df_feat["y"].values)
-    all_brent = list(df_feat["brent"].values) if "brent" in df_feat.columns else []
-
+def forecast_7d(models, ts, feature_cols, brent_df=None):
+    history = ts[["fecha", "y"]].copy()
     preds = {"fecha": [], "precio_predicho": [], "margen_min": [], "margen_max": []}
 
-    for i in range(7):
-        next_date = last_date + pd.Timedelta(days=i + 1)
-
-        def lag(n):
-            idx = len(all_y) - n
-            return all_y[idx] if idx >= 0 else np.nan
-
-        row = {
-            "dia_semana": next_date.dayofweek,
-            "es_fin_de_semana": int(next_date.dayofweek >= 5),
-            "semana_anio": int(next_date.isocalendar()[1]),
-            "mes": next_date.month,
-            "sin_mes": np.sin(2 * np.pi * next_date.month / 12),
-            "cos_mes": np.cos(2 * np.pi * next_date.month / 12),
-            "trimestre": next_date.quarter,
-            "dia_mes": next_date.day,
-            "lag_1": lag(1),
-            "lag_2": lag(2),
-            "lag_3": lag(3),
-            "lag_7": lag(7),
-            "lag_14": lag(14),
-            "lag_21": lag(21),
-            "lag_30": lag(30),
-            "roll_mean_7": np.mean(all_y[-7:]) if len(all_y) >= 7 else np.nan,
-            "roll_mean_14": np.mean(all_y[-14:]) if len(all_y) >= 14 else np.nan,
-            "roll_mean_30": np.mean(all_y[-30:]) if len(all_y) >= 30 else np.nan,
-            "roll_std_7": np.std(all_y[-7:]) if len(all_y) >= 7 else np.nan,
-            "diff_1d": all_y[-1] - all_y[-2] if len(all_y) >= 2 else 0,
-            "diff_7d": all_y[-1] - all_y[-8] if len(all_y) >= 8 else 0,
-        }
-
-        if brent_df is not None and len(all_brent) > 0:
-            future_brent = brent_df[brent_df["fecha"] <= next_date]
-            row["brent"] = future_brent["brent"].iloc[-1] if len(future_brent) > 0 else all_brent[-1]
-            row["lag_brent_1"] = all_brent[-1] if len(all_brent) >= 1 else np.nan
-            row["lag_brent_7"] = all_brent[-7] if len(all_brent) >= 7 else np.nan
-            row["diff_brent_7"] = (all_brent[-1] - all_brent[-7]) if len(all_brent) >= 7 else 0
-            all_brent.append(row["brent"])
-
-        x_pred = pd.DataFrame([row])[[c for c in feature_cols if c in row]]
+    for _ in range(7):
+        next_date = history["fecha"].max() + pd.Timedelta(days=1)
+        extended = pd.concat([history, pd.DataFrame({"fecha": [next_date], "y": [np.nan]})], ignore_index=True)
+        # Mismas variables que al entrenar: las calcula la misma función.
+        x_pred = add_features(extended, brent_df).iloc[[-1]][feature_cols]
 
         p_mid = models["mid"].predict(x_pred)[0]
-        p_low = min(models["low"].predict(x_pred)[0], p_mid)
-        p_high = max(models["high"].predict(x_pred)[0], p_mid)
+        p_low = min(models["low"].predict(x_pred)[0], p_mid) if "low" in models else p_mid
+        p_high = max(models["high"].predict(x_pred)[0], p_mid) if "high" in models else p_mid
 
         preds["fecha"].append(next_date)
         preds["precio_predicho"].append(round(p_mid, 3))
         preds["margen_min"].append(round(p_low, 3))
         preds["margen_max"].append(round(p_high, 3))
 
-        all_y.append(p_mid)
+        history = pd.concat([history, pd.DataFrame({"fecha": [next_date], "y": [p_mid]})], ignore_index=True)
 
     return pd.DataFrame(preds)
+
+
+def beats_no_change(ts, brent_df=None, origins: int = 4) -> bool:
+    """¿Acierta más que suponer que el precio no cambia? Se prueba en las últimas semanas sin mirar el futuro."""
+    model_errors, naive_errors = [], []
+    for k in range(1, origins + 1):
+        cut = len(ts) - 7 * k
+        if cut < MIN_HISTORY - 7:
+            break
+        past, actual = ts.iloc[:cut], ts["y"].iloc[cut:cut + 7].to_numpy()
+        past_brent = None if brent_df is None else brent_df[brent_df["fecha"] <= past["fecha"].max()]
+        models, _, cols = train_lgbm(past, past_brent, quantiles=((0.50, "mid"),))
+        predicted = forecast_7d(models, past, cols, past_brent)["precio_predicho"].to_numpy()
+        model_errors.extend(np.abs(predicted - actual))
+        naive_errors.extend(np.abs(past["y"].iloc[-1] - actual))
+    # Con menos de dos semanas de prueba no se puede afirmar nada.
+    return len(model_errors) >= 14 and float(np.mean(model_errors)) < float(np.mean(naive_errors))
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -991,13 +970,14 @@ def run_batch():
             models, df_feat, feature_cols = train_lgbm(ts, brent_df)
             save_model(models, feature_cols, station_id, fuel)
 
-            fc = forecast_7d(models, ts, df_feat, feature_cols, brent_df)
+            fc = forecast_7d(models, ts, feature_cols, brent_df)
+            fc["fiable"] = beats_no_change(ts, brent_df)
             fc["IDEESS"] = station_id
             fc["fuel"] = fuel
             fc["run_date"] = run_date
             fc["favorites_count"] = favorites_count
             all_preds.append(fc)
-            print(f"  ⛽ {fuel}: predicción OK")
+            print(f"  ⛽ {fuel}: predicción OK | fiable={bool(fc['fiable'].iloc[0])}")
 
     if not all_preds:
         print("⚠️ No se generaron predicciones (revisa estaciones y mínimo de histórico)")

@@ -66,10 +66,13 @@ def get_predictions_batch(
                         run_date::text       AS run_date,
                         precio_predicho::float,
                         margen_min::float,
-                        margen_max::float
-                    FROM prediction_forecasts
+                        margen_max::float,
+                        -- vía jsonb: la columna aún no existe hasta que corra el job nuevo
+                        COALESCE((to_jsonb(p)->>'fiable')::boolean, false) AS fiable
+                    FROM prediction_forecasts p
                     WHERE ideess = ANY(%s)
                       AND forecast_date >= CURRENT_DATE
+                      AND run_date = (SELECT max(run_date) FROM prediction_forecasts m WHERE m.ideess = p.ideess)
                     ORDER BY ideess, fuel, forecast_date
                     """,
                     (ids,),
