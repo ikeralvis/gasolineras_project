@@ -8,6 +8,9 @@ import { normalizeStationKeys } from "../../api/gasolineras";
 import HorarioDisplay, { type HorarioParsed } from "../HorarioDisplay";
 import { getBrandByRotulo } from "../../data/brands";
 import PriceComparison from "../PriceComparison";
+import RefuelAdvice from "../station/RefuelAdvice";
+import CompareButton from "../station/CompareButton";
+import { useTank } from "../../hooks/useTank";
 import { FUELS, formatPrice, priceOf, type FuelId } from "../../lib/stations";
 
 interface Detail extends Record<string, unknown> {
@@ -53,6 +56,7 @@ export function StationDetailHeader({
 export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: string; fuel: FuelId }>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { liters } = useTank();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -113,7 +117,9 @@ export default function StationDetail({ ideess, fuel }: Readonly<{ ideess: strin
         ))}
       </div>
 
-      <PriceComparison ideess={ideess} fuel={fuel} />
+      <PriceComparison ideess={ideess} fuel={fuel} liters={liters} />
+      {priceOf(detail, fuel) !== null && <RefuelAdvice ideess={ideess} fuel={fuel} price={priceOf(detail, fuel)!} liters={liters} />}
+      <CompareButton ideess={ideess} />
 
       {(detail.Horario || detail.horario_parsed) && (
         <div className="rounded-2xl bg-surface/80 p-3 ring-1 ring-line">

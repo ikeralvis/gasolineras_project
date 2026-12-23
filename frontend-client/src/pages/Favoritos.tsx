@@ -123,6 +123,12 @@ export default function Favoritos() {
             ))}
           </div>
 
+          {cards.length > 1 && (
+            <Link to={`/comparar?ids=${cards.slice(0, 3).map((c) => c.id).join(",")}`} className="tg-press flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-(--color-primary) ring-1 ring-line">
+              {t("compare.favorites")}
+            </Link>
+          )}
+
           <ul className="grid list-none grid-cols-1 gap-2.5 p-0 md:grid-cols-2">
             {cards.map((card) => <li key={card.id}><StationListCard data={card} /></li>)}
           </ul>

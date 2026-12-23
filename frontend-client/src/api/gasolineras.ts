@@ -1,3 +1,4 @@
+import type { ForecastPoint } from "../lib/advice";
 import { Gasolinera } from "./types";
 import { apiFetch } from "./http";
 import { readSavedMarkers, saveMarkers } from "../lib/offline";
@@ -202,4 +203,24 @@ export async function getPredictionStatus(): Promise<PredictionStatus | null> {
   } catch {
     return null;
   }
+}
+
+async function getJson(path: string) {
+  const res = await apiFetch(path);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function getStation(id: string) {
+  return normalizeStationKeys(await getJson(`/api/gasolineras/${encodeURIComponent(id)}`));
+}
+
+export async function getStationNeighbours(id: string) {
+  const data = await getJson(`/api/gasolineras/${encodeURIComponent(id)}/cercanas`);
+  return (data.gasolineras_cercanas ?? []).map(normalizeStationKeys);
+}
+
+export async function getForecast(id: string): Promise<ForecastPoint[]> {
+  const data = await getJson(`/api/prediction/batch?ideess=${encodeURIComponent(id)}`);
+  return data.by_station?.[id] ?? [];
 }

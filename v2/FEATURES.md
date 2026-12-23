@@ -18,13 +18,13 @@ Cuenta, avisos, gasto, comparar y tendencias están analizados en [PLAN-cuenta.m
 
 ## A. Que no mienta
 
-### F5-0 · Quitar la fuga del modelo (T2.4) — pendiente, pequeña
+### F5-0 · Quitar la fuga del modelo (T2.4) — hecha
 
 - **Problema:** `diff_1d` y `diff_7d` usan el precio a predecir.
 - **Punto de partida:** `prediction-service/main.py` → `add_features`, `forecast_7d`.
 - **Aceptación:** cambiar `y_t` no altera ninguna variable de la fila `t`; entrenar y predecir generan las variables con la misma función; hay un test (el servicio no tiene ninguno todavía).
 
-### T2.1 · Búsqueda en servidor — parcial (orden y combustible hechos; faltan provincia, municipio, marca y precio máximo)
+### T2.1 · Búsqueda en servidor — hecha (provincia, marca y precio en `/cerca` y `/markers`; el mapa no filtra por provincia)
 
 - **Problema:** el listado pide las 100 más cercanas y ordena por precio en el navegador; los filtros de provincia y municipio trabajan sobre lo cargado. En el mapa, los grupos colorean y rotulan siempre con gasolina 95 aunque se elija otro combustible.
 - **Punto de partida:** `gasolineras_repository.py` (`nearby_rows`, `cluster_markers`), `routes/gasolineras.py`, `api/gasolineras.ts`, `pages/Gasolineras.tsx`, `pages/MapaGasolineras.tsx`.
@@ -56,17 +56,17 @@ Cuenta, avisos, gasto, comparar y tendencias están analizados en [PLAN-cuenta.m
 ### T4.3 · Filtros en la URL — hecha
 Ubicación y buscador ya funcionan. **Aceptación:** combustible, marcas y orden viven en la URL; compartir o volver atrás los conserva.
 
-### T4.4 · Mapa ↔ lista con la misma búsqueda
+### T4.4 · Mapa ↔ lista con la misma búsqueda — hecha
 Depende de T2.1. **Aceptación:** cambiar de vista no cambia resultados ni filtros.
 
-### T4.5 · Ficha de estación
+### T4.5 · Ficha de estación — hecha; falta la media provincial en el histórico y la comparación con favoritas
 Depende de T2.2. **Punto de partida:** `map/StationDetail.tsx`, `GasolineraDetalle.tsx`, `HistorialPrecios.tsx`. SPEC §2.2.
 
 ### T4.6 · Panel de favoritas — parcial
 Hay favoritas destacadas en el mapa. Depende de T2.3. SPEC §2.3, incluidas favoritas sin cuenta.
 
-### T4.7 · Preferencias, tema oscuro y offline — tema y offline hechos; falta depósito y consumo
-Falta tema oscuro, `runtimeCaching` para favoritas y última zona con su fecha, y depósito y consumo del usuario (`pages/Rutas.tsx` envía 50 L fijos).
+### T4.7 · Preferencias, tema oscuro y offline — hecha
+Tema, offline, y depósito y consumo del perfil en ficha, comparar y rutas (50 L y 6,5 L/100 km si faltan).
 
 ### T4.8 · E2E móvil, accesibilidad y rendimiento
 `frontend-client/tests/e2e/`. Objetivos en SPEC §3.
@@ -98,13 +98,13 @@ T1.7 y T1.8 son de seguridad: ver README.
 | T5.1 | Evaluación avanzando en el tiempo | Error por horizonte frente a "sin cambios", media móvil y ARIMA |
 | T5.2 | Modelo global que predice el cambio | Mejora a "sin cambios"; si no, no se publica |
 | T5.3 | `prediction_runs` y versión del modelo | Cada predicción es trazable |
-| T5.4 | "Reposta hoy / Puedes esperar / Sin cambios claros" | En ficha y favoritas, con ahorro, fecha y fiabilidad |
+| T5.4 | "Reposta hoy / Puedes esperar / Sin cambios claros" (hecho en ficha; falta en favoritas) | En ficha y favoritas, con ahorro, fecha y fiabilidad |
 
 Detalle en SPEC §6.
 
 ## F. Después (sin especificar)
 
-Alertas de precio (push), comparador de 2–3 estaciones, compartir, gasto mensual, tendencias por provincia. Antes de planear una hay que añadirle ficha aquí.
+Hecho: comparador de 2–3 estaciones (`/comparar`). Pendiente: alertas de precio (push), compartir, gasto mensual, tendencias por provincia. Antes de planear una hay que añadirle ficha aquí.
 
 ## Fuera de alcance
 
