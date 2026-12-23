@@ -115,3 +115,6 @@ Thumbs.db
 !package.json
 !package-lock.json
 !pnpm-lock.yaml
+
+# graphify (se regenera con `graphify update .`)
+graphify-out/

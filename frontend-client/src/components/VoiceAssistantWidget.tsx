@@ -84,7 +84,7 @@ export default function VoiceAssistantWidget() {
   const [liveUiHidden, setLiveUiHidden] = useState(false);
   const [liveProcessing, setLiveProcessing] = useState(false);
   const [liveListening, setLiveListening] = useState(false);
-  const [liveStatus, setLiveStatus] = useState("Pulsa Live para hablar");
+  const [liveStatus, setLiveStatus] = useState("");
   const [liveHeardText, setLiveHeardText] = useState("");
   const [liveMicLevel, setLiveMicLevel] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -703,7 +703,7 @@ export default function VoiceAssistantWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`fixed right-4 z-[1200] flex h-14 w-14 items-center justify-center rounded-full bg-[#000C74] text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 md:right-6 md:h-16 md:w-16 md:bottom-6 ${isRoutesPage ? "bottom-[7.25rem]" : "bottom-[5.5rem]"}`}
+          className={`fixed right-4 z-[1200] flex h-14 w-14 items-center justify-center rounded-full bg-(--color-primary) text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 md:right-6 md:h-16 md:w-16 md:bottom-6 ${isRoutesPage ? "bottom-[7.25rem]" : "bottom-[5.5rem]"}`}
           aria-label={t("voice.openAssistant")}
         >
           <Sparkles className="h-6 w-6" />
@@ -714,7 +714,7 @@ export default function VoiceAssistantWidget() {
         <section className="fixed inset-0 z-[1190] flex flex-col bg-white md:inset-auto md:right-6 md:bottom-6 md:w-[420px] md:h-[82vh] md:max-h-[700px] md:rounded-3xl md:shadow-2xl md:border md:border-[#E0E4FF] overflow-hidden">
 
           {/* ── Header ── */}
-          <header className="shrink-0 flex items-center justify-between px-4 py-3 bg-[#000C74] text-white">
+          <header className="shrink-0 flex items-center justify-between px-4 py-3 bg-(--color-primary) text-white">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="h-8 w-8 rounded-full bg-white/15 flex items-center justify-center shrink-0">
                 <Sparkles className="h-4 w-4" />
@@ -723,7 +723,7 @@ export default function VoiceAssistantWidget() {
                 <p className="text-sm font-bold leading-none">TankGo AI</p>
                 <p className="text-[11px] text-white/60 mt-0.5 truncate">
                   {showLiveOverlay
-                    ? liveStatus
+                    ? (liveStatus || t("voice.pressLiveToTalk"))
                     : liveProcessing
                       ? t("voice.processingAudio")
                       : userLocation
@@ -846,7 +846,7 @@ export default function VoiceAssistantWidget() {
                     key={m.id}
                     className={`max-w-[88%] rounded-2xl px-4 py-3 text-base leading-relaxed shadow-sm ${
                       m.role === "user"
-                        ? "ml-auto bg-[#000C74] text-white rounded-br-sm"
+                        ? "ml-auto bg-(--color-primary) text-white rounded-br-sm"
                         : "mr-auto bg-white text-[#111827] border border-[#E5E9FF] rounded-bl-sm"
                     }`}
                   >
@@ -877,7 +877,7 @@ export default function VoiceAssistantWidget() {
                     type="button"
                     onClick={() => sendPrompt()}
                     disabled={!canSend}
-                    className="h-11 w-11 flex items-center justify-center rounded-xl bg-[#000C74] text-white disabled:opacity-30 transition active:scale-95"
+                    className="h-11 w-11 flex items-center justify-center rounded-xl bg-(--color-primary) text-white disabled:opacity-30 transition active:scale-95"
                     aria-label={t("voice.send")}
                   >
                     <Send className="h-4 w-4" />

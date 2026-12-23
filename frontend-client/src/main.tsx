@@ -24,9 +24,6 @@ if (import.meta.env.PROD) {
         onNeedRefresh() {
           updateSW(true);
         },
-        onOfflineReady() {
-          alert('El contenido está listo para usarse sin conexión.');
-        }
       });
     })
     .catch(() => {

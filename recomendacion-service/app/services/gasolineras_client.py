@@ -8,7 +8,11 @@ Formato esperado de la respuesta:
   { "gasolineras": [ {...}, ... ], "total": N }
 o una lista directa [ {...}, ... ]
 """
+import asyncio
+import base64
+import json
 import logging
+import time
 from typing import List, Optional
 from urllib.parse import urlparse
 
@@ -23,19 +27,58 @@ _GCP_METADATA_TOKEN_URL = (
     "http://metadata.google.internal/computeMetadata/v1/instance/"
     "service-accounts/default/identity?audience={audience}"
 )
+# Los precios se publican a las 06:00 y 14:00; 10 min evita recargar en cada petición.
+STATIONS_CACHE_TTL_S = 600.0
+# Renovar el identity token este margen antes de que caduque.
+TOKEN_REFRESH_MARGIN_S = 300.0
+
+_http_client: Optional[httpx.AsyncClient] = None
+_token_cache: dict[str, tuple[str, float]] = {}  # audience -> (token, válido hasta epoch)
+_stations_cache: Optional[tuple[float, tuple[dict, ...]]] = None  # (válido hasta monotonic, filas crudas)
+_stations_lock = asyncio.Lock()
+
+
+def _get_http_client() -> httpx.AsyncClient:
+    """Cliente HTTP compartido por el módulo; se cierra en el shutdown de la app."""
+    global _http_client
+    if _http_client is None:
+        _http_client = httpx.AsyncClient()
+    return _http_client
+
+
+async def close_http_client() -> None:
+    global _http_client
+    if _http_client is not None:
+        await _http_client.aclose()
+        _http_client = None
+
+
+def _token_valid_until(token: str) -> float:
+    """Instante epoch hasta el que el token se puede reutilizar (exp del JWT menos margen)."""
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        return float(json.loads(base64.urlsafe_b64decode(payload))["exp"]) - TOKEN_REFRESH_MARGIN_S
+    except Exception:
+        # shortcut: token sin exp legible, reutilizar 30 min (los de GCP duran 1 h)
+        return time.time() + 1800
 
 
 async def _get_identity_token(audience: str) -> Optional[str]:
     """Obtiene un OIDC identity token del metadata server de GCP para autenticar llamadas Cloud Run→Cloud Run."""
+    cached = _token_cache.get(audience)
+    if cached and time.time() < cached[1]:
+        return cached[0]
     try:
         url = _GCP_METADATA_TOKEN_URL.format(audience=audience)
-        async with httpx.AsyncClient() as c:
-            resp = await c.get(url, headers={"Metadata-Flavor": "Google"}, timeout=5)
-            resp.raise_for_status()
-            return resp.text.strip()
+        resp = await _get_http_client().get(url, headers={"Metadata-Flavor": "Google"}, timeout=5)
+        resp.raise_for_status()
+        token = resp.text.strip()
     except Exception as exc:
         logger.debug("No se pudo obtener identity token GCP: %s", exc)
         return None
+    _token_cache[audience] = (token, _token_valid_until(token))
+    return token
 
 
 def _parse_precio(raw: Optional[str]) -> Optional[float]:
@@ -110,80 +153,84 @@ def _raw_to_internal(
     )
 
 
-async def fetch_gasolineras(
-    combustible: str,
-    client: Optional[httpx.AsyncClient] = None,
-) -> List[GasolineraInternal]:
-    """
-    Descarga la lista de gasolineras desde GASOLINERAS_API_URL (el gateway)
-    y las devuelve normalizadas al modelo interno.
-    """
-    own_client = client is None
-    if own_client:
-        client = httpx.AsyncClient()
+async def _download_raw_stations() -> list:
+    """Descarga las filas crudas del gateway (o del Ministerio si el gateway falla)."""
+    client = _get_http_client()
+    url = settings.GASOLINERAS_API_URL
+    if "limit=" not in url:
+        sep = "&" if "?" in url else "?"
+        url = f"{url}{sep}limit=20000"
 
+    logger.debug("Obteniendo gasolineras desde %s", url)
     try:
-        url = settings.GASOLINERAS_API_URL
-        if "limit=" not in url:
-            sep = "&" if "?" in url else "?"
-            url = f"{url}{sep}limit=20000"
+        headers = {}
+        parsed = urlparse(url)
+        if parsed.hostname and parsed.hostname.endswith(".run.app"):
+            audience = f"{parsed.scheme}://{parsed.netloc}"
+            token = await _get_identity_token(audience)
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+                logger.debug("Identity token GCP añadido para %s", audience)
 
-        logger.debug("Obteniendo gasolineras desde %s", url)
-        try:
-            headers = {}
-            parsed = urlparse(url)
-            if parsed.hostname and parsed.hostname.endswith(".run.app"):
-                audience = f"{parsed.scheme}://{parsed.netloc}"
-                token = await _get_identity_token(audience)
-                if token:
-                    headers["Authorization"] = f"Bearer {token}"
-                    logger.debug("Identity token GCP añadido para %s", audience)
-
-            resp = await client.get(url, timeout=settings.GASOLINERAS_TIMEOUT_S, headers=headers)
-            resp.raise_for_status()
-            data = resp.json()
-            source = "gateway"
-        except Exception as exc:
-            logger.warning("Fuente gateway no disponible (%s). Usando fallback Ministerio...", exc)
-            resp = await client.get(settings.GOBIERNO_API_URL, timeout=settings.GASOLINERAS_TIMEOUT_S)
-            resp.raise_for_status()
-            data = resp.json()
-            source = "ministerio"
-
-        if isinstance(data, list):
-            raw_list = data
-        elif isinstance(data, dict):
-            raw_list = (
-                data.get("gasolineras")
-                or data.get("ListaEESSPrecio")
-                or data.get("data")
-                or data.get("results")
-                or []
-            )
-        else:
-            raw_list = []
-
-        logger.info("Gasolineras recibidas desde %s: %d", source, len(raw_list))
-
-        result = []
-        for raw in raw_list:
-            station = _raw_to_internal(raw, combustible)
-            if station is not None:
-                result.append(station)
-
-        logger.debug("Gasolineras válidas con coordenadas: %d / %d", len(result), len(raw_list))
-        return result
-
-    except httpx.HTTPStatusError as exc:
-        logger.error(
-            "Error HTTP %s al obtener gasolineras de %s",
-            exc.response.status_code,
-            settings.GASOLINERAS_API_URL,
-        )
-        raise
+        resp = await client.get(url, timeout=settings.GASOLINERAS_TIMEOUT_S, headers=headers)
+        resp.raise_for_status()
+        data = resp.json()
+        source = "gateway"
     except Exception as exc:
-        logger.error("Error al obtener gasolineras: %s", exc)
-        raise
-    finally:
-        if own_client:
-            await client.aclose()
+        logger.warning("Fuente gateway no disponible (%s). Usando fallback Ministerio...", exc)
+        resp = await client.get(settings.GOBIERNO_API_URL, timeout=settings.GASOLINERAS_TIMEOUT_S)
+        resp.raise_for_status()
+        data = resp.json()
+        source = "ministerio"
+
+    if isinstance(data, list):
+        raw_list = data
+    elif isinstance(data, dict):
+        raw_list = (
+            data.get("gasolineras")
+            or data.get("ListaEESSPrecio")
+            or data.get("data")
+            or data.get("results")
+            or []
+        )
+    else:
+        raw_list = []
+
+    logger.info("Gasolineras recibidas desde %s: %d", source, len(raw_list))
+    return raw_list
+
+
+def _stations_fresh() -> bool:
+    return _stations_cache is not None and time.monotonic() < _stations_cache[0]
+
+
+async def get_raw_stations() -> list:
+    """
+    Filas crudas de gasolineras, cacheadas STATIONS_CACHE_TTL_S.
+
+    Las misses concurrentes comparten una sola descarga. Los errores y las listas
+    vacías no se cachean. Devuelve una lista nueva: mutarla no altera la caché.
+    """
+    global _stations_cache
+    if not _stations_fresh():
+        async with _stations_lock:
+            if not _stations_fresh():
+                raw = await _download_raw_stations()
+                if not raw:
+                    return []
+                _stations_cache = (time.monotonic() + STATIONS_CACHE_TTL_S, tuple(raw))
+    return list(_stations_cache[1])
+
+
+async def fetch_gasolineras(combustible: str) -> List[GasolineraInternal]:
+    """
+    Devuelve las gasolineras normalizadas al modelo interno para el combustible indicado.
+    """
+    result = []
+    for raw in await get_raw_stations():
+        station = _raw_to_internal(raw, combustible)
+        if station is not None:
+            result.append(station)
+
+    logger.debug("Gasolineras válidas con coordenadas: %d", len(result))
+    return result

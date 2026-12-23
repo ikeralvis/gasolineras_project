@@ -10,6 +10,8 @@
     "sort": "Ordenatu",
     "reset": "Berrezarri",
     "noResults": "Ez da emaitzarik aurkitu",
+    "chunkError": "Zerbaitek huts egin du aplikazioaren zati hau erakustean. Kargatu orria berriro.",
+    "reload": "Berritu",
     "seeMore": "Ikusi gehiago",
     "seeLess": "Ikusi gutxiago",
     "viewDetails": "Xehetasunak ikusi",
@@ -17,7 +19,10 @@
     "previous": "Aurrekoa",
     "showing": "Erakusten",
     "of": "/-tik",
-    "total": "Guztira"
+    "total": "Guztira",
+    "showPassword": "Erakutsi pasahitza",
+    "hidePassword": "Ezkutatu pasahitza",
+    "or": "edo"
   },
   "nav": {
     "home": "Hasiera",
@@ -34,7 +39,9 @@
     "routesShort": "Bidea",
     "youShort": "Ni",
     "favoritesShort": "Gogokoak",
-    "loginShort": "Sartu"
+    "loginShort": "Sartu",
+    "mobileLabel": "Mugikorrerako nabigazio nagusia",
+    "userFallback": "Erabiltzailea"
   },
   "home": {
     "title": "TankGo",
@@ -128,7 +135,14 @@
     "location": "Kokapena",
     "favorite": "Gog",
     "actions": "Ekintzak",
-    "highlightedForYou": "Zuretzat nabarmenduta"
+    "highlightedForYou": "Zuretzat nabarmenduta",
+    "yourFavorites": "Zure gogokoak",
+    "favoritesShort": "Gogokoak",
+    "stationFallback": "Gasolindegia",
+    "showResults": "Ikusi {{count}} gasolindegi",
+    "openStation": "Ireki {{name}}, {{place}}",
+    "widenSearch": "Zabaldu erradioa {{km}} km-ra",
+    "noResultsHint": "Saiatu iragazki bat kentzen edo bilaketa zabaltzen."
   },
   "favorites": {
     "title": "Nire Gogokoak",
@@ -447,6 +461,9 @@
     "stale": "Datuak zaharkituta: azken prezioak {{date}}"
   },
   "explore": {
+    "widenArea": "Ikusi eremu zabalagoa",
+    "loadError": "Ezin izan da mapa eguneratu.",
+    "retry": "Saiatu berriro",
     "member": "Bazkidea",
     "yourBrand": "Zure marka",
     "cheapestHere": "Hemengo merkeena",
@@ -519,5 +536,128 @@
       "favorites": "Gordetako gogokoak",
       "partners": "Bazkide markak"
     }
+  },
+  "footer": {
+    "tagline": "Espainiako erregai prezioen datu ofizialak.",
+    "legal": "Lege oharra",
+    "privacy": "Pribatutasun politika",
+    "accessibility": "Erabilgarritasuna",
+    "faq": "FAQ",
+    "rights": "© {{year}} TankGo. Eskubide guztiak gordeta.",
+    "contact": "Kontaktua"
+  },
+  "login": {
+    "title": "Ongi etorri berriro",
+    "subtitle": "Hasi saioa eta sartu zuzenean zure geltokietara, ibilbideetara eta kargara.",
+    "sessionError": "Ezin izan da zure saioa autentikatu.",
+    "loginError": "Errorea saioa hasterakoan",
+    "googleCredentialMissing": "Ez da Google kredentzialik jaso.",
+    "googleError": "Errorea Google bidez saioa hasterakoan",
+    "email": "Posta elektronikoa",
+    "password": "Pasahitza",
+    "submit": "Hasi saioa",
+    "submitting": "Saioa hasten...",
+    "googleValidating": "Google balioztatzen...",
+    "googleNotConfigured": "Google bidezko saio-hasiera ez dago konfiguratuta ingurune honetan.",
+    "jwtNotice": "Zure saioa JWT bidez balioztatzen da atebidetik, sarbide segurua mantentzeko.",
+    "noAccount": "Ez duzu konturik?",
+    "createAccount": "Sortu kontua"
+  },
+  "register": {
+    "step": "{{step}}. urratsa, 2tik",
+    "stepAccount": "Kontua",
+    "stepVehicle": "Ibilgailua",
+    "titleAccount": "Sortu zure kontua",
+    "titleVehicle": "Konfiguratu zure mugikortasuna",
+    "subtitleAccount": "Lehenik, sarbide-datuak. Ondoren, aplikazioa zure autora egokituko dugu.",
+    "subtitleVehicle": "Honek lehen minututik datu garrantzitsuak erakusten laguntzen digu.",
+    "name": "Izena",
+    "namePlaceholder": "Zure izena",
+    "email": "Posta elektronikoa",
+    "password": "Pasahitza",
+    "confirmPassword": "Berretsi pasahitza",
+    "passwordRequirements": "Pasahitzaren baldintzak",
+    "rules": {
+      "length": "Gutxienez 8 karaktere",
+      "uppercase": "Gutxienez letra larri bat",
+      "lowercase": "Gutxienez letra xehe bat",
+      "number": "Gutxienez zenbaki bat",
+      "special": "Gutxienez karaktere berezi bat"
+    },
+    "car": "Zer autu duzu?",
+    "carPlaceholder": "Adib.: Seat Ibiza 1.9 TDI",
+    "fuel": "Zein erregai erabiltzen du?",
+    "fuelLabels": {
+      "gasolina": "Gasolina",
+      "diesel": "Diesela",
+      "electrico": "Elektrikoa",
+      "hibrido": "Hibridoa"
+    },
+    "fuelHints": {
+      "gasolina": "Gasolina erakutsiko dugu lehenetsita",
+      "diesel": "Diesela erregai nagusi gisa ikusiko duzu",
+      "electrico": "Karga-puntuak lehenetsiko ditugu",
+      "hibrido": "Erregaitzeko eta kargatzeko aukerak batuko ditugu"
+    },
+    "back": "Atzera",
+    "continue": "Jarraitu",
+    "submit": "Sortu kontua",
+    "submitting": "Kontua sortzen...",
+    "googleRegistering": "Google bidez erregistratzen...",
+    "googleNotConfigured": "Google bidezko erregistroa ez dago konfiguratuta ingurune honetan.",
+    "alreadyHaveAccount": "Badituzu kontua?",
+    "loginLink": "Hasi saioa",
+    "errors": {
+      "passwordRules": "Pasahitzak baldintza guztiak bete behar ditu.",
+      "passwordMismatch": "Pasahitzak ez datoz bat.",
+      "carRequired": "Adierazi zer autu duzun.",
+      "fuelRequired": "Hautatu zure autoaren erregai mota.",
+      "createFailed": "Ezin izan da kontua sortu.",
+      "googleCredentialMissing": "Ez da Google kredentzialik jaso.",
+      "googleError": "Errorea Google bidez erregistratzerakoan."
+    }
+  },
+  "landing": {
+    "brandTagline": "mugikortasun adimenduna",
+    "login": "Hasi saioa",
+    "register": "Sortu kontua",
+    "enter": "Sartu",
+    "continueAs": "Jarraitu {{name}} gisa",
+    "userFallback": "erabiltzailea",
+    "viewRecharge": "Ikusi karga",
+    "startNow": "Hasi orain",
+    "alreadyAccount": "Dagoeneko badut kontua",
+    "badge": "Mugikorrerako lehen aplikazioa",
+    "heroTitle": "Zure bidaia osoa aplikazio bakarrean.",
+    "heroText": "Kontsultatu erregai-geltokiak, karga-puntuak eta ibilbideak, argi eta azkar, zure ibilgailura egokituta. Saioa hasi gabe bazaude, gidatuko zaitugu. Kontua baduzu, zuzenean sartuko zara tresnetara.",
+    "previewLabel": "Aurrebista",
+    "previewTitle": "Ikuspegi azkarra",
+    "previewFavFuel": "Gogoko erregaia",
+    "previewFavFuelValue": "Gasolina 95 E5 prezioa",
+    "previewMode": "Bistaratze modua",
+    "previewModeValue": "Taula edo mapa, behar duzunaren arabera",
+    "previewDetail": "Geltokiaren xehetasuna",
+    "previewDetailValue": "Prezioa, ordutegia eta 30 eguneko historia",
+    "previewSecurity": "Segurtasuna",
+    "previewSecurityValue": "JWT bidezko saio segurua",
+    "capabilitiesTitle": "Zer egin dezakezu",
+    "features": {
+      "fuel": {
+        "title": "Erregai-geltokiak",
+        "description": "Konparatu prezioak erregaiaren arabera eta aurkitu zuregatik onena."
+      },
+      "ev": {
+        "title": "Karga elektrikoa",
+        "description": "Aurkitu karga-puntuak mapa adimendunarekin eta zoomaren arabera ikuspegi progresiboarekin."
+      },
+      "routes": {
+        "title": "Ibilbideak",
+        "description": "Planifikatu bidaiak eta aukeratu geldialdiak prezioaren, kokapenaren eta erabilgarritasunaren arabera."
+      }
+    },
+    "closingTitle": "Minimalista, fluidoa eta zure mugikortasunean zentratua",
+    "closingText": "Interfaze argia, kontraste ona, ukipen-kontrolak eta mikroelkarrekintza leunak.",
+    "goToMap": "Joan mapara",
+    "createFree": "Sortu doako kontua"
   }
 }

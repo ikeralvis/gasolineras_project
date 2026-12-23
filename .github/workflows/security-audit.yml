@@ -98,7 +98,8 @@ jobs:
       - name: Install pip-audit + dependencies
         # pip-audit resuelve requirements.txt en un entorno aislado: audita lo que se despliega
         # y no los paquetes del Python del runner (setuptools, pip...).
-        run: pip install --only-binary=:all: pip-audit
+        run: |
+          pip install --only-binary=:all: pip-audit
         working-directory: ${{ matrix.service.dir }}
 
       - name: pip-audit (${{ matrix.service.name }})

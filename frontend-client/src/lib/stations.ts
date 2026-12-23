@@ -90,12 +90,25 @@ export function initialsOf(name: string): string {
   return (clean.slice(0, 2) || "GS").toUpperCase();
 }
 
+/** Desde este zoom el servidor (gasolineras-service) devuelve gasolineras sueltas; antes, clusters. */
+export const STATION_MIN_ZOOM = 14;
+
 /**
  * Zoom inicial según la densidad de gasolineras alrededor: en el centro de una ciudad
  * se queda cerca; en carretera o en el campo se aleja (sin llegar a los clusters).
  */
-export function zoomForStationCount(currentZoom: number, count: number, minZoom = 13): number {
+export function zoomForStationCount(currentZoom: number, count: number, minZoom = STATION_MIN_ZOOM): number {
   if (count >= 6) return currentZoom;
   // Por debajo de minZoom el servidor agrupa en clusters, así que no se aleja más.
   return Math.max(minZoom, currentZoom - (count >= 2 ? 1 : 2));
+}
+
+/**
+ * Decide si se dibujan clusters o pines según lo que trae la respuesta, no solo el zoom:
+ * así un desfase de umbral nunca deja el mapa vacío. Sin marcadores, manda el zoom.
+ */
+export function usesClusterMarkers(markers: ReadonlyArray<{ type: string }>, zoom: number): boolean {
+  if (markers.some((m) => m.type === "cluster")) return true;
+  if (markers.some((m) => m.type === "station")) return false;
+  return zoom < STATION_MIN_ZOOM;
 }

@@ -28,7 +28,7 @@ const FUEL_KEYS = {
   diesel: 'Precio Gasoleo A',
 } as const;
 
-const STATION_COLORS = ['#000C74', '#4338ca', '#7c3aed', '#0891b2', '#0f766e', '#b45309'];
+const STATION_COLORS = ['var(--color-primary)', '#4338ca', '#7c3aed', '#0891b2', '#0f766e', '#b45309'];
 const MAX_CHART_STATIONS = 5;
 
 function formatDay(dateStr: string): string {
@@ -161,7 +161,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
 
     return (
       <div className="bg-white border border-gray-100 rounded-xl shadow-lg p-3 min-w-55">
-        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-2">{label}</p>
+        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-2">{label}</p>
         {rows.map(row => {
           if (!row) return null;
           const { g, i, price, rmin, rmax, isCheapest } = row;
@@ -179,12 +179,12 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
                 {isCheapest && ' ★'}
               </span>
               {rmin !== undefined && rmax !== undefined && (
-                <span className="text-[10px] text-gray-400">{rmin.toFixed(3)}–{rmax.toFixed(3)}</span>
+                <span className="text-[10px] text-gray-500">{rmin.toFixed(3)}–{rmax.toFixed(3)}</span>
               )}
             </div>
           );
         })}
-        <p className="text-[10px] text-gray-300 mt-2 pt-1.5 border-t border-gray-100">Intervalo 5%–95%</p>
+        <p className="text-[10px] text-gray-500 mt-2 pt-1.5 border-t border-gray-100">Intervalo 5%–95%</p>
       </div>
     );
   };
@@ -207,7 +207,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
     return (
       <div className="bg-white rounded-2xl border border-[#E7E9FB] p-6 shadow-sm mt-6">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-[#000C74] text-lg">
+          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-(--color-primary) text-lg">
             📊
           </div>
           <div>
@@ -227,7 +227,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-[#000C74] text-lg">
+          <div className="h-10 w-10 rounded-2xl bg-[#EEF0FF] flex items-center justify-center text-(--color-primary) text-lg">
             📈
           </div>
           <div>
@@ -241,7 +241,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
             onClick={() => setSelectedFuel('g95')}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
               selectedFuel === 'g95'
-                ? 'bg-[#000C74] text-white shadow-sm'
+                ? 'bg-(--color-primary) text-white shadow-sm'
                 : 'text-gray-600 hover:bg-white/60'
             }`}
           >
@@ -251,7 +251,7 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
             onClick={() => setSelectedFuel('diesel')}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
               selectedFuel === 'diesel'
-                ? 'bg-[#000C74] text-white shadow-sm'
+                ? 'bg-(--color-primary) text-white shadow-sm'
                 : 'text-gray-600 hover:bg-white/60'
             }`}
           >
@@ -365,13 +365,13 @@ export default function PrediccionRepostaje({ gasolineras }: Props) {
       </div>
 
       {/* Caption */}
-      <p className="text-[10px] text-gray-400 mt-2">
+      <p className="text-[10px] text-gray-500 mt-2">
         Las barras verticales muestran el intervalo de confianza (percentiles 5%–95%) · El punto verde marca el mejor precio predicho
         {stationsOmitted > 0 && ` · Mostrando las ${MAX_CHART_STATIONS} estaciones más económicas de ${gasolineras.length}`}
       </p>
 
       {runDate && (
-        <p className="text-xs text-gray-400 mt-2 text-right">
+        <p className="text-xs text-gray-500 mt-2 text-right">
           {t('prediction.runDate')}: {new Date(runDate + 'T00:00:00').toLocaleDateString('es-ES')}
         </p>
       )}

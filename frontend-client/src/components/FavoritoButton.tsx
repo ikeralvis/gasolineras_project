@@ -68,7 +68,7 @@ export default function FavoritoButton({
             ${sizeClasses[size]}
             ${isFav 
               ? 'text-red-500 hover:text-red-600' 
-              : 'text-gray-400 hover:text-red-500'
+              : 'text-gray-500 hover:text-red-500'
             }
             transition-all duration-200
             disabled:opacity-50

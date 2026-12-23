@@ -44,3 +44,11 @@ export function sanitizeForLog(value) {
   }
   return out.slice(0, 300);
 }
+
+const PUBLIC_GAS_POSTS = new Set(["/markers", "/ev/markers"]);
+
+// Cerrado por defecto: en gasolineras solo las lecturas y los dos POST de mapa son públicos.
+export function isPublicGasRequest(method, gasPath) {
+  if (["GET", "HEAD", "OPTIONS"].includes(method)) return true;
+  return method === "POST" && PUBLIC_GAS_POSTS.has(gasPath);
+}

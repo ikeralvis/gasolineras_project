@@ -4,7 +4,7 @@ export default function Privacy() {
       <div className="max-w-4xl mx-auto px-4">
         <div className="bg-white rounded-2xl border border-[#E7E9FB] shadow-sm p-6 md:p-8">
           <h1 className="text-3xl font-semibold text-[#0f172a] mb-2">Politica de privacidad</h1>
-          <p className="text-sm text-gray-600 mb-6">Ultima actualizacion: 28 de abril de 2026</p>
+          <p className="text-sm text-gray-600 mb-6">Ultima actualizacion: 10 de septiembre de 2026</p>
 
           <section className="space-y-4 text-sm text-gray-700">
             <div>
@@ -20,6 +20,35 @@ export default function Privacy() {
               <p>
                 Usamos los datos para ofrecer el servicio, personalizar la experiencia (como el combustible favorito) y
                 mejorar la calidad de la plataforma. No vendemos datos a terceros.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-lg font-semibold text-[#0f172a]">Cookies y almacenamiento local</h2>
+              <p>
+                Usamos unicamente cookies y almacenamiento local tecnicos, estrictamente necesarios para el
+                funcionamiento del servicio que solicitas, por lo que no requieren tu consentimiento previo (art. 22.2
+                LSSI y considerando 25 de la Directiva ePrivacy). En concreto:
+              </p>
+              <ul className="list-disc pl-5 mt-2 space-y-1">
+                <li>
+                  <strong>Cookie de sesion (authToken):</strong> httpOnly, creada al iniciar sesion para mantenerte
+                  identificado. Caduca automaticamente.
+                </li>
+                <li>
+                  <strong>Almacenamiento local del token de sesion:</strong> en algunos navegadores (por ejemplo
+                  Safari/iOS, que bloquea cookies entre dominios) guardamos el token de acceso en el almacenamiento
+                  local del navegador como alternativa a la cookie, con la misma finalidad.
+                </li>
+                <li>
+                  <strong>Ultima ubicacion en el mapa:</strong> guardamos en tu navegador las ultimas coordenadas que
+                  compartiste para evitar pedirte la ubicacion de nuevo en cada visita. Puedes borrarlo limpiando los
+                  datos del sitio en tu navegador.
+                </li>
+              </ul>
+              <p className="mt-2">
+                No utilizamos cookies ni scripts de analitica, publicidad o redes sociales de terceros. Si esto
+                cambiase en el futuro, te pediriamos tu consentimiento explicito antes de activarlos.
               </p>
             </div>
 

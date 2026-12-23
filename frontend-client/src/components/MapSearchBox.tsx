@@ -111,7 +111,7 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
             : "flex items-center bg-white rounded-xl shadow-lg border border-gray-200 px-3 h-11"
         }
       >
-        <LuSearch className="text-gray-400 shrink-0" size={17} />
+        <LuSearch className="text-gray-500 shrink-0" size={17} />
         <input
           type="text"
           role="combobox"
@@ -124,15 +124,15 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="map-search-suggestions"
-          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-[15px] font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-400"
+          className="flex-1 min-w-0 px-2.5 h-full bg-transparent outline-none text-[15px] font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500"
         />
-        {loading && <LuLoaderCircle className="animate-spin text-gray-400 shrink-0" size={16} />}
+        {loading && <LuLoaderCircle className="animate-spin text-gray-500 shrink-0" size={16} />}
         {!loading && query && (
           <button
             type="button"
             onClick={handleClear}
             aria-label={t("map.searchClear")}
-            className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400"
+            className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500"
           >
             <LuX size={15} />
           </button>
@@ -147,7 +147,7 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
           className="absolute left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden max-h-72 overflow-y-auto z-10"
         >
           {results.length === 0 ? (
-            <li className="px-3.5 py-3 text-sm text-gray-400">{t("map.searchNoResults")}</li>
+            <li className="px-3.5 py-3 text-sm text-gray-500">{t("map.searchNoResults")}</li>
           ) : (
             results.map((location, idx) => (
               <li key={`${location.lat}-${location.lng}-${idx}`} role="option" aria-selected={idx === activeIndex}>
@@ -157,7 +157,7 @@ export default function MapSearchBox({ onSelect, className = "", trailing, varia
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={`w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left transition ${idx === activeIndex ? "bg-gray-50" : ""}`}
                 >
-                  <LuMapPin className="text-[#000C74] mt-0.5 shrink-0" size={15} />
+                  <LuMapPin className="text-(--color-primary) mt-0.5 shrink-0" size={15} />
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-gray-800 truncate">{location.name}</div>
                     <div className="text-xs text-gray-500 truncate">{location.address}</div>

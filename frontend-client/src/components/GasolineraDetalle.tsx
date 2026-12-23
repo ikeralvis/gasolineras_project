@@ -3,11 +3,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
-import HistorialPrecios from "./HistorialPrecios";
+import { Suspense } from "react";
+import { lazyWithRetry } from "../lib/lazyWithRetry";
+import ChunkErrorBoundary from "./ChunkErrorBoundary";
 import FavoritoButton from "./FavoritoButton";
 import HorarioDisplay, { type HorarioParsed } from "./HorarioDisplay";
 import { getBrandByRotulo } from "../data/brands";
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
+
+const HistorialPrecios = lazyWithRetry(() => import("./HistorialPrecios"));
 
 // API URL
 const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -81,7 +85,7 @@ export default function GasolineraDetalle() {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-[#000C74] border-t-transparent mb-4"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-(--color-primary) border-t-transparent mb-4"></div>
           <p className="text-gray-600 font-medium">{t('detail.loadingDetails')}</p>
         </div>
       </div>
@@ -164,7 +168,7 @@ export default function GasolineraDetalle() {
         {/* HEADER CON BOTÓN VOLVER */}
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#000C74] transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-(--color-primary) transition-colors font-medium"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -186,7 +190,7 @@ export default function GasolineraDetalle() {
                 className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 rounded-xl bg-white border border-gray-200 p-1.5 shadow-sm"
               />
             ) : (
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#000C74] flex items-center justify-center text-white font-bold text-xl shrink-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-(--color-primary) flex items-center justify-center text-white font-bold text-xl shrink-0">
                 {(gasolinera["Rótulo"] ?? "").substring(0, 2).toUpperCase()}
               </div>
             )}
@@ -195,7 +199,7 @@ export default function GasolineraDetalle() {
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight flex items-center flex-wrap gap-2">
                 {gasolinera["Rótulo"]}
                 {isFavBrand && (
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSocioBrand ? 'bg-amber-100 text-amber-700' : 'bg-[#EEF0FF] text-[#000C74]'}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isSocioBrand ? 'bg-amber-100 text-amber-700' : 'bg-[#EEF0FF] text-(--color-primary)'}`}>
                     {isSocioBrand ? t('table.member', { defaultValue: 'Socio' }) : t('table.yourBrand', { defaultValue: 'Tu marca' })}
                   </span>
                 )}
@@ -204,7 +208,7 @@ export default function GasolineraDetalle() {
                 {gasolinera.Municipio}, {gasolinera.Provincia}
               </p>
               {gasolinera.Dirección && (
-                <p className="text-xs text-gray-400 mt-0.5 truncate">{gasolinera.Dirección}</p>
+                <p className="text-xs text-gray-500 mt-0.5 truncate">{gasolinera.Dirección}</p>
               )}
             </div>
 
@@ -240,7 +244,7 @@ export default function GasolineraDetalle() {
               href={`https://www.google.com/maps/dir/?api=1&destination=${gasolinera.Latitud},${gasolinera.Longitud}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 bg-[#000C74] text-white rounded-xl hover:bg-[#0A128C] transition text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000C74] focus-visible:ring-offset-2"
+              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 bg-(--color-primary) text-white rounded-xl hover:bg-[#0A128C] transition text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -251,7 +255,7 @@ export default function GasolineraDetalle() {
             <button
               type="button"
               onClick={handleShare}
-              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition text-sm font-medium text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#000C74] focus-visible:ring-offset-2"
+              className="flex-1 sm:flex-none inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition text-sm font-medium text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-primary) focus-visible:ring-offset-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -273,14 +277,14 @@ export default function GasolineraDetalle() {
                 className="w-full flex items-center justify-between px-3 py-3 text-left"
                 aria-expanded={mostrarCombustiblesExtra}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#000C74]">
+                <span className="flex items-center gap-2 text-sm font-semibold text-(--color-primary)">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                   {t('detail.moreFuels', { defaultValue: `Ver más combustibles (${combustiblesSecundarios.length})` })}
                 </span>
                 <svg
-                  className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${mostrarCombustiblesExtra ? 'rotate-180' : ''}`}
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${mostrarCombustiblesExtra ? 'rotate-180' : ''}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -308,7 +312,7 @@ export default function GasolineraDetalle() {
         {/* HORARIO */}
         {(gasolinera.Horario || gasolinera.horario_parsed) && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -325,13 +329,13 @@ export default function GasolineraDetalle() {
         {/* MAPA */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
               </svg>
               {t('detail.location')}
             </h2>
-            <span className="text-xs text-gray-400 font-mono">
+            <span className="text-xs text-gray-500 font-mono">
               {gasolinera.Latitud.toFixed(5)}, {gasolinera.Longitud.toFixed(5)}
             </span>
           </div>
@@ -356,13 +360,17 @@ export default function GasolineraDetalle() {
         </div>
 
         {/* HISTORIAL DE PRECIOS */}
-        <HistorialPrecios ideess={gasolinera.IDEESS} />
+        <ChunkErrorBoundary>
+          <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+            <HistorialPrecios ideess={gasolinera.IDEESS} />
+          </Suspense>
+        </ChunkErrorBoundary>
 
         {/* GASOLINERAS CERCANAS */}
         {cercanas.length > 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 {t('detail.nearbyStations', { count: cercanas.length })}
               </h2>
 
@@ -372,7 +380,7 @@ export default function GasolineraDetalle() {
                   onClick={() => setOrdenCercanas("distancia")}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
                     ordenCercanas === "distancia"
-                      ? "bg-white text-[#000C74] shadow-sm"
+                      ? "bg-white text-(--color-primary) shadow-sm"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -382,7 +390,7 @@ export default function GasolineraDetalle() {
                   onClick={() => setOrdenCercanas("precio")}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
                     ordenCercanas === "precio"
-                      ? "bg-white text-[#000C74] shadow-sm"
+                      ? "bg-white text-(--color-primary) shadow-sm"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -402,13 +410,13 @@ export default function GasolineraDetalle() {
                     onClick={() => navigate(`/gasolinera/${g.IDEESS}`)}
                     className="w-full flex items-center gap-3 py-3 hover:bg-gray-50/70 transition-colors text-left rounded-xl px-2 -mx-2"
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#000C74]/10 text-[#000C74] flex items-center justify-center text-[10px] font-bold shrink-0">
+                    <span className="w-5 h-5 rounded-full bg-(--color-primary)/10 text-(--color-primary) flex items-center justify-center text-[10px] font-bold shrink-0">
                       {index + 1}
                     </span>
                     {logoC ? (
                       <img src={logoC} alt="" className="w-9 h-9 object-contain shrink-0 rounded-lg bg-white border border-gray-200 p-1 shadow-sm" />
                     ) : (
-                      <div className="w-9 h-9 rounded-xl bg-[#000C74] flex items-center justify-center text-white font-bold text-xs shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-(--color-primary) flex items-center justify-center text-white font-bold text-xs shrink-0">
                         {g["Rótulo"].substring(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -420,11 +428,11 @@ export default function GasolineraDetalle() {
                     </div>
                     <div className="flex gap-3 shrink-0">
                       <div className="text-right">
-                        <p className="text-[10px] text-gray-400">G95</p>
+                        <p className="text-[10px] text-gray-500">G95</p>
                         <p className="text-sm font-bold text-gray-900">{g["Precio Gasolina 95 E5"]}€</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] text-gray-400">GOA</p>
+                        <p className="text-[10px] text-gray-500">GOA</p>
                         <p className="text-sm font-bold text-gray-900">{g["Precio Gasoleo A"]}€</p>
                       </div>
                     </div>

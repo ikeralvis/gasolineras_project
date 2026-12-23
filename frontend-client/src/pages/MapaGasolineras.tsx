@@ -20,7 +20,7 @@ const getBrandById = (id: string) => BRANDS.find((b) => b.id === id);
 import { useBrandPreferences } from "../hooks/useBrandPreferences";
 import {
   DEFAULT_FUEL, FUELS, brandIdOf, computeTiers, distanceKm, formatPrice, getFuel, parsePrice, priceOf,
-  stationRotulo, tierOf, zoomForStationCount, type FuelId,
+  stationRotulo, tierOf, usesClusterMarkers, zoomForStationCount, STATION_MIN_ZOOM, type FuelId,
 } from "../lib/stations";
 
 const TILE_URL =
@@ -32,8 +32,6 @@ const TILE_ATTRIBUTION =
 
 const SPAIN_BOUNDS: [[number, number], [number, number]] = [[35.7, -9.7], [43.9, 3.4]];
 const DEFAULT_CENTER: [number, number] = [40.2, -3.5];
-/** Con zoom ≥ 13 el servidor devuelve gasolineras sueltas; por debajo, grupos. */
-const STATION_ZOOM = 13;
 const PIN_FULL_ZOOM = 15;
 const START_ZOOM = 14;
 
@@ -70,7 +68,16 @@ interface ViewportState {
 function ViewportLoader({
   onMarkers,
   onViewport,
-}: Readonly<{ onMarkers: (markers: GasMarker[]) => void; onViewport: Dispatch<SetStateAction<ViewportState>> }>) {
+  onError,
+  retrySeq,
+  widenSeq,
+}: Readonly<{
+  onMarkers: (markers: GasMarker[]) => void;
+  onViewport: Dispatch<SetStateAction<ViewportState>>;
+  onError: (failed: boolean) => void;
+  retrySeq: number;
+  widenSeq: number;
+}>) {
   const map = useMap();
   const seqRef = useRef(0);
 
@@ -91,14 +98,18 @@ function ViewportLoader({
         lon_sw: Math.max(-180, sw.lng - lonPad),
         zoom,
       });
-      if (seq === seqRef.current) onMarkers(markers);
+      if (seq === seqRef.current) {
+        onMarkers(markers);
+        onError(false);
+      }
     } catch (error) {
+      // Se conservan los marcadores anteriores: un fallo no debe vaciar el mapa.
       console.error("No se pudieron cargar las gasolineras del mapa", error);
-      if (seq === seqRef.current) onMarkers([]);
+      if (seq === seqRef.current) onError(true);
     } finally {
       if (seq === seqRef.current) onViewport((prev) => ({ zoom, loading: false, loads: prev.loads + 1 }));
     }
-  }, [map, onMarkers, onViewport]);
+  }, [map, onMarkers, onViewport, onError]);
 
   useEffect(() => {
     map.whenReady(() => {
@@ -106,6 +117,14 @@ function ViewportLoader({
       globalThis.requestAnimationFrame(() => void load());
     });
   }, [map, load]);
+
+  useEffect(() => {
+    if (retrySeq > 0) void load();
+  }, [retrySeq, load]);
+
+  useEffect(() => {
+    if (widenSeq > 0) map.setZoom(map.getZoom() - 1);
+  }, [widenSeq, map]);
 
   useEffect(() => {
     const onResize = () => map.invalidateSize();
@@ -173,6 +192,8 @@ function AdaptiveZoom({
   useEffect(() => {
     // Hasta que no ha vuelto la primera respuesta, "0 gasolineras" significa "aún no lo sé".
     if (!armed || loading || loads === 0) return;
+    // En pleno vuelo desde la vista de España no se toca el zoom: setZoom cortaría el vuelo a medias.
+    if (map.getZoom() < STATION_MIN_ZOOM) return;
     const next = zoomForStationCount(map.getZoom(), stationCount);
     if (next !== map.getZoom() && steps.current < 3) {
       steps.current += 1;
@@ -195,6 +216,9 @@ export default function MapaGasolineras() {
   const [locating, setLocating] = useState(false);
 
   const [markers, setMarkers] = useState<GasMarker[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const [retrySeq, setRetrySeq] = useState(0);
+  const [widenSeq, setWidenSeq] = useState(0);
   const [viewport, setViewport] = useState<ViewportState>({ zoom: savedLocation ? START_ZOOM : 6, loading: false, loads: 0 });
 
   const [fuel, setFuel] = useState<FuelId>(readSavedFuel);
@@ -319,7 +343,8 @@ export default function MapaGasolineras() {
     () => stations.find(({ station }) => station.IDEESS === selectedId)?.station ?? null,
     [stations, selectedId],
   );
-  const stationLevel = viewport.zoom >= STATION_ZOOM;
+  // Lo que llega manda sobre el zoom: si el servidor devuelve clusters, se dibujan clusters.
+  const stationLevel = !usesClusterMarkers(markers, viewport.zoom);
   const compactPins = viewport.zoom < PIN_FULL_ZOOM;
 
   const selectStation = useCallback((id: string, coords?: [number, number]) => {
@@ -381,13 +406,13 @@ export default function MapaGasolineras() {
         scrollWheelZoom
         wheelPxPerZoomLevel={120}
         touchZoom
-        className="absolute inset-0 z-0"
+        className="tg-map-explore absolute inset-0 z-0"
         style={{ zIndex: 0 }}
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <SpainView enabled={!savedLocation && !userLocation} />
         <FlyController request={fly} />
-        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} />
+        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} />
         <AdaptiveZoom armed={adaptArmed} stationCount={stations.length} loading={viewport.loading} loads={viewport.loads} onDone={adaptDone} />
 
         {userLocation && <Marker position={userLocation} icon={userLocationIcon} interactive={false} keyboard={false} />}
@@ -459,6 +484,18 @@ export default function MapaGasolineras() {
             <LuX className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           </button>
         )}
+        {loadError && (
+          <div role="alert" className="tg-glass pointer-events-auto flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-xs font-semibold text-slate-800">
+            <span>{t("explore.loadError")}</span>
+            <button
+              type="button"
+              onClick={() => setRetrySeq((n) => n + 1)}
+              className="tg-press min-h-8 rounded-full bg-(--color-primary) px-3 text-xs font-bold text-white"
+            >
+              {t("explore.retry")}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Acciones del mapa */}
@@ -500,11 +537,13 @@ export default function MapaGasolineras() {
             <div className="grid place-items-center gap-3 py-10 text-center">
               <LuSearchX className="h-8 w-8 text-slate-400" aria-hidden="true" />
               <p className="text-sm text-slate-600">{t("explore.noStations")}</p>
-              {brand !== "all" && (
-                <button type="button" onClick={() => setBrand("all")} className="tg-press rounded-full bg-(--color-primary) px-4 py-2 text-sm font-bold text-white">
-                  {t("explore.clearFilters")}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => (brand === "all" ? setWidenSeq((n) => n + 1) : setBrand("all"))}
+                className="tg-press min-h-11 rounded-full bg-(--color-primary) px-4 py-2 text-sm font-bold text-white"
+              >
+                {t(brand === "all" ? "explore.widenArea" : "explore.clearFilters")}
+              </button>
             </div>
           )
         ) : (

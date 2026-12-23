@@ -7,6 +7,7 @@ import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from app.config import settings
 from app.routes.gasolineras import (
     router as gasolineras_router,
@@ -98,6 +99,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
 # Incluir routers
 app.include_router(gasolineras_router)
 app.include_router(ev_integration_router)
@@ -142,5 +145,4 @@ def health_check():
             "status": "healthy",
             "database": "disconnected",
             "storage_mode": "memory-fallback",
-            "warning": str(e),
         }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickSnap, snapHeights } from "./sheetSnap";
+import { pickSnap, rubberband, snapHeights } from "./sheetSnap";
 
 describe("sheetSnap", () => {
   const h = snapHeights(600);
@@ -21,5 +21,17 @@ describe("sheetSnap", () => {
     expect(pickSnap(200, 1.2, h)).toBe("half");
     expect(pickSnap(330, 1.5, h)).toBe("full");
     expect(pickSnap(330, -1.5, h)).toBe("peek");
+  });
+});
+
+describe("rubberband", () => {
+  it("sigue al dedo dentro de los topes y resiste fuera", () => {
+    expect(rubberband(300, 188, 600)).toBe(300);
+    const above = rubberband(700, 188, 600);
+    expect(above).toBeGreaterThan(600);
+    expect(above).toBeLessThan(700);
+    const below = rubberband(88, 188, 600);
+    expect(below).toBeLessThan(188);
+    expect(below).toBeGreaterThan(88);
   });
 });

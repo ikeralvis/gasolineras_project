@@ -136,7 +136,7 @@ export default function Navbar() {
                     className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-(--color-primary) ring-1 ring-(--color-border) transition hover:bg-slate-50"
                   >
                     <User className="h-4 w-4" />
-                    {user?.nombre || 'Usuario'}
+                    {user?.nombre || t('nav.userFallback')}
                   </Link>
                   <button
                     onClick={handleLogout}
@@ -171,7 +171,7 @@ export default function Navbar() {
         // Barra acoplada al borde: comparte material con la hoja del mapa para que parezcan una sola pieza.
         <nav
           className="tg-dock fixed inset-x-0 bottom-0 z-[900] pb-[env(safe-area-inset-bottom,0px)] md:hidden"
-          aria-label="Navegacion movil principal"
+          aria-label={t("nav.mobileLabel")}
         >
           <ul
             className="mx-auto grid max-w-md"

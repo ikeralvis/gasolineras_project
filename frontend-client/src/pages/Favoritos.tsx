@@ -1,11 +1,19 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaHeart, FaMapMarkerAlt, FaRoute } from 'react-icons/fa';
 import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../contexts/AuthContext';
-import GasolinerasTable from '../components/GasolinerasTable';
-import PrediccionRepostaje from '../components/PrediccionRepostaje';
+import StationList from '../components/StationList';
+import type { StationCardData } from '../components/map/StationCard';
+import { getBrandByRotulo } from '../data/brands';
+import { useBrandPreferences } from '../hooks/useBrandPreferences';
+import { computeTiers, parsePrice, tierOf } from '../lib/stations';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
+import ChunkErrorBoundary from '../components/ChunkErrorBoundary';
+
+const PrediccionRepostaje = lazyWithRetry(() => import('../components/PrediccionRepostaje'));
 
 const API_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -33,6 +41,7 @@ export default function Favoritos() {
   const lastKeyRef = useRef<string>('');
   const lastFetchRef = useRef<{ key: string; at: number } | null>(null);
   const combustibleSeleccionado = user?.combustible_favorito || "Precio Gasolina 95 E5";
+  const { esMarcaFavorita, getSocio } = useBrandPreferences();
   const navigate = useNavigate();
 
   const cargarGasolinerasFavoritas = useCallback(async (ids: string[]) => {
@@ -92,11 +101,38 @@ export default function Favoritos() {
     }
   }, [favoritos, favLoading, isAuthenticated, cargarGasolinerasFavoritas]);
 
+  // Tarjetas de la lista general (mismo nivel de precio), sin distancia: aquí no hay ubicación de referencia.
+  const favoriteCards = useMemo<StationCardData[]>(() => {
+    const prices = gasolineras.map((g) => parsePrice(g[combustibleSeleccionado])).filter((p): p is number => p !== null);
+    const tiers = computeTiers(prices);
+    const cards: StationCardData[] = gasolineras.map((g) => {
+      const name = g['Rótulo'] ?? '';
+      const price = parsePrice(g[combustibleSeleccionado]);
+      const brandId = getBrandByRotulo(name)?.id;
+      return {
+        id: String(g.IDEESS),
+        name,
+        place: [g.Municipio, g.Provincia].filter(Boolean).join(', '),
+        price,
+        tier: tierOf(price, tiers),
+        distanceKm: null,
+        cheapest: false,
+        member: brandId && getSocio(brandId) ? 'partner' : brandId && esMarcaFavorita(brandId) ? 'favorite' : 'none',
+      };
+    });
+    let cheapest: StationCardData | null = null;
+    for (const card of cards) {
+      if (card.price !== null && (cheapest === null || card.price < (cheapest.price ?? Infinity))) cheapest = card;
+    }
+    if (cheapest) cheapest.cheapest = true;
+    return cards;
+  }, [gasolineras, combustibleSeleccionado, esMarcaFavorita, getSocio]);
+
   if (loading || favLoading) {
     return (
       <div className="min-h-screen bg-linear-to-br from-[#E8EAFE] via-[#F1F2FF] to-[#E3E6FF] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#000C74] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-(--color-primary) border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600 font-medium">{t('favorites.loadingFavorites')}</p>
         </div>
       </div>
@@ -106,7 +142,7 @@ export default function Favoritos() {
   if (error) {
     return (
       <div className="min-h-screen bg-linear-to-br from-[#E8EAFE] via-[#F1F2FF] to-[#E3E6FF] flex items-center justify-center px-4">
-        <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-r-xl max-w-md">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 max-w-md">
           <p className="text-red-700 font-medium">{error}</p>
         </div>
       </div>
@@ -120,7 +156,7 @@ export default function Favoritos() {
         <div className="mb-8">
           <div className="flex flex-col gap-4 rounded-2xl border border-[#D9DBF2] bg-white/80 p-5 shadow-sm md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-[#000C74] text-white flex items-center justify-center shadow">
+              <div className="h-12 w-12 rounded-2xl bg-(--color-primary) text-white flex items-center justify-center shadow">
                 <FaHeart className="w-6 h-6" />
               </div>
               <div>
@@ -138,7 +174,7 @@ export default function Favoritos() {
 
             <button
               onClick={() => navigate('/gasolineras')}
-              className="w-full md:w-auto px-5 py-2.5 bg-[#000C74] text-white rounded-xl hover:bg-[#001A8A] transition font-medium flex items-center justify-center gap-2 shadow"
+              className="w-full md:w-auto px-5 py-2.5 bg-(--color-primary) text-white rounded-xl hover:bg-[#001A8A] transition font-medium flex items-center justify-center gap-2 shadow"
             >
               <FaRoute />
               {t('favorites.exploreStations')}
@@ -151,7 +187,7 @@ export default function Favoritos() {
           <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12">
             <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-semibold text-[#000C74]">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-semibold text-(--color-primary)">
                   <FaHeart />
                   {t('favorites.noFavorites')}
                 </div>
@@ -163,7 +199,7 @@ export default function Favoritos() {
                 </p>
                 <button
                   onClick={() => navigate('/gasolineras')}
-                  className="mt-6 px-6 py-3 bg-[#000C74] text-white rounded-xl font-semibold hover:bg-[#001A8A] transition inline-flex items-center gap-2"
+                  className="mt-6 px-6 py-3 bg-(--color-primary) text-white rounded-xl font-semibold hover:bg-[#001A8A] transition inline-flex items-center gap-2"
                 >
                   <FaMapMarkerAlt />
                   {t('favorites.searchStations')}
@@ -174,7 +210,7 @@ export default function Favoritos() {
                 <div className="absolute -bottom-4 -right-4 h-16 w-16 rounded-2xl bg-[#DCE0FF]" />
                 <div className="relative rounded-3xl border border-[#E6E9FF] bg-linear-to-br from-[#F7F8FF] to-white p-6 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-2xl bg-white shadow flex items-center justify-center text-[#000C74]">
+                    <div className="h-12 w-12 rounded-2xl bg-white shadow flex items-center justify-center text-(--color-primary)">
                       <FaHeart className="w-6 h-6" />
                     </div>
                     <div>
@@ -183,7 +219,7 @@ export default function Favoritos() {
                     </div>
                   </div>
                   <div className="mt-4 h-2 rounded-full bg-[#EEF0FF]">
-                    <div className="h-2 rounded-full bg-[#000C74]" style={{ width: "18%" }} />
+                    <div className="h-2 rounded-full bg-(--color-primary)" style={{ width: "18%" }} />
                   </div>
                   <p className="text-xs text-gray-500 mt-3">
                     {t('favorites.exploreStations')}
@@ -204,7 +240,7 @@ export default function Favoritos() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePrice95')}</p>
-                  <p className="text-base sm:text-xl font-bold text-[#000C74]">
+                  <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {(gasolineras.reduce((acc, g) => {
                       const precio = Number.parseFloat(g['Precio Gasolina 95 E5'].replace(',', '.'));
                       return acc + (Number.isNaN(precio) ? 0 : precio);
@@ -221,7 +257,7 @@ export default function Favoritos() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.averagePriceDiesel')}</p>
-                  <p className="text-base sm:text-xl font-bold text-[#000C74]">
+                  <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {(gasolineras.reduce((acc, g) => {
                       const precio = Number.parseFloat(g['Precio Gasoleo A'].replace(',', '.'));
                       return acc + (Number.isNaN(precio) ? 0 : precio);
@@ -236,7 +272,7 @@ export default function Favoritos() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase tracking-wide truncate">{t('favorites.totalFavorites')}</p>
-                  <p className="text-base sm:text-xl font-bold text-[#000C74]">
+                  <p className="text-base sm:text-xl font-bold text-(--color-primary)">
                     {gasolineras.length}
                   </p>
                 </div>
@@ -244,15 +280,15 @@ export default function Favoritos() {
             </div>
 
             {/* Predicción de precios próximos 7 días: primero, porque es el valor añadido frente a una lista simple */}
-            <PrediccionRepostaje gasolineras={gasolineras} />
+            <ChunkErrorBoundary>
+              <Suspense fallback={<div className="bg-white rounded-xl shadow-lg p-6 min-h-80" aria-busy="true" />}>
+                <PrediccionRepostaje gasolineras={gasolineras} />
+              </Suspense>
+            </ChunkErrorBoundary>
 
-            {/* Tabla de gasolineras favoritas */}
+            {/* Lista de gasolineras favoritas: misma tarjeta y paginación que la lista general */}
             <div className="mt-6">
-              <GasolinerasTable
-                gasolineras={gasolineras}
-                combustibleSeleccionado={combustibleSeleccionado}
-                showGlobalStats={false}
-              />
+              <StationList cards={favoriteCards} fuelField={combustibleSeleccionado} />
             </div>
           </>
         )}

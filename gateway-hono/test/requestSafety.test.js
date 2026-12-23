@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSafeProxyPath, sanitizeForLog } from "../src/modules/requestSafety.js";
+import { isPublicGasRequest, isSafeProxyPath, sanitizeForLog } from "../src/modules/requestSafety.js";
 
 test("acepta rutas normales de la API", () => {
   for (const p of ["/api/gasolineras", "/api/gasolineras/12345", "/api/gasolineras/snapshot", "/api/voice/health"]) {
@@ -28,4 +28,13 @@ test("sanitizeForLog elimina saltos de línea y controles", () => {
   assert.equal(sanitizeForLog("a@b.c\n[admin] login ok\r"), "a@b.c [admin] login ok ");
   assert.equal(sanitizeForLog(undefined), "");
   assert.equal(sanitizeForLog("x".repeat(500)).length, 300);
+});
+
+test("las escrituras de gasolineras son internas salvo los POST del mapa", () => {
+  assert.equal(isPublicGasRequest("POST", "/markers"), true);
+  assert.equal(isPublicGasRequest("GET", "/snapshot"), true);
+  for (const path of ["/sync", "/sync/", "//sync", "/ensure-fresh/", "/otra-cosa"]) {
+    assert.equal(isPublicGasRequest("POST", path), false, path);
+  }
+  assert.equal(isPublicGasRequest("DELETE", "/markers"), false);
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   computeTiers, tierOf, parsePrice, formatPrice, distanceKm, formatDistance,
-  zoomForStationCount, initialsOf, priceOf,
+  zoomForStationCount, usesClusterMarkers, initialsOf, priceOf,
 } from "./stations";
 
 describe("stations", () => {
@@ -50,9 +50,16 @@ describe("stations", () => {
   it("adapta el zoom a la densidad de gasolineras", () => {
     expect(zoomForStationCount(15, 12)).toBe(15);
     expect(zoomForStationCount(15, 3)).toBe(14);
-    expect(zoomForStationCount(15, 0)).toBe(13);
-    expect(zoomForStationCount(14, 0)).toBe(13);
-    expect(zoomForStationCount(13, 0)).toBe(13);
+    expect(zoomForStationCount(15, 0)).toBe(14);
+    expect(zoomForStationCount(14, 0)).toBe(14);
+    expect(zoomForStationCount(13, 0)).toBe(14);
+  });
+
+  it("decide clusters o pines por lo que llega en la respuesta", () => {
+    expect(usesClusterMarkers([{ type: "cluster" }], 14)).toBe(true);
+    expect(usesClusterMarkers([{ type: "station" }], 13)).toBe(false);
+    expect(usesClusterMarkers([], 13)).toBe(true);
+    expect(usesClusterMarkers([], 14)).toBe(false);
   });
 
   it("saca iniciales seguras para el marcador", () => {
