@@ -19,7 +19,10 @@
     "previous": "Previous",
     "showing": "Showing",
     "of": "of",
-    "total": "Total"
+    "total": "Total",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "or": "or"
   },
   "nav": {
     "home": "Home",
@@ -37,7 +40,9 @@
     "routesShort": "Route",
     "youShort": "Me",
     "favoritesShort": "Saved",
-    "loginShort": "Sign in"
+    "loginShort": "Sign in",
+    "mobileLabel": "Main mobile navigation",
+    "userFallback": "User"
   },
   "home": {
     "title": "TankGo",
@@ -457,6 +462,7 @@
     "stale": "Outdated data: latest prices from {{date}}"
   },
   "explore": {
+    "widenArea": "Show a wider area",
     "loadError": "Couldn't update the map.",
     "retry": "Retry",
     "member": "Member",
@@ -531,5 +537,128 @@
       "favorites": "Saved favourites",
       "partners": "Member brands"
     }
+  },
+  "footer": {
+    "tagline": "Official fuel price data in Spain.",
+    "legal": "Legal notice",
+    "privacy": "Privacy policy",
+    "accessibility": "Accessibility",
+    "faq": "FAQ",
+    "rights": "© {{year}} TankGo. All rights reserved.",
+    "contact": "Contact"
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Sign in and go straight to your stations, routes and charging.",
+    "sessionError": "We could not authenticate your session.",
+    "loginError": "Error signing in",
+    "googleCredentialMissing": "No Google credential received.",
+    "googleError": "Error signing in with Google",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "googleValidating": "Validating Google...",
+    "googleNotConfigured": "Google sign-in is not configured in this environment.",
+    "jwtNotice": "Your session is validated with JWT through the gateway to keep access secure.",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create account"
+  },
+  "register": {
+    "step": "Step {{step}} of 2",
+    "stepAccount": "Account",
+    "stepVehicle": "Vehicle",
+    "titleAccount": "Create your account",
+    "titleVehicle": "Set up your mobility",
+    "subtitleAccount": "First, your access details. Then we personalise the app for your car.",
+    "subtitleVehicle": "This helps us show relevant data from the first minute.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordRequirements": "Password requirements",
+    "rules": {
+      "length": "At least 8 characters",
+      "uppercase": "At least one uppercase letter",
+      "lowercase": "At least one lowercase letter",
+      "number": "At least one number",
+      "special": "At least one special character"
+    },
+    "car": "Which car do you have?",
+    "carPlaceholder": "E.g. Seat Ibiza 1.9 TDI",
+    "fuel": "Which fuel does it use?",
+    "fuelLabels": {
+      "gasolina": "Petrol",
+      "diesel": "Diesel",
+      "electrico": "Electric",
+      "hibrido": "Hybrid"
+    },
+    "fuelHints": {
+      "gasolina": "We will show petrol by default",
+      "diesel": "You will see diesel as the main fuel",
+      "electrico": "We will prioritise charging points",
+      "hibrido": "We will combine refuelling and charging options"
+    },
+    "back": "Back",
+    "continue": "Continue",
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "googleRegistering": "Signing up with Google...",
+    "googleNotConfigured": "Google sign-up is not configured in this environment.",
+    "alreadyHaveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "errors": {
+      "passwordRules": "The password must meet all requirements.",
+      "passwordMismatch": "Passwords do not match.",
+      "carRequired": "Enter which car you have.",
+      "fuelRequired": "Select your car's fuel type.",
+      "createFailed": "Could not create the account.",
+      "googleCredentialMissing": "No Google credential received.",
+      "googleError": "Error signing up with Google."
+    }
+  },
+  "landing": {
+    "brandTagline": "smart mobility",
+    "login": "Sign in",
+    "register": "Create account",
+    "enter": "Enter",
+    "continueAs": "Continue as {{name}}",
+    "userFallback": "user",
+    "viewRecharge": "View charging",
+    "startNow": "Get started",
+    "alreadyAccount": "I already have an account",
+    "badge": "Mobile first app",
+    "heroTitle": "Your whole trip in one app.",
+    "heroText": "Check fuel stations, EV chargers and routes with a clear, fast experience adapted to your vehicle. If you are not signed in, we guide you. If you have an account, you go straight to your tools.",
+    "previewLabel": "Preview",
+    "previewTitle": "Quick view",
+    "previewFavFuel": "Favourite fuel",
+    "previewFavFuelValue": "Gasoline 95 E5 price",
+    "previewMode": "Display mode",
+    "previewModeValue": "Table or map, as you need",
+    "previewDetail": "Station detail",
+    "previewDetailValue": "Price, opening hours and 30-day history",
+    "previewSecurity": "Security",
+    "previewSecurityValue": "Secure session with JWT",
+    "capabilitiesTitle": "What you can do",
+    "features": {
+      "fuel": {
+        "title": "Fuel stations",
+        "description": "Compare prices by fuel and find the best option near you."
+      },
+      "ev": {
+        "title": "EV charging",
+        "description": "Find charging points with a smart map and a progressive view by zoom."
+      },
+      "routes": {
+        "title": "Routes",
+        "description": "Plan trips and choose stops by price, location and availability."
+      }
+    },
+    "closingTitle": "Minimalist, fluid and focused on your mobility",
+    "closingText": "Clear interface, good contrast, touch controls and smooth micro-interactions.",
+    "goToMap": "Go to map",
+    "createFree": "Create free account"
   }
 }

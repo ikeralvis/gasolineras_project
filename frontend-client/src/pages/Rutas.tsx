@@ -533,10 +533,10 @@ export default function Rutas() {
                             className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition"
                             onClick={() => selectOrigin(item)}
                           >
-                            <LuMapPin className="shrink-0 text-gray-400 mt-0.5" size={13} />
+                            <LuMapPin className="shrink-0 text-gray-500 mt-0.5" size={13} />
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-semibold text-gray-900">{item.name}</span>
-                              <span className="block truncate text-xs text-gray-400">{item.address}</span>
+                              <span className="block truncate text-xs text-gray-500">{item.address}</span>
                             </span>
                           </button>
                         </li>
@@ -582,7 +582,7 @@ export default function Rutas() {
                   />
                   <button
                     type="button"
-                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition ${pickMode === "destination" ? "text-blue-600 bg-blue-50" : "text-gray-400 hover:bg-gray-50"}`}
+                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition ${pickMode === "destination" ? "text-blue-600 bg-blue-50" : "text-gray-500 hover:bg-gray-50"}`}
                     onClick={() => setPickMode((prev) => (prev === "destination" ? null : "destination"))}
                     title={t("routes.pickDestinationOnMap")}
                     aria-label={t("routes.pickDestinationOnMap")}
@@ -601,10 +601,10 @@ export default function Rutas() {
                             className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition"
                             onClick={() => selectDestination(item)}
                           >
-                            <LuMapPin className="shrink-0 text-gray-400 mt-0.5" size={13} />
+                            <LuMapPin className="shrink-0 text-gray-500 mt-0.5" size={13} />
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-semibold text-gray-900">{item.name}</span>
-                              <span className="block truncate text-xs text-gray-400">{item.address}</span>
+                              <span className="block truncate text-xs text-gray-500">{item.address}</span>
                             </span>
                           </button>
                         </li>
@@ -658,7 +658,7 @@ export default function Rutas() {
 
                 {/* Combustible */}
                 <div>
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">
                     {t("routes.fuelForComparison")}
                   </label>
                   <select
@@ -674,7 +674,7 @@ export default function Rutas() {
 
                 {/* Desvío */}
                 <div>
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">
                     {t("routes.maxDetour", { defaultValue: "Desvío máximo permitido" })}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -687,7 +687,7 @@ export default function Rutas() {
                         value={maxDetourKm}
                         onChange={(e) => { setMaxDetourKm(Number(e.target.value) || 1); clearRouteResult(); }}
                       />
-                      <span className="text-xs text-gray-400 shrink-0">km</span>
+                      <span className="text-xs text-gray-500 shrink-0">km</span>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-200 px-3 py-2 flex items-center gap-2">
                       <input
@@ -699,7 +699,7 @@ export default function Rutas() {
                         onChange={(e) => updateMaxDetourMinutes(Number(e.target.value))}
                         onBlur={(e) => updateMaxDetourMinutes(Number(e.target.value))}
                       />
-                      <span className="text-xs text-gray-400 shrink-0">min</span>
+                      <span className="text-xs text-gray-500 shrink-0">min</span>
                     </div>
                   </div>
                 </div>
@@ -723,7 +723,7 @@ export default function Rutas() {
                   </label>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500">
                       {t("routes.resultLimit", { defaultValue: "Máx." })}
                     </span>
                     <select
@@ -767,12 +767,12 @@ export default function Rutas() {
             <span className="text-sm font-medium text-gray-800 truncate max-w-[110px]">
               {origin?.name.split(",")[0] ?? "…"}
             </span>
-            <LuArrowUpDown size={11} className="text-gray-400 shrink-0" />
+            <LuArrowUpDown size={11} className="text-gray-500 shrink-0" />
             <div className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
             <span className="text-sm font-medium text-gray-800 truncate max-w-[110px]">
               {destination?.name.split(",")[0] ?? "…"}
             </span>
-            <LuPencil size={12} className="text-gray-400 shrink-0 ml-0.5" />
+            <LuPencil size={12} className="text-gray-500 shrink-0 ml-0.5" />
           </button>
         )}
       </div>
@@ -834,10 +834,10 @@ export default function Rutas() {
               {candidateStops.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
                       {t("routes.stopOptions")}
                     </h3>
-                    <span className="text-[10px] font-semibold text-gray-400">
+                    <span className="text-[10px] font-semibold text-gray-500">
                       {candidateStops.length} paradas
                     </span>
                   </div>
@@ -866,10 +866,10 @@ export default function Rutas() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] text-gray-400 flex-1 truncate">
+                            <span className="text-[10px] text-gray-500 flex-1 truncate">
                               {station.municipio}{station.provincia ? ` · ${station.provincia}` : ""}
                             </span>
-                            <span className="text-[10px] text-gray-400 shrink-0">
+                            <span className="text-[10px] text-gray-500 shrink-0">
                               +{station.desvio_km.toFixed(1)} km · +{formatDurationShort(station.desvio_min_estimado)}
                             </span>
                           </div>

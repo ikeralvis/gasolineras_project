@@ -13,25 +13,25 @@ import {
   Mail,
   User,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import logo from '../assets/logo.webp';
 
-const FUEL_OPTIONS = [
-  { value: 'gasolina', label: 'Gasolina', hint: 'Te mostraremos gasolina por defecto' },
-  { value: 'diesel', label: 'Diésel', hint: 'Verás diésel como combustible principal' },
-  { value: 'electrico', label: 'Eléctrico', hint: 'Priorizaremos puntos de recarga' },
-  { value: 'hibrido', label: 'Híbrido', hint: 'Combinaremos opciones de repostaje y recarga' },
-] as const;
+const FUEL_VALUES = ['gasolina', 'diesel', 'electrico', 'hibrido'] as const;
 
 const GOOGLE_OAUTH_ENABLED = Boolean((import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim());
+const ERROR_ID = 'register-error';
 
-type FuelType = (typeof FUEL_OPTIONS)[number]['value'];
+type FuelType = (typeof FUEL_VALUES)[number];
+// Campo al que se refiere el último error, para marcarlo con aria-invalid.
+type ErrorTarget = 'password' | 'car' | 'fuel' | null;
 
 function needsOnboarding(user: { modelo_coche?: string; tipo_combustible_coche?: string }) {
   return !user.modelo_coche || !user.tipo_combustible_coche;
 }
 
 export default function Register() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { register, loginWithGoogleCredential } = useAuth();
 
@@ -45,9 +45,18 @@ export default function Register() {
   const [modeloCoche, setModeloCoche] = useState('');
   const [tipoCombustible, setTipoCombustible] = useState<FuelType | ''>('');
   const [error, setError] = useState('');
+  const [errorTarget, setErrorTarget] = useState<ErrorTarget>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleOAuthMissing = !GOOGLE_OAUTH_ENABLED;
+
+  const fail = (message: string, target: ErrorTarget = null) => {
+    setError(message);
+    setErrorTarget(target);
+  };
+  const clearError = () => fail('');
+  const invalid = (field: ErrorTarget) => (errorTarget === field ? true : undefined);
+  const describedBy = (field: ErrorTarget) => (errorTarget === field && error ? ERROR_ID : undefined);
 
   const passwordRules = useMemo(
     () => ({
@@ -61,20 +70,20 @@ export default function Register() {
   );
 
   const passwordIsValid = Object.values(passwordRules).every(Boolean);
-  let submitLabel = 'Crear cuenta';
+  let submitLabel = t('register.submit');
   if (loading) {
-    submitLabel = 'Creando cuenta...';
+    submitLabel = t('register.submitting');
   } else if (step === 1) {
-    submitLabel = 'Continuar';
+    submitLabel = t('register.continue');
   }
 
   const validateStepOne = () => {
     if (!passwordIsValid) {
-      setError('La contraseña debe cumplir todos los requisitos.');
+      fail(t('register.errors.passwordRules'), 'password');
       return false;
     }
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.');
+      fail(t('register.errors.passwordMismatch'), 'password');
       return false;
     }
     return true;
@@ -82,25 +91,25 @@ export default function Register() {
 
   const validateStepTwo = () => {
     if (!modeloCoche.trim()) {
-      setError('Indica qué coche tienes.');
+      fail(t('register.errors.carRequired'), 'car');
       return false;
     }
     if (!tipoCombustible) {
-      setError('Selecciona el tipo de combustible de tu coche.');
+      fail(t('register.errors.fuelRequired'), 'fuel');
       return false;
     }
     return true;
   };
 
   const goToStepTwo = () => {
-    setError('');
+    clearError();
     if (!validateStepOne()) return;
     setStep(2);
   };
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError('');
+    clearError();
 
     if (step === 1) {
       goToStepTwo();
@@ -124,7 +133,7 @@ export default function Register() {
       });
       navigate('/gasolineras');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error al crear la cuenta.');
+      fail(err instanceof Error ? err.message : t('register.errors.createFailed'));
     } finally {
       setLoading(false);
     }
@@ -132,12 +141,12 @@ export default function Register() {
 
   const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
     if (!credentialResponse.credential) {
-      setError('No se recibió credencial de Google.');
+      fail(t('register.errors.googleCredentialMissing'));
       return;
     }
 
     setGoogleLoading(true);
-    setError('');
+    clearError();
 
     try {
       const user = await loginWithGoogleCredential(credentialResponse.credential);
@@ -147,7 +156,7 @@ export default function Register() {
       }
       navigate('/gasolineras');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error al registrarte con Google.');
+      fail(err instanceof Error ? err.message : t('register.errors.googleError'));
     } finally {
       setGoogleLoading(false);
     }
@@ -156,7 +165,7 @@ export default function Register() {
   let googleAuthContent = (
     <GoogleLogin
       onSuccess={handleGoogleSuccess}
-      onError={() => setError('Error al registrarte con Google')}
+      onError={() => fail(t('register.errors.googleError'))}
       useOneTap={false}
       theme="outline"
       size="large"
@@ -170,7 +179,7 @@ export default function Register() {
     googleAuthContent = (
       <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
         <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-(--color-primary) border-t-transparent" />
-        <span>Registrando con Google...</span>
+        <span>{t('register.googleRegistering')}</span>
       </div>
     );
   }
@@ -178,10 +187,12 @@ export default function Register() {
   if (googleOAuthMissing) {
     googleAuthContent = (
       <div className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-(--color-text-muted) ring-1 ring-(--color-border)">
-        Registro con Google no configurado en este entorno.
+        {t('register.googleNotConfigured')}
       </div>
     );
   }
+
+  const ruleKeys = Object.keys(passwordRules) as (keyof typeof passwordRules)[];
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-(--color-bg) px-4 py-8 sm:px-6 sm:py-10">
@@ -212,8 +223,8 @@ export default function Register() {
 
           <div className="mb-4">
             <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.13em] text-(--color-text-muted)">
-              <span>Paso {step} de 2</span>
-              <span>{step === 1 ? 'Cuenta' : 'Vehículo'}</span>
+              <span>{t('register.step', { step })}</span>
+              <span>{step === 1 ? t('register.stepAccount') : t('register.stepVehicle')}</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-white/70 ring-1 ring-(--color-border)">
               <motion.div
@@ -225,16 +236,18 @@ export default function Register() {
           </div>
 
           <h1 className="mb-2 text-2xl font-bold text-(--color-primary-ink)">
-            {step === 1 ? 'Crea tu cuenta' : 'Configura tu movilidad'}
+            {step === 1 ? t('register.titleAccount') : t('register.titleVehicle')}
           </h1>
           <p className="mb-5 text-sm text-(--color-text-muted)">
-            {step === 1
-              ? 'Primero tus datos de acceso. Luego personalizamos la app para tu coche.'
-              : 'Esto nos ayuda a mostrarte datos relevantes desde el primer minuto.'}
+            {step === 1 ? t('register.subtitleAccount') : t('register.subtitleVehicle')}
           </p>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <div
+              id={ERROR_ID}
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
               {error}
             </div>
           )}
@@ -243,7 +256,7 @@ export default function Register() {
             {step === 1 && (
               <>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">Nombre</span>
+                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">{t('register.name')}</span>
                   <span className="relative block">
                     <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-muted)" />
                     <input
@@ -251,14 +264,14 @@ export default function Register() {
                       required
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
-                      placeholder="Tu nombre"
+                      placeholder={t('register.namePlaceholder')}
                       className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                   </span>
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">Correo electrónico</span>
+                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">{t('register.email')}</span>
                   <span className="relative block">
                     <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-muted)" />
                     <input
@@ -273,7 +286,7 @@ export default function Register() {
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">Contraseña</span>
+                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">{t('register.password')}</span>
                   <span className="relative block">
                     <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-muted)" />
                     <input
@@ -283,13 +296,15 @@ export default function Register() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
+                      aria-invalid={invalid('password')}
+                      aria-describedby={describedBy('password')}
                       className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-(--color-text-muted) transition hover:text-(--color-primary)"
-                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showPassword ? t('common.hidePassword') : t('common.showPassword')}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -297,7 +312,7 @@ export default function Register() {
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">Confirmar contraseña</span>
+                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">{t('register.confirmPassword')}</span>
                   <span className="relative block">
                     <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-muted)" />
                     <input
@@ -307,13 +322,15 @@ export default function Register() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
+                      aria-invalid={invalid('password')}
+                      aria-describedby={describedBy('password')}
                       className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-12 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-(--color-text-muted) transition hover:text-(--color-primary)"
-                      aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showConfirmPassword ? t('common.hidePassword') : t('common.showPassword')}
                     >
                       {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -321,28 +338,17 @@ export default function Register() {
                 </label>
 
                 <div className="rounded-xl border border-(--color-border) bg-white/70 p-3 text-xs text-(--color-text-muted)">
-                  <p className="mb-2 font-semibold">Requisitos de contraseña</p>
+                  <p className="mb-2 font-semibold">{t('register.passwordRequirements')}</p>
                   <ul className="space-y-1">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules.length ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      Mínimo 8 caracteres
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules.uppercase ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      Al menos una mayúscula
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules.lowercase ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      Al menos una minúscula
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules.number ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      Al menos un número
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules.special ? 'text-emerald-600' : 'text-slate-400'}`} />
-                      Al menos un carácter especial
-                    </li>
+                    {ruleKeys.map((key) => (
+                      <li key={key} className="flex items-start gap-2">
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${passwordRules[key] ? 'text-emerald-600' : 'text-slate-500'}`}
+                        />
+                        {t(`register.rules.${key}`)}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </>
@@ -351,7 +357,7 @@ export default function Register() {
             {step === 2 && (
               <>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">¿Qué coche tienes?</span>
+                  <span className="mb-1.5 block text-sm font-medium text-(--color-text)">{t('register.car')}</span>
                   <span className="relative block">
                     <Car className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-muted)" />
                     <input
@@ -359,20 +365,22 @@ export default function Register() {
                       required
                       value={modeloCoche}
                       onChange={(e) => setModeloCoche(e.target.value)}
-                      placeholder="Ej: Seat Ibiza 1.9 TDI"
+                      placeholder={t('register.carPlaceholder')}
+                      aria-invalid={invalid('car')}
+                      aria-describedby={describedBy('car')}
                       className="w-full rounded-xl border border-(--color-border) bg-white/80 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary-soft)"
                     />
                   </span>
                 </label>
 
                 <fieldset>
-                  <legend className="mb-2 text-sm font-medium text-(--color-text)">¿Qué combustible usa?</legend>
+                  <legend className="mb-2 text-sm font-medium text-(--color-text)">{t('register.fuel')}</legend>
                   <div className="grid gap-2">
-                    {FUEL_OPTIONS.map((option) => {
-                      const checked = tipoCombustible === option.value;
+                    {FUEL_VALUES.map((value) => {
+                      const checked = tipoCombustible === value;
                       return (
                         <label
-                          key={option.value}
+                          key={value}
                           className={`cursor-pointer rounded-xl border px-3 py-2.5 transition ${
                             checked
                               ? 'border-(--color-primary) bg-(--color-primary-soft)'
@@ -382,13 +390,15 @@ export default function Register() {
                           <input
                             type="radio"
                             name="fuel"
-                            value={option.value}
+                            value={value}
                             checked={checked}
-                            onChange={() => setTipoCombustible(option.value)}
+                            onChange={() => setTipoCombustible(value)}
+                            aria-invalid={invalid('fuel')}
+                            aria-describedby={describedBy('fuel')}
                             className="sr-only"
                           />
-                          <p className="text-sm font-semibold text-(--color-text)">{option.label}</p>
-                          <p className="text-xs text-(--color-text-muted)">{option.hint}</p>
+                          <p className="text-sm font-semibold text-(--color-text)">{t(`register.fuelLabels.${value}`)}</p>
+                          <p className="text-xs text-(--color-text-muted)">{t(`register.fuelHints.${value}`)}</p>
                         </label>
                       );
                     })}
@@ -402,13 +412,13 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => {
-                    setError('');
+                    clearError();
                     setStep(1);
                   }}
                   className="inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-(--color-border) bg-white px-4 text-sm font-semibold text-(--color-text) transition hover:bg-slate-50"
                 >
-                  <ArrowLeft className="h-4 w-4" />
-                  Atrás
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  {t('register.back')}
                 </button>
               )}
 
@@ -418,14 +428,14 @@ export default function Register() {
                 className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-(--color-primary) px-4 text-sm font-semibold text-white transition hover:bg-(--color-primary-strong) disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitLabel}
-                {!loading && <ArrowRight className="h-4 w-4" />}
+                {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </form>
 
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-(--color-border)" />
-            <span className="text-xs uppercase tracking-[0.12em] text-(--color-text-muted)">o</span>
+            <span className="text-xs uppercase tracking-[0.12em] text-(--color-text-muted)">{t('common.or')}</span>
             <div className="h-px flex-1 bg-(--color-border)" />
           </div>
 
@@ -434,9 +444,9 @@ export default function Register() {
           </div>
 
           <p className="mt-6 text-center text-sm text-(--color-text-muted)">
-            ¿Ya tienes cuenta?{' '}
+            {t('register.alreadyHaveAccount')}{' '}
             <Link to="/login" className="font-semibold text-(--color-primary) hover:underline">
-              Iniciar sesión
+              {t('register.loginLink')}
             </Link>
           </p>
         </div>

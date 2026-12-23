@@ -19,7 +19,10 @@
     "of": "de",
     "total": "Total",
     "chunkError": "Algo ha fallado al mostrar esta parte de la app. Recarga la página.",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "or": "o"
   },
   "nav": {
     "home": "Inicio",
@@ -37,7 +40,9 @@
     "routesShort": "Ruta",
     "youShort": "Yo",
     "favoritesShort": "Favoritas",
-    "loginShort": "Entrar"
+    "loginShort": "Entrar",
+    "mobileLabel": "Navegación móvil principal",
+    "userFallback": "Usuario"
   },
   "home": {
     "title": "TankGo",
@@ -457,6 +462,7 @@
     "stale": "Datos desactualizados: últimos precios del {{date}}"
   },
   "explore": {
+    "widenArea": "Ver una zona más amplia",
     "loadError": "No se pudo actualizar el mapa.",
     "retry": "Reintentar",
     "member": "Socio",
@@ -531,5 +537,128 @@
       "favorites": "Favoritas guardadas",
       "partners": "Marcas de socio"
     }
+  },
+  "footer": {
+    "tagline": "Datos oficiales de precios de carburantes en España.",
+    "legal": "Aviso legal",
+    "privacy": "Política de privacidad",
+    "accessibility": "Accesibilidad",
+    "faq": "FAQ",
+    "rights": "© {{year}} TankGo. Todos los derechos reservados.",
+    "contact": "Contacto"
+  },
+  "login": {
+    "title": "Bienvenido de nuevo",
+    "subtitle": "Inicia sesión y entra directo a tus gasolineras, rutas y recarga.",
+    "sessionError": "No se pudo autenticar tu sesión.",
+    "loginError": "Error al iniciar sesión",
+    "googleCredentialMissing": "No se recibió credencial de Google.",
+    "googleError": "Error al iniciar sesión con Google",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "submitting": "Iniciando sesión...",
+    "googleValidating": "Validando Google...",
+    "googleNotConfigured": "Login con Google no configurado en este entorno.",
+    "jwtNotice": "Tu sesión se valida con JWT a través del gateway para mantener un acceso seguro.",
+    "noAccount": "¿No tienes cuenta?",
+    "createAccount": "Crear cuenta"
+  },
+  "register": {
+    "step": "Paso {{step}} de 2",
+    "stepAccount": "Cuenta",
+    "stepVehicle": "Vehículo",
+    "titleAccount": "Crea tu cuenta",
+    "titleVehicle": "Configura tu movilidad",
+    "subtitleAccount": "Primero tus datos de acceso. Luego personalizamos la app para tu coche.",
+    "subtitleVehicle": "Esto nos ayuda a mostrarte datos relevantes desde el primer minuto.",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "passwordRequirements": "Requisitos de contraseña",
+    "rules": {
+      "length": "Mínimo 8 caracteres",
+      "uppercase": "Al menos una mayúscula",
+      "lowercase": "Al menos una minúscula",
+      "number": "Al menos un número",
+      "special": "Al menos un carácter especial"
+    },
+    "car": "¿Qué coche tienes?",
+    "carPlaceholder": "Ej: Seat Ibiza 1.9 TDI",
+    "fuel": "¿Qué combustible usa?",
+    "fuelLabels": {
+      "gasolina": "Gasolina",
+      "diesel": "Diésel",
+      "electrico": "Eléctrico",
+      "hibrido": "Híbrido"
+    },
+    "fuelHints": {
+      "gasolina": "Te mostraremos gasolina por defecto",
+      "diesel": "Verás diésel como combustible principal",
+      "electrico": "Priorizaremos puntos de recarga",
+      "hibrido": "Combinaremos opciones de repostaje y recarga"
+    },
+    "back": "Atrás",
+    "continue": "Continuar",
+    "submit": "Crear cuenta",
+    "submitting": "Creando cuenta...",
+    "googleRegistering": "Registrando con Google...",
+    "googleNotConfigured": "Registro con Google no configurado en este entorno.",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
+    "loginLink": "Iniciar sesión",
+    "errors": {
+      "passwordRules": "La contraseña debe cumplir todos los requisitos.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "carRequired": "Indica qué coche tienes.",
+      "fuelRequired": "Selecciona el tipo de combustible de tu coche.",
+      "createFailed": "Error al crear la cuenta.",
+      "googleCredentialMissing": "No se recibió credencial de Google.",
+      "googleError": "Error al registrarte con Google."
+    }
+  },
+  "landing": {
+    "brandTagline": "movilidad inteligente",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "enter": "Entrar",
+    "continueAs": "Continuar como {{name}}",
+    "userFallback": "usuario",
+    "viewRecharge": "Ver recarga",
+    "startNow": "Empezar ahora",
+    "alreadyAccount": "Ya tengo cuenta",
+    "badge": "App mobile first",
+    "heroTitle": "Todo tu viaje en una sola app.",
+    "heroText": "Consulta gasolineras, electrolineras y rutas con una experiencia clara, rápida y adaptada a tu vehículo. Si no has iniciado sesión, te guiamos. Si ya tienes cuenta, entras directo a tus herramientas.",
+    "previewLabel": "Vista previa",
+    "previewTitle": "Vista rápida",
+    "previewFavFuel": "Combustible favorito",
+    "previewFavFuelValue": "Precio Gasolina 95 E5",
+    "previewMode": "Modo visual",
+    "previewModeValue": "Tabla o mapa según necesidad",
+    "previewDetail": "Detalle de estación",
+    "previewDetailValue": "Precio, horario e historial de 30 días",
+    "previewSecurity": "Seguridad",
+    "previewSecurityValue": "Sesión segura con JWT",
+    "capabilitiesTitle": "Qué puedes hacer",
+    "features": {
+      "fuel": {
+        "title": "Gasolineras",
+        "description": "Compara precios por combustible y encuentra la mejor opción cerca de ti."
+      },
+      "ev": {
+        "title": "Electrolineras",
+        "description": "Descubre puntos de carga con mapa inteligente y vista progresiva por zoom."
+      },
+      "routes": {
+        "title": "Rutas",
+        "description": "Planifica trayectos y decide paradas según precio, ubicación y disponibilidad."
+      }
+    },
+    "closingTitle": "Minimalista, fluida y enfocada a tu movilidad",
+    "closingText": "Interfaz clara, buen contraste, controles táctiles y microinteracciones suaves.",
+    "goToMap": "Ir al mapa",
+    "createFree": "Crear cuenta gratis"
   }
 }

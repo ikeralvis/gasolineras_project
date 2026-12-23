@@ -70,11 +70,13 @@ function ViewportLoader({
   onViewport,
   onError,
   retrySeq,
+  widenSeq,
 }: Readonly<{
   onMarkers: (markers: GasMarker[]) => void;
   onViewport: Dispatch<SetStateAction<ViewportState>>;
   onError: (failed: boolean) => void;
   retrySeq: number;
+  widenSeq: number;
 }>) {
   const map = useMap();
   const seqRef = useRef(0);
@@ -119,6 +121,10 @@ function ViewportLoader({
   useEffect(() => {
     if (retrySeq > 0) void load();
   }, [retrySeq, load]);
+
+  useEffect(() => {
+    if (widenSeq > 0) map.setZoom(map.getZoom() - 1);
+  }, [widenSeq, map]);
 
   useEffect(() => {
     const onResize = () => map.invalidateSize();
@@ -212,6 +218,7 @@ export default function MapaGasolineras() {
   const [markers, setMarkers] = useState<GasMarker[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [retrySeq, setRetrySeq] = useState(0);
+  const [widenSeq, setWidenSeq] = useState(0);
   const [viewport, setViewport] = useState<ViewportState>({ zoom: savedLocation ? START_ZOOM : 6, loading: false, loads: 0 });
 
   const [fuel, setFuel] = useState<FuelId>(readSavedFuel);
@@ -405,7 +412,7 @@ export default function MapaGasolineras() {
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <SpainView enabled={!savedLocation && !userLocation} />
         <FlyController request={fly} />
-        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} />
+        <ViewportLoader onMarkers={setMarkers} onViewport={setViewport} onError={setLoadError} retrySeq={retrySeq} widenSeq={widenSeq} />
         <AdaptiveZoom armed={adaptArmed} stationCount={stations.length} loading={viewport.loading} loads={viewport.loads} onDone={adaptDone} />
 
         {userLocation && <Marker position={userLocation} icon={userLocationIcon} interactive={false} keyboard={false} />}
@@ -530,11 +537,13 @@ export default function MapaGasolineras() {
             <div className="grid place-items-center gap-3 py-10 text-center">
               <LuSearchX className="h-8 w-8 text-slate-400" aria-hidden="true" />
               <p className="text-sm text-slate-600">{t("explore.noStations")}</p>
-              {brand !== "all" && (
-                <button type="button" onClick={() => setBrand("all")} className="tg-press rounded-full bg-(--color-primary) px-4 py-2 text-sm font-bold text-white">
-                  {t("explore.clearFilters")}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => (brand === "all" ? setWidenSeq((n) => n + 1) : setBrand("all"))}
+                className="tg-press min-h-11 rounded-full bg-(--color-primary) px-4 py-2 text-sm font-bold text-white"
+              >
+                {t(brand === "all" ? "explore.widenArea" : "explore.clearFilters")}
+              </button>
             </div>
           )
         ) : (

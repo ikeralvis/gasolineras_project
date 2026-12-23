@@ -342,10 +342,10 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               className="shrink-0"
               size={18}
               style={{
-                color: detail ? getLocationStatusColor(detail) : "#000C74",
+                color: detail ? getLocationStatusColor(detail) : "var(--color-primary)",
               }}
             />
-            <h2 className="font-semibold text-[#000C74] text-base">
+            <h2 className="font-semibold text-(--color-primary) text-base">
               {detail?.name ?? t("ev.drawerTitle")}
             </h2>
           </div>
@@ -362,7 +362,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {loading && (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-4 border-[#000C74] border-t-transparent" />
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-(--color-primary) border-t-transparent" />
             </div>
           )}
 
@@ -421,7 +421,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* Address */}
               {(detail.address || detail.city) && (
                 <div className="flex items-start gap-3">
-                  <LuMapPin className="text-gray-400 mt-0.5 shrink-0" size={16} />
+                  <LuMapPin className="text-gray-500 mt-0.5 shrink-0" size={16} />
                   <p className="text-gray-700 text-sm">
                     {[detail.address, detail.city, detail.country]
                       .filter(Boolean)
@@ -445,7 +445,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
 
               {detail.owner?.phone && (
                 <div className="flex items-center gap-2 text-gray-700 text-sm py-2 px-3 bg-gray-50 rounded-lg">
-                  <LuPhone size={16} className="text-gray-400" />
+                  <LuPhone size={16} className="text-gray-500" />
                   <span>{detail.owner.phone}</span>
                 </div>
               )}
@@ -453,7 +453,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               {/* Opening times */}
               {detail.opening_times?.twentyfourseven && (
                 <div className="flex items-center gap-3">
-                  <LuClock className="text-gray-400 shrink-0" size={16} />
+                  <LuClock className="text-gray-500 shrink-0" size={16} />
                   <span className="text-green-600 text-sm font-medium">24/7</span>
                 </div>
               )}
@@ -561,7 +561,7 @@ function LocationDrawer({ locationId, onClose }: Readonly<DrawerProps>) {
               )}
 
               {detail.last_updated && (
-                <p className="text-xs text-gray-400 text-center">
+                <p className="text-xs text-gray-500 text-center">
                   {t("ev.lastUpdated")}: {new Date(detail.last_updated).toLocaleString()}
                 </p>
               )}
@@ -632,7 +632,7 @@ export default function MapaRecarga() {
     <div className="w-full h-[calc(100dvh-64px)] flex flex-col relative overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="bg-[#000C74] text-white shadow z-10 shrink-0">
+      <div className="bg-(--color-primary) text-white shadow z-10 shrink-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
           <div className="flex items-center justify-between">
             <div>
@@ -694,7 +694,7 @@ export default function MapaRecarga() {
           <Marker position={userLocation} icon={userLocationIcon}>
             <Popup>
               <div className="p-2 text-center">
-                <p className="font-semibold text-[#000C74]">{t("map.yourLocation")}</p>
+                <p className="font-semibold text-(--color-primary)">{t("map.yourLocation")}</p>
               </div>
             </Popup>
           </Marker>
@@ -738,8 +738,8 @@ export default function MapaRecarga() {
         title={t("ev.centerOnLocation")}
       >
         {locatingMe
-          ? <div className="w-4 h-4 border-2 border-[#000C74] border-t-transparent rounded-full animate-spin" />
-          : <LuLocateFixed size={18} className={locationGranted ? "text-[#000C74]" : "text-gray-500"} />
+          ? <div className="w-4 h-4 border-2 border-(--color-primary) border-t-transparent rounded-full animate-spin" />
+          : <LuLocateFixed size={18} className={locationGranted ? "text-(--color-primary)" : "text-gray-500"} />
         }
       </button>
 

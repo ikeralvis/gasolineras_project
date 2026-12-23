@@ -72,7 +72,7 @@ Falta tema oscuro, `runtimeCaching` para favoritas y última zona con su fecha, 
 ### Navegación
 SPEC §2 pide **Mapa · Favoritas · Ruta · Yo**; hoy es Mapa · Lista · Recarga · Rutas · Yo. Decidir al hacer T4.4 y T4.6.
 
-### D-1 · Unificar el color de marca — pequeña
+### D-1 · Unificar el color de marca — hecha
 Sustituir `#000C74` y `#29296b` por el token de `index.css`. **Aceptación:** la búsqueda de ambos valores en `src/` no da resultados.
 
 ## D. Operación y admin

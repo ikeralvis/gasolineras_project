@@ -194,7 +194,7 @@ canvas {
 
 /* Focus visible para accesibilidad */
 :focus-visible {
-	outline: 2px solid #000C74;
+	outline: 2px solid var(--color-primary);
 	outline-offset: 2px;
 }
 
@@ -203,7 +203,7 @@ canvas {
 	position: absolute;
 	top: -4rem;
 	left: 0;
-	background: #000C74;
+	background: var(--color-primary);
 	color: white;
 	padding: 8px 16px;
 	z-index: 100;

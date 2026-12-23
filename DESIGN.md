@@ -27,7 +27,7 @@ Extraído del código de `origin/master` `3d0b44d`. Fuente de verdad: `frontend-
 
 Colores de marca de las gasolineras: `src/data/brands.ts`, único registro de logos.
 
-**Deuda conocida.** Conviven tres azules de marca: `--color-primary` `#22307a`, `#000C74` escrito a mano (unas 110 veces, también en foco y skip link) y `#29296b` en el manifiesto PWA. En código nuevo usa `var(--color-primary)`; unificar es la tarea `D-1` de [v2/FEATURES.md](v2/FEATURES.md).
+**Color de marca.** Uno solo: `var(--color-primary)` (`#22307a`). El manifiesto PWA (`vite.config.ts`) lo repite como literal porque no lee variables CSS.
 
 No hay tema oscuro.
 
@@ -56,7 +56,7 @@ Los precios llevan cifras tabulares (`tg-num`), 3 decimales y coma (`formatPrice
 - Curva `--tg-ease: cubic-bezier(.23,1,.32,1)`.
 - Pulsación `tg-press`: escala 0.96, 120 ms. Cambios de estado 160 ms; paneles 180 ms.
 - La hoja se acomoda según la velocidad del gesto (`sheetSnap.ts#pickSnap`).
-- Todo lo animado se desactiva con `prefers-reduced-motion`.
+- Con `prefers-reduced-motion` no hay desplazamientos: CSS en `index.css` y framer-motion vía `MotionConfig` en `App.tsx`. La hoja se agarra desde donde está en pantalla y resiste al pasar de los topes (`rubberband` en `sheetSnap.ts`).
 
 ## Maquetación
 

@@ -80,7 +80,7 @@ export default function HorarioDisplay({
           </span>
         );
       }
-      return <span className="text-gray-300 text-xs select-none">—</span>;
+      return <span className="text-gray-500 text-xs select-none">—</span>;
     }
 
     // 24h
@@ -120,7 +120,7 @@ export default function HorarioDisplay({
   /* ─── FULL MODE ─── */
   if (!horario_parsed) {
     if (horario) return <p className="text-sm text-gray-700 bg-gray-50 rounded-xl p-3">{horario}</p>;
-    return <p className="text-sm text-gray-400 italic">{t('horario.noData')}</p>;
+    return <p className="text-sm text-gray-500 italic">{t('horario.noData')}</p>;
   }
 
   if (horario_parsed.siempre_abierto) {
@@ -202,7 +202,7 @@ export default function HorarioDisplay({
             >
               <div className="flex items-center gap-3">
                 <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                  isToday ? 'bg-[#000C74] text-white' : 'bg-gray-100 text-gray-400'
+                  isToday ? 'bg-(--color-primary) text-white' : 'bg-gray-100 text-gray-500'
                 }`}>
                   {DAY_ABBR[d]}
                 </span>
@@ -210,7 +210,7 @@ export default function HorarioDisplay({
                   {t(`horario.day${d}`)}
                 </span>
                 {isToday && (
-                  <span className="hidden sm:inline text-[10px] font-bold text-[#000C74] bg-[#E4E7FF] px-1.5 py-0.5 rounded-full uppercase tracking-wide">
+                  <span className="hidden sm:inline text-[10px] font-bold text-(--color-primary) bg-[#E4E7FF] px-1.5 py-0.5 rounded-full uppercase tracking-wide">
                     {t('horario.today')}
                   </span>
                 )}
@@ -226,7 +226,7 @@ export default function HorarioDisplay({
                   )}
                 </div>
               ) : (
-                <span className="text-sm text-gray-400">{t('horario.closed')}</span>
+                <span className="text-sm text-gray-500">{t('horario.closed')}</span>
               )}
             </div>
           );

@@ -106,4 +106,15 @@ describe("MapaGasolineras: modo del mapa y fallo de carga", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(setZoom).not.toHaveBeenCalled();
   });
+
+  it("ofrece ampliar la zona cuando no hay gasolineras", async () => {
+    const setZoom = vi.fn();
+    hoisted.fakeMap.setZoom = setZoom;
+    vi.mocked(fetchGasMarkers).mockResolvedValueOnce([]);
+
+    render(<MapaGasolineras />);
+    fireEvent.click(await screen.findByText("explore.widenArea"));
+
+    await waitFor(() => expect(setZoom).toHaveBeenCalledWith(13));
+  });
 });
