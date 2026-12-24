@@ -6,7 +6,7 @@ import ThemeSelector from "../ThemeSelector";
 interface Props {
   combustible: string;
   guardando: boolean;
-  onGuardarCombustible: (combustible: string) => Promise<void>;
+  onGuardarCombustible: (combustible: string) => Promise<unknown>;
 }
 
 /** Combustible habitual (perfil) y marcas favoritas con descuento de socio. */

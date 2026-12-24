@@ -730,8 +730,9 @@ def load_brent() -> Optional[pd.DataFrame]:
 
     try:
         url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
-        raw = pd.read_csv(url, parse_dates=["DATE"])
-        raw = raw.rename(columns={"DATE": "fecha", "DCOILBRENTEU": "brent"})
+        raw = pd.read_csv(url)
+        # Por posición: FRED ya renombró la columna de fecha una vez.
+        raw.columns = ["fecha", "brent"]
         raw["brent"] = pd.to_numeric(raw["brent"], errors="coerce")
         raw = raw.dropna(subset=["brent"])
         raw["fecha"] = pd.to_datetime(raw["fecha"]).dt.normalize()
@@ -895,21 +896,6 @@ def forecast_7d(models, ts, feature_cols, brent_df=None):
     return pd.DataFrame(preds)
 
 
-def beats_no_change(ts, brent_df=None, origins: int = 4) -> bool:
-    """¿Acierta más que suponer que el precio no cambia? Se prueba en las últimas semanas sin mirar el futuro."""
-    model_errors, naive_errors = [], []
-    for k in range(1, origins + 1):
-        cut = len(ts) - 7 * k
-        if cut < MIN_HISTORY - 7:
-            break
-        past, actual = ts.iloc[:cut], ts["y"].iloc[cut:cut + 7].to_numpy()
-        past_brent = None if brent_df is None else brent_df[brent_df["fecha"] <= past["fecha"].max()]
-        models, _, cols = train_lgbm(past, past_brent, quantiles=((0.50, "mid"),))
-        predicted = forecast_7d(models, past, cols, past_brent)["precio_predicho"].to_numpy()
-        model_errors.extend(np.abs(predicted - actual))
-        naive_errors.extend(np.abs(past["y"].iloc[-1] - actual))
-    # Con menos de dos semanas de prueba no se puede afirmar nada.
-    return len(model_errors) >= 14 and float(np.mean(model_errors)) < float(np.mean(naive_errors))
 
 
 # ─────────────────────────────────────────────────────────────────
@@ -971,7 +957,8 @@ def run_batch():
             save_model(models, feature_cols, station_id, fuel)
 
             fc = forecast_7d(models, ts, feature_cols, brent_df)
-            fc["fiable"] = beats_no_change(ts, brent_df)
+            # Consejo apagado: el modelo no gana a "el precio no cambia" (ver experimentos/).
+            fc["fiable"] = False
             fc["IDEESS"] = station_id
             fc["fuel"] = fuel
             fc["run_date"] = run_date

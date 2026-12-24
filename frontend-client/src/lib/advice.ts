@@ -12,8 +12,6 @@ export interface ForecastPoint {
 
 export interface Advice {
   action: "today" | "wait" | "same";
-  /** false = el modelo no es de fiar aquí y no se afirma nada. */
-  reliable: boolean;
   /** €/L que se ganan haciendo caso; 0 si no hay cambio claro. */
   perLiter: number;
   date: string | null;
@@ -22,9 +20,9 @@ export interface Advice {
 
 export function refuelAdvice(points: ForecastPoint[], price: number, today: string): Advice | null {
   const next = points.filter((p) => p.forecast_date > today);
-  if (next.length === 0) return null;
-  const same: Advice = { action: "same", reliable: true, perLiter: 0, date: null, runDate: next[0].run_date };
-  if (!next.every((p) => p.fiable)) return { ...same, reliable: false };
+  // Si el modelo no es de fiar no se enseña nada.
+  if (next.length === 0 || !next.every((p) => p.fiable)) return null;
+  const same: Advice = { action: "same", perLiter: 0, date: null, runDate: next[0].run_date };
 
   const low = next.reduce((a, b) => (b.precio_predicho < a.precio_predicho ? b : a));
   if (price - low.precio_predicho >= MIN_CHANGE - 1e-9) {

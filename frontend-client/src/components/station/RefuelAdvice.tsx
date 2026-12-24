@@ -45,7 +45,7 @@ export default function RefuelAdvice({ ideess, fuel, price, liters }: Readonly<{
         <p className="text-sm text-fg-2">
           {advice.date
             ? t(`advice.${advice.action}Text`, { euros, liters, date: date(advice.date) })
-            : t(advice.reliable ? "advice.sameText" : "advice.untrusted")}
+            : t("advice.sameText")}
         </p>
         <p className="mt-1 text-xs text-fg-muted">{t("advice.computed", { date: date(advice.runDate) })}</p>
       </div>

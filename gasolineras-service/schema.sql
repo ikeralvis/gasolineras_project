@@ -82,3 +82,22 @@ CREATE INDEX IF NOT EXISTS idx_historico_ideess_fecha
 -- programar con pg_cron en Neon)
 -- ============================================================
 -- DELETE FROM precios_historicos WHERE fecha < NOW() - INTERVAL '30 days';
+
+-- ============================================================
+-- Puntos de recarga eléctrica (copia de lo consultado al proveedor)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS charging_points (
+    id               UUID         PRIMARY KEY,
+    name             TEXT,
+    latitude         DOUBLE PRECISION,
+    longitude        DOUBLE PRECISION,
+    address          TEXT,
+    postal_code      TEXT,
+    country          TEXT,
+    operator_name    TEXT,
+    operator_website TEXT,
+    operator_phone   TEXT,
+    is_24_7          BOOLEAN,
+    raw_detail       JSONB,
+    last_sync        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);

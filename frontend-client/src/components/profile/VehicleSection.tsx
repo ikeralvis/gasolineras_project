@@ -7,7 +7,7 @@ import { UnavailableNotice } from "./ProfileCard";
 interface Props {
   modelo: string;
   guardando: boolean;
-  onGuardarModelo: (modelo: string) => Promise<void>;
+  onGuardarModelo: (modelo: string) => Promise<boolean>;
 }
 
 const inputClass =
@@ -48,11 +48,9 @@ export default function VehicleSection({ modelo, guardando, onGuardarModelo }: R
 
     setSaving(true);
     try {
-      if (modeloDraft.trim()) await onGuardarModelo(modeloDraft.trim());
-      if (estado === "ready") {
-        await saveVehiculo({ deposito_litros: litros, consumo_l100: l100 });
-        setOk(t("profile.garage.saved"));
-      }
+      if (modeloDraft.trim() && !(await onGuardarModelo(modeloDraft.trim()))) return;
+      if (estado === "ready") await saveVehiculo({ deposito_litros: litros, consumo_l100: l100 });
+      setOk(t("profile.garage.saved"));
     } catch (err) {
       setError(err instanceof GarageUnavailableError ? t("profile.unavailable") : t("profile.garage.saveError"));
     } finally {
