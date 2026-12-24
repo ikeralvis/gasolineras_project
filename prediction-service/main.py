@@ -730,8 +730,9 @@ def load_brent() -> Optional[pd.DataFrame]:
 
     try:
         url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU"
-        raw = pd.read_csv(url, parse_dates=["DATE"])
-        raw = raw.rename(columns={"DATE": "fecha", "DCOILBRENTEU": "brent"})
+        raw = pd.read_csv(url)
+        # Por posición: FRED ya renombró la columna de fecha una vez.
+        raw.columns = ["fecha", "brent"]
         raw["brent"] = pd.to_numeric(raw["brent"], errors="coerce")
         raw = raw.dropna(subset=["brent"])
         raw["fecha"] = pd.to_datetime(raw["fecha"]).dt.normalize()
