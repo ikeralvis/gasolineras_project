@@ -20,6 +20,7 @@ AQUI = Path(__file__).resolve().parent
 COMBUSTIBLES = {"g95": "Precio Gasolina 95 E5", "goa": "Precio Gasoleo A"}
 MAYORISTA = {"g95": "DGASUSGULF", "goa": "DDFUELUSGULF"}  # $/galón, golfo de EE. UU.
 H = 7  # días que se predicen
+RETRASO_MERCADO = 7  # FRED publica estas series una vez por semana; con menos se mira al futuro
 
 
 def _numero(serie):
@@ -86,7 +87,7 @@ def variables(m, info, mercado):
     comunes = [(nacional - nacional.shift(k)).to_numpy() for k in (1, 7, 14)] + [y.index.dayofweek.to_numpy(float)]
 
     def externas(nombre, pasos):
-        serie = mercado[nombre].reindex(y.index).shift(2)  # se publica con retraso
+        serie = mercado[nombre].reindex(y.index).shift(RETRASO_MERCADO)
         margen = nacional - serie * 1.21
         return [(serie - serie.shift(k)).to_numpy() for k in pasos], (margen - margen.rolling(60, min_periods=20).mean()).to_numpy()
 
@@ -133,7 +134,7 @@ def modelo_global(m, grupos, variantes, entrenar, evaluar, origenes, parametros=
     return pd.concat(salida, ignore_index=True)
 
 
-def modelo_actual(m, estaciones, origenes, mercado):
+def modelo_actual(m, estaciones, origenes):
     """El de producción (main.py): un modelo por estación, 180 días, predicción recursiva."""
     sys.path.insert(0, str(AQUI.parent))
     import main
@@ -192,7 +193,6 @@ VARIANTES = {"base": ["base"], "con_mayorista": ["base", "mayorista"], "con_loca
 
 def main_cli():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--datos", default=str(AQUI / "datos"))
     p.add_argument("--combustible", choices=COMBUSTIBLES, default="g95")
     p.add_argument("--estaciones", type=int, default=200)
     p.add_argument("--entrenar", type=int, default=800)
@@ -201,14 +201,14 @@ def main_cli():
     p.add_argument("--ids", default="", help="IDEESS a evaluar, separados por comas")
     a = p.parse_args()
 
-    m, info = cargar_precios(a.datos, a.combustible)
+    m, info = cargar_precios(AQUI / "datos", a.combustible)
     mercado = cargar_mercado(a.combustible)
     evaluar, entrenar, origenes = preparar(m, a.estaciones, a.entrenar, a.semanas, [s for s in a.ids.split(",") if s])
     d = modelo_global(m, variables(m, info, mercado), VARIANTES, entrenar, evaluar, origenes)
     print(f"{a.combustible}: {len(evaluar)} estaciones, {len(origenes)} semanas, céntimos/L")
     print(resumen(d, VARIANTES).to_string())
     if a.actual:
-        comun = d.merge(modelo_actual(m, evaluar[:a.actual], origenes, mercado), on=["e", "t", "h"])
+        comun = d.merge(modelo_actual(m, evaluar[:a.actual], origenes), on=["e", "t", "h"])
         print(f"\nMisma muestra que el modelo de producción ({comun.e.nunique()} estaciones)")
         print(resumen(comun, ["actual", *VARIANTES]).to_string())
 
