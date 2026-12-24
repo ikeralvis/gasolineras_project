@@ -797,7 +797,6 @@
     "todayText": "Expected to rise: {{euros}} more for {{liters}} L around {{date}}.",
     "waitText": "Expected to drop: {{euros}} less for {{liters}} L on {{date}}.",
     "sameText": "No change above 1 cent expected in the coming days.",
-    "untrusted": "The forecast for this station is not yet accurate enough to advise.",
     "computed": "Calculated on {{date}}"
   }
 }

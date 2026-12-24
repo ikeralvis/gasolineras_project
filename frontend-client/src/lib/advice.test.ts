@@ -11,8 +11,8 @@ describe("refuelAdvice", () => {
   it("aconseja repostar hoy si se prevé una subida", () => {
     expect(refuelAdvice([point("2026-12-24", 1.53)], 1.5, "2026-12-23")?.action).toBe("today");
   });
-  it("no afirma nada con un modelo poco fiable, aunque prevea cambios", () => {
-    expect(refuelAdvice([point("2026-12-24", 1.3, false)], 1.5, "2026-12-23")).toMatchObject({ action: "same", reliable: false });
+  it("no muestra nada con un modelo poco fiable, aunque prevea cambios", () => {
+    expect(refuelAdvice([point("2026-12-24", 1.3, false)], 1.5, "2026-12-23")).toBeNull();
   });
   it("no hay consejo sin previsiones futuras", () => {
     expect(refuelAdvice([point("2026-12-20", 1.3)], 1.5, "2026-12-23")).toBeNull();

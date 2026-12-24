@@ -797,7 +797,6 @@
     "todayText": "Se espera que suba: {{euros}} más por {{liters}} L hacia el {{date}}.",
     "waitText": "Se espera que baje: {{euros}} menos por {{liters}} L el {{date}}.",
     "sameText": "No se espera un cambio de más de 1 céntimo en los próximos días.",
-    "untrusted": "La predicción de esta gasolinera todavía no acierta lo suficiente para aconsejar.",
     "computed": "Calculado el {{date}}"
   }
 }

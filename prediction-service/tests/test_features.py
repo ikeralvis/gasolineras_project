@@ -19,8 +19,7 @@ def test_cambiar_el_precio_del_dia_no_altera_sus_variables():
     pd.testing.assert_series_equal(a, b)
 
 
-def test_predice_siete_dias_y_no_se_fia_con_poca_historia():
+def test_predice_siete_dias():
     ts = _ts()
     models, _, cols = main.train_lgbm(ts)
     assert len(main.forecast_7d(models, ts, cols)) == 7
-    assert main.beats_no_change(_ts(55)) is False

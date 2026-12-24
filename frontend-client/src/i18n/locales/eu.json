@@ -796,7 +796,6 @@
     "todayText": "Igotzea espero da: {{euros}} gehiago {{liters}} L-ko, {{date}} inguruan.",
     "waitText": "Jaistea espero da: {{euros}} gutxiago {{liters}} L-ko, {{date}}.",
     "sameText": "Datozen egunetan ez da zentimo 1etik gorako aldaketarik espero.",
-    "untrusted": "Gasolindegi honen iragarpena ez da oraindik aholkatzeko bezain zehatza.",
     "computed": "Kalkulua: {{date}}"
   }
 }
