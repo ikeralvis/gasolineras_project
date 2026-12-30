@@ -30,7 +30,7 @@ steps:
       - '--memory'
       - '1Gi'
       - '--max-instances'
-      - '10'
+      - '2'
       - '--min-instances'
       - '0'
       - '--session-affinity'

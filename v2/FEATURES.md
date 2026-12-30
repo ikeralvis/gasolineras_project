@@ -102,6 +102,8 @@ T1.7 y T1.8 son de seguridad: ver README.
 
 Detalle en SPEC §6.
 
+**Medido en diciembre de 2026** (`prediction-service/experimentos/`, 25 semanas): el modelo por estación acierta bastante menos que "sin cambios" y el consejo está apagado. Un modelo global que predice el cambio empata (+0,3 % G95, +1,5 % gasóleo). El precio mayorista solo ayuda si llega con 2 días de retraso; con FRED (semanal) no. Siguiente paso: una fuente diaria.
+
 ## F. Después (sin especificar)
 
 Hecho: comparador de 2–3 estaciones (`/comparar`). Pendiente: alertas de precio (push), compartir, gasto mensual, tendencias por provincia. Antes de planear una hay que añadirle ficha aquí.
