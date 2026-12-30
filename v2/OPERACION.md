@@ -99,7 +99,11 @@ El host `sedeaplicaciones.minetur.gob.es` dejó de responder (503) y el sync dia
 Avisos creados el 15-12-2026 en Cloud Monitoring (proyecto `tankgo-491615`, creados con la API REST porque los componentes `alpha`/`beta` de gcloud no están instalados):
 
 1. **Sync fallido** (activa): métrica de logs `sync_diario_fallido` (`daily-sync-export` con estado 5xx) y alerta si hay una o más en 1 h.
-2. **Datos caducados** (**desactivada hasta desplegar** el `/snapshot` con `is_stale`): comprobación de disponibilidad cada 15 min sobre `GET /api/gasolineras/snapshot` del gateway (URL de Cloud Run, no la de Cloudflare, que lanza desafío a los robots), con coincidencia `"is_stale":false`. `is_stale` es verdadero pasadas 30 h desde el último sync. Activarla en Monitoring > Alertas tras el despliegue.
+2. **Sin sync correcto en 23 h** (activa desde el 30-12-2026): métrica de logs `sync_diario_ok` y condición de ausencia. No consulta la base de datos.
+
+El monitor de disponibilidad sobre `/api/gasolineras/snapshot` se borró el 30-12-2026: hacía una consulta cada 2,5 min, Neon no se suspendía y agotaba las 100 CU-h del mes. Nada periódico debe consultar la base de datos.
+
+El sync (`Sincronizacion_diaria`) corre a las 06:30 y 14:30 de Madrid: a las en punto la API del Gobierno responde a veces vacía.
 3. **Canal:** correo de la cuenta propietaria. Añadir Telegram o similar más adelante.
 
 Pendiente de entender: el servicio cae a modo memoria por un error de reconexión con Neon y no vuelve a Postgres hasta reiniciar (corregido el origen en `db/connection.py`; falta que el modo memoria se recupere solo).
